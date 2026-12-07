@@ -842,4 +842,15 @@
     <string name="home_layout_shelves_sub">Pick up where you stopped, or try something new.</string>
     <string name="home_layout_discover">Discover</string>
     <string name="home_layout_time_left">%d min left</string>
+    <string name="home_menu_source">Switch source</string>
+    <string name="home_menu_account">Switch account</string>
+    <string name="home_menu_reload">Reload</string>
+    <string name="home_continue">Continue</string>
+    <string name="home_continue_episode">Continue \u00b7 Episode %1$d</string>
+    <string name="home_empty_no_source_title">No source yet</string>
+    <string name="home_empty_no_source_body">MIRA shows what your sources publish. Add one to start.</string>
+    <string name="home_empty_add_source">Add a source</string>
+    <string name="home_empty_source_title">Nothing here from %1$s</string>
+    <string name="home_empty_source_body">This source has no rows right now.</string>
+    <string name="home_empty_try_source">Try another source</string>
 </resources>

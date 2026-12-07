@@ -648,6 +648,16 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         if (binding?.homeCompose?.isVisible == true) refreshHomeLayout()
     }
 
+    /**
+     * "No source chosen" and "a source with nothing" both arrive as no rows.
+     * The screen has to say different things for each, so it is told which one this is.
+     */
+    private fun screenStateFor(noRows: Boolean): HomeScreenState = when {
+        homeViewModel.apiName.value == noneApi.name -> HomeScreenState.NO_SOURCE
+        noRows -> HomeScreenState.EMPTY_SOURCE
+        else -> HomeScreenState.READY
+    }
+
     private fun homeComposeActions() = HomeComposeActions(
         onOpen = { item ->
             binding?.homeCompose?.let { view ->
@@ -662,6 +672,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         onSeeAll = { section -> homeViewModel.popup(section.source) },
         onSearch = { query -> homeViewModel.queryTextSubmit(query) },
         onShowMore = { section -> homeViewModel.expand(section.name) },
+        onSwitchSource = {
+            binding?.homeCompose?.let { view ->
+                view.context.selectHomepage(currentApiName) { api ->
+                    homeViewModel.loadAndCancel(api, forceReload = true, fromUI = true)
+                }
+            }
+        },
+        onSwitchAccount = { activity?.showAccountSelectLinear() },
+        onReload = {
+            homeViewModel.loadAndCancel(currentApiName, forceReload = true, fromUI = true)
+        },
     )
 
     override fun onDestroyView() {
@@ -752,7 +773,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 HomeLayoutScreen(homeComposeState, homeComposeActions())
             }
 
-            homeApiFab.isVisible = isLayout(PHONE)
+            // The red dot carries source, account and reload, so the sheet's Home has no FAB.
+            homeApiFab.isVisible = false
 
             homePreviewReloadProvider.setOnClickListener {
                 homeViewModel.loadAndCancel(
@@ -923,14 +945,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                     source = expandable,
                                 )
                             }
+                            homeComposeState.sourceName = homeViewModel.apiName.value
                             if (hideWeakTitles()) {
                                 // The filter is suspend (ratings may come from a network source), so it runs in a coroutine.
                                 viewLifecycleOwner.lifecycleScope.launch {
-                                    homeComposeState.sections =
+                                    val filtered =
                                         QualityFilter.filterSections(sections, ratingSource)
+                                    homeComposeState.sections = filtered
+                                    homeComposeState.screenState = screenStateFor(filtered.isEmpty())
                                 }
                             } else {
                                 homeComposeState.sections = sections
+                                homeComposeState.screenState = screenStateFor(sections.isEmpty())
                             }
                         }
                         homeLoadingShimmer.stopShimmer()
