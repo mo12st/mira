@@ -168,7 +168,6 @@
     <string name="app_name">MIRA</string>
     <string name="next_episode_time_min_format" formatted="true">%dm</string>
     <string name="updates_settings_des">Sjå etter nye oppdateringar automatisk ved oppstart</string>
-    <string name="discord">Bli med i Discord</string>
     <string name="no_chromecast_support_toast">Denne leverandøren støttar ikkje Chromecast</string>
     <string name="season">Sesong</string>
     <string name="episodes">Episodar</string>

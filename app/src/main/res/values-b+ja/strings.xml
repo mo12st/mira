@@ -171,7 +171,6 @@
     <string name="show_log_cat">Logcat 🐈を表示</string>
     <string name="test_log">ログ</string>
     <string name="search">検索</string>
-    <string name="discord">Discordに参加</string>
     <string name="update">アップデート</string>
     <string name="check_for_update">アップデートを確認</string>
     <string name="show_title">作品名</string>
@@ -187,7 +186,7 @@
     <string name="subtitle_offset">字幕を同期</string>
     <string name="add_repository">リポジトリを追加</string>
     <string name="repository_name_hint">リポジトリ名 (オプション)</string>
-    <string name="blank_repo_message">MIRAはデフォルトでサイトがインストールされていません。リポジトリからサイトをインストールする必要があります。 \n \n私たちのDiscordに参加するか、オンラインで検索してください。</string>
+    <string name="blank_repo_message">MIRAはデフォルトでサイトがインストールされていません。リポジトリからサイトをインストールする必要があります。</string>
     <string name="preview_background_img_des">バックグラウンドをプレビュー</string>
     <string name="play_livestream_button">ライブストリームの再生</string>
     <string name="home_change_provider_img_des">プロバイダーの変更</string>

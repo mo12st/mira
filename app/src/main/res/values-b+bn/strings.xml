@@ -18,7 +18,7 @@
     <string name="new_update_format" formatted="true">নতুন আপডেট এসেছে! \n%1$s -&gt; %2$s</string>
     <string name="filler" formatted="true">ফিলার</string>
     <string name="duration_format" formatted="true">%d মিনিট</string>
-    <string name="app_name">ক্লাউডস্ট্রিম</string>
+    <string name="app_name">MIRA</string>
     <string name="title_search">খুঁজুন</string>
     <string name="title_downloads">ডাউনলোডসমূহ</string>
     <string name="title_settings">সেটিংস</string>
@@ -156,7 +156,6 @@
     <string name="benene_des">চা খাওয়ানো হয়েছে</string>
     <string name="go_forward_30">+৩০</string>
     <string name="movies">মুভিসমূহ</string>
-    <string name="discord">ডিসকর্ডে যোগ দিন</string>
     <string name="torrent">টরেন্টস</string>
     <string name="delete_message" formatted="true">এটি স্থায়ীভাবে মুছে ফেলা হবে %s \nআপনি কি নিশ্চিত?</string>
     <string name="pause">থামুন</string>
@@ -511,7 +510,7 @@
     <string name="plugins_disabled" formatted="true">নিষ্ক্রিয়: %d</string>
     <string name="plugins_not_downloaded" formatted="true">ডাউনলোড করা হয়নি: %d</string>
     <string name="plugins_updated" formatted="true">%dটি প্লাগইন আপডেট করা হয়েছে</string>
-    <string name="blank_repo_message">MIRA-এ ডিফল্টভাবে কোনো সাইট ইনস্টল করা থাকে না। আপনাকে রিপোজিটরি থেকে সাইটগুলো ইনস্টল করতে হবে।\n\nআমাদের Discord-এ যুক্ত হোন অথবা অনলাইনে অনুসন্ধান করুন।</string>
+    <string name="blank_repo_message">MIRA-এ ডিফল্টভাবে কোনো সাইট ইনস্টল করা থাকে না। আপনাকে রিপোজিটরি থেকে সাইটগুলো ইনস্টল করতে হবে।</string>
     <string name="view_public_repositories_button">কমিউনিটি রিপোজিটরিগুলো দেখুন</string>
     <string name="view_public_repositories_button_short">পাবলিক তালিকা</string>
     <string name="uppercase_all_subtitles">সব সাবটাইটেল বড় হাতের অক্ষরে দেখান</string>

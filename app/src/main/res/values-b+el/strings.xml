@@ -105,7 +105,6 @@
     <string name="github">GitHub</string>
     <string name="lightnovel">Εφαρμογή βιβλίων από τους ίδιους προγραμματιστές</string>
     <string name="anim">Εφαρμογή άνιμε από τους ίδιους προγραμματιστές</string>
-    <string name="discord">Βρείτε μας στο Discord</string>
     <string name="benene">Δώστε μία μπανάνα στους προγραμματιστές</string>
     <string name="benene_des">Μπανάνα δόθηκε</string>
     <string name="player_speed_text_format" formatted="true">Ταχύτητα (%.2fx)</string>
@@ -320,7 +319,7 @@
     <string name="plugins_disabled" formatted="true">Απενεργοποιήθηκε: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Δεν κατέβηκε: %d</string>
     <string name="plugins_updated" formatted="true">Ενημερώθηκαν %d πρόσθετα</string>
-    <string name="blank_repo_message">Το MIRA δεν έχει προεγκατεστημένους ιστότοπους. Πρέπει να εγκαταστήσετε ιστότοπους μέσω ορισμένων αποθετηρίων. \n \nΒρείτε μας στο Discord ή ψάξτε στο διαδίκτυο.</string>
+    <string name="blank_repo_message">Το MIRA δεν έχει προεγκατεστημένους ιστότοπους. Πρέπει να εγκαταστήσετε ιστότοπους μέσω ορισμένων αποθετηρίων.</string>
     <string name="view_public_repositories_button">Προβολή αποθετηρίων κοινότητας</string>
     <string name="view_public_repositories_button_short">Δημόσια λίστα</string>
     <string name="uppercase_all_subtitles">Κεφαλοποίηση υποτίτλων</string>

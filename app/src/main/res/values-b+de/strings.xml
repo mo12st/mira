@@ -163,7 +163,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">Light Novel App von denselben Entwicklern</string>
     <string name="anim">Anime App von denselben Entwicklern</string>
-    <string name="discord">Trete dem Discord Server bei</string>
     <string name="benene">Eine Benene an die Devs schenken</string>
     <string name="benene_des">Geschenkte Benenes</string>
     <string name="app_language">App-Sprache</string>
@@ -398,7 +397,7 @@
     <string name="plugins_downloaded" formatted="true">Heruntergeladen: %d</string>
     <string name="plugins_disabled" formatted="true">Deaktiviert: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Nicht heruntergeladen: %d</string>
-    <string name="blank_repo_message">MIRA hat standardmäßig keine Websites installiert. Websites müssen aus Repositories installiert werden. \n \nTrete unserem Discord Server bei oder suche online.</string>
+    <string name="blank_repo_message">MIRA hat standardmäßig keine Websites installiert. Websites müssen aus Repositories installiert werden.</string>
     <string name="view_public_repositories_button">Community-Repositories anzeigen</string>
     <string name="view_public_repositories_button_short">Öffentliche Liste</string>
     <string name="uppercase_all_subtitles">Alle Untertitel in Großbuchstaben</string>
