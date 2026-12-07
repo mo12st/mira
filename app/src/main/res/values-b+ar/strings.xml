@@ -152,7 +152,6 @@
     <string name="github">غيت هاب</string>
     <string name="lightnovel">تطبيق روايات خفيف من نفس المطورين</string>
     <string name="anim">تطبيق أنمي من نفس المطورين</string>
-    <string name="discord">انضم إلى الديسكورد</string>
     <string name="benene">إعط موزة للمطورين</string>
     <string name="benene_des">الموز المُعطي</string>
     <string name="app_language">لغة التطبيق</string>
@@ -398,7 +397,7 @@
     <string name="plugins_downloaded" formatted="true">تم تحميل: %d</string>
     <string name="plugins_disabled" formatted="true">مُعطل %d</string>
     <string name="plugins_not_downloaded" formatted="true">غير مُحمل: %d</string>
-    <string name="blank_repo_message">لا يحتوي MIRA على مواقع مثبتة افتراضيًا. تحتاج إلى تثبيت المواقع من المستودعات. \n \nانضم إلى ديسكورد أو ابحث عبر الإنترنت.</string>
+    <string name="blank_repo_message">لا يحتوي MIRA على مواقع مثبتة افتراضيًا. تحتاج إلى تثبيت المواقع من المستودعات.</string>
     <string name="view_public_repositories_button">عرض مستودعات المجتمع</string>
     <string name="view_public_repositories_button_short">قائمة عامة</string>
     <string name="uppercase_all_subtitles">جميع الترجمات حروف كبيرة</string>
@@ -576,7 +575,7 @@
     <string name="biometric_setting">اقفل باستخدام المقاييس الحيوية</string>
     <string name="biometric_unsupported">المصادقة البيومترية غير مدعومة على هذا الجهاز</string>
     <string name="biometric_setting_summary">افتح التطبيق باستخدام بصمة الإصبع ومعرف الوجه ورقم التعريف الشخصي والنمط وكلمة المرور.</string>
-    <string name="biometric_authentication_title">فتح سحابة البث</string>
+    <string name="biometric_authentication_title">فتح MIRA</string>
     <string name="password_pin_authentication_title">مصادقة كلمة المرور/رقم التعريف الشخصي</string>
     <string name="biometric_prompt_description">بعد عدة محاولات فاشلة، سيتم إغلاق المطالبة. ما عليك سوى إعادة تشغيل التطبيق للمحاولة مرة أخرى.</string>
     <string name="biometric_warning">لقد تم الآن نسخ بيانات MIRA احتياطيًا. على الرغم من أن احتمال حدوث ذلك منخفض جدًا، إلا أن جميع الأجهزة يمكن أن تتصرف بشكل مختلف. في الحالات النادرة، التي يتم فيها منعك من الوصول إلى التطبيق، قم بمسح بيانات التطبيق بالكامل واستعادتها من نسخة احتياطية. نحن نأسف جدًا لأي إزعاج ناتج عن هذا.</string>
@@ -795,4 +794,24 @@
     <string name="edit_profile_image_picker">منتقي الصور</string>
     <string name="edit_profile_image_default">الصور الافتراضية</string>
     <string name="installed_plugins">الإضافات المحملة</string>
+    <string name="home_layout_settings">تخطيط الصفحة الرئيسية</string>
+    <string name="home_layout_settings_des">ملف مميز أو شبكة أو رفوف</string>
+    <string name="hide_weak_titles_settings">إخفاء الأعمال الضعيفة</string>
+    <string name="hide_weak_titles_settings_des">إخفاء الأعمال قليلة التقييم أو القصيرة أو الناقصة من الصفحة الرئيسية</string>
+    <string name="home_layout_spotlight">مميز</string>
+    <string name="home_layout_grid">شبكة</string>
+    <string name="home_layout_shelves">رفوف</string>
+    <string name="home_layout_featured">مختار لك</string>
+    <string name="home_layout_open">فتح</string>
+    <string name="home_layout_see_all">عرض الكل</string>
+    <string name="home_layout_continue">أكمل المشاهدة</string>
+    <string name="home_layout_search_hint">ابحث عن عناوين</string>
+    <string name="home_layout_show_more">عرض المزيد</string>
+    <string name="home_layout_filter_all">الكل</string>
+    <string name="home_layout_filter_movies">أفلام</string>
+    <string name="home_layout_filter_series">مسلسلات</string>
+    <string name="home_layout_filter_anime">أنمي</string>
+    <string name="home_layout_shelves_sub">كمّل من حيث توقفت، أو جرب حاجة جديدة.</string>
+    <string name="home_layout_discover">اكتشف</string>
+    <string name="home_layout_time_left">باقي %d دقيقة</string>
 </resources>

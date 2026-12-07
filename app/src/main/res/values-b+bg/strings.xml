@@ -156,7 +156,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">Light novel - приложение от същите разработчици</string>
     <string name="anim">Приложение за аниме от същите разработчици</string>
-    <string name="discord">Присъединете се към Discord</string>
     <string name="benene">Дайте банан/и разработчиците</string>
     <string name="benene_des">Даден/и банан/и</string>
     <string name="app_language">Език на приложението</string>
@@ -402,7 +401,7 @@
     <string formatted="true" name="plugins_disabled">Деактивирано: %d</string>
     <string formatted="true" name="plugins_not_downloaded">Не е изтеглено: %d</string>
     <string formatted="true" name="plugins_updated">Актуализирани %d плъгини</string>
-    <string name="blank_repo_message">MIRA няма инсталирани сайтове по подразбиране. Трябва да инсталирате сайтовете от хранилища. \n \nПрисъединете се към нашия Дискорд или потърсете онлайн.</string>
+    <string name="blank_repo_message">MIRA няма инсталирани сайтове по подразбиране. Трябва да инсталирате сайтовете от хранилища.</string>
     <string name="view_public_repositories_button">Вижте хранилищата на общността</string>
     <string name="view_public_repositories_button_short">Публичен списък</string>
     <string name="uppercase_all_subtitles">Всички субтитри с главни букви</string>

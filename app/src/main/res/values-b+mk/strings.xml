@@ -106,7 +106,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">Едноставна апликација за новели од истите развивачи</string>
     <string name="anim">Апликација за аниме од истите развивачи</string>
-    <string name="discord">Придружи се на Discord</string>
     <string name="benene">Дај им крем банана на развивачите</string>
     <string name="benene_des">Дадени крем банани</string>
     <string name="app_language">Јазик на апликацијата</string>
@@ -463,7 +462,7 @@
     <string name="plugin_downloaded">Приклучокот е преземен</string>
     <string name="plugin_load_fail" formatted="true">Не може да се вчита %s</string>
     <string name="setup_extensions_subtext">Преземи ја листата на сајтови што сакаш да ги користиш</string>
-    <string name="blank_repo_message">MIRA нема стандардно инсталирани приклучоци. Треба сам да инсталираш приклучоци.\n\nПридружи се на нашиот Discord и дознај повеќе или барај онлајн.</string>
+    <string name="blank_repo_message">MIRA нема стандардно инсталирани приклучоци. Треба сам да инсталираш приклучоци.</string>
     <string name="tracks">Видео резолуција и аудио јазик</string>
     <string name="safe_mode_description">Сите екстензии беа исклучени поради пад за да ти помогне да ја пронајдеш причината што предизвикува проблем.</string>
     <string name="extension_rating" formatted="true">Оцена: %s</string>

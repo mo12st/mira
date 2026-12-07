@@ -12,8 +12,8 @@
     <color name="iconGrayBackground">#1C1C20</color> <!--141419 202125-->
     <color name="boxItemBackground">#161616</color> <!-- 17171B 1B1B20-->
 
-    <color name="textColor">#e9eaee</color> <!--FFF-->
-    <color name="grayTextColor">#9ba0a4</color> <!-- 5e5f62-->
+    <color name="textColor">#F2EEEE</color> <!--FFF-->
+    <color name="grayTextColor">#A8A3A6</color> <!-- 5e5f62-->
     <color name="grayShimmer">#DCDCDC</color> <!-- 5e5f62-->
 
     <color name="searchColorTransparent">#1AFFFFFF</color> <!--DADADA-->
@@ -128,4 +128,5 @@
     <color name="mira_vivid_red">#F04452</color>
     <color name="mira_ruby">#B92D40</color>
     <color name="mira_ivory">#F2EEEE</color>
+    <color name="mira_unplayed_progress">#40F2EEEE</color>
 </resources>

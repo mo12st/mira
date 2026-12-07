@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.ProviderTestItemBinding
+import com.mira.app.databinding.ProviderTestItemBinding
 import com.lagradost.cloudstream3.mvvm.getAllMessages
 import com.lagradost.cloudstream3.mvvm.getStackTracePretty
 import com.lagradost.cloudstream3.plugins.PluginManager

@@ -59,10 +59,10 @@ import com.lagradost.cloudstream3.MainActivity
 import com.mira.app.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.amap
-import com.lagradost.cloudstream3.databinding.DialogOnlineSubtitlesBinding
-import com.lagradost.cloudstream3.databinding.FragmentPlayerBinding
-import com.lagradost.cloudstream3.databinding.PlayerSelectSourceAndSubsBinding
-import com.lagradost.cloudstream3.databinding.PlayerSelectTracksBinding
+import com.mira.app.databinding.DialogOnlineSubtitlesBinding
+import com.mira.app.databinding.FragmentPlayerBinding
+import com.mira.app.databinding.PlayerSelectSourceAndSubsBinding
+import com.mira.app.databinding.PlayerSelectTracksBinding
 import com.lagradost.cloudstream3.isAnimeOp
 import com.lagradost.cloudstream3.isEpisodeBased
 import com.lagradost.cloudstream3.isLiveStream

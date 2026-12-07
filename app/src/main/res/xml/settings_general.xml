@@ -89,14 +89,6 @@
                 android:data="https://github.com/mo12st/mira" />
         </Preference>
 
-        <Preference
-            android:icon="@drawable/quick_novel_icon"
-            android:title="@string/lightnovel"
-            app:summary="https://github.com/LagradOst/QuickNovel">
-            <intent
-                android:action="android.intent.action.VIEW"
-                android:data="https://github.com/LagradOst/QuickNovel" />
-        </Preference>
 
     </PreferenceCategory>
 </PreferenceScreen>

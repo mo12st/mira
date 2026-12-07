@@ -10,7 +10,7 @@ import androidx.preference.PreferenceManager
 import com.mira.app.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.CommonActivity
-import com.lagradost.cloudstream3.databinding.FragmentSetupLanguageBinding
+import com.mira.app.databinding.FragmentSetupLanguageBinding
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.mira.app.R

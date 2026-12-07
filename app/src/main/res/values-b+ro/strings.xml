@@ -153,7 +153,6 @@
     <string name="github">GitHub</string>
     <string name="lightnovel">&gt;Aplicație Light Novel realizată de aceiași dezvoltator</string>
     <string name="anim">Aplicație Anime realizată de aceiași dezvoltatorilor</string>
-    <string name="discord">Alăturați-vă pe Discord</string>
     <string name="benene">Oferiți dezvoltatorilor o banană</string>
     <string name="benene_des">Oferă o banană</string>
     <string name="app_language">Limba aplicației</string>
@@ -467,7 +466,7 @@
     <string name="error_invalid_url">URL invalid</string>
     <string name="safe_mode_description">Toate extensiile au fost dezactivate din cauza unei defecțiuni pentru a vă ajuta să o găsiți pe cea care cauzează probleme.</string>
     <string name="update_notification_downloading">Se descarcă actualizarea aplicației…</string>
-    <string name="blank_repo_message">MIRA nu are niciun site instalat din start. Trebuie să instalați site-urile din depozite. \n \nAlăturați-vă Discord-ului nostru sau căutați online.</string>
+    <string name="blank_repo_message">MIRA nu are niciun site instalat din start. Trebuie să instalați site-urile din depozite.</string>
     <string name="batch_download_start_format" formatted="true">A început să descarce %1$d %2$s…</string>
     <string name="safe_mode_title">Mod sigur pornit</string>
     <string name="safe_mode_file">Fișier Mod Sigur găsit! \nNu încarcă nicio extensie la pornire până când fișierul nu este eliminat.</string>

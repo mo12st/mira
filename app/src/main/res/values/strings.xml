@@ -218,7 +218,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">Light novel app by the same devs</string>
     <string name="anim">Anime app by the same devs</string>
-    <string name="discord">Join Discord</string>
     <string name="benene">Give a benene to the devs</string>
     <string name="benene_des">Given benene</string>
     <string name="app_language">App Language</string>
@@ -531,9 +530,7 @@
     <string name="plugins_disabled" formatted="true">Disabled: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Not downloaded: %d</string>
     <string name="plugins_updated" formatted="true">Updated %d plugins</string>
-    <string name="blank_repo_message">MIRA has no sites installed by default. You need to install the sites from repositories.
-\n
-\nJoin our Discord or search online.</string>
+    <string name="blank_repo_message">MIRA has no sites installed by default. You need to install the sites from repositories.</string>
     <string name="view_public_repositories_button">View community repositories</string>
     <string name="view_public_repositories_button_short">Public list</string>
     <string name="uppercase_all_subtitles">Uppercase all subtitles</string>
@@ -825,4 +822,24 @@
     <string name="installed_plugins">Installed plugins</string>
     <string name="tunneled_playback">Tunneled playback</string>
     <string name="tunneled_playback_desc">Tunneled playback may improve stuttering on 4k videos, but may also cause playback issues on unsupported devices</string>
+    <string name="home_layout_settings">Home layout</string>
+    <string name="home_layout_settings_des">Spotlight, Grid or Shelves</string>
+    <string name="hide_weak_titles_settings">Hide weak titles</string>
+    <string name="hide_weak_titles_settings_des">Hide low-rated, very short or incomplete titles on Home</string>
+    <string name="home_layout_spotlight">Spotlight</string>
+    <string name="home_layout_grid">Grid</string>
+    <string name="home_layout_shelves">Shelves</string>
+    <string name="home_layout_featured">Featured</string>
+    <string name="home_layout_open">Open</string>
+    <string name="home_layout_see_all">See all</string>
+    <string name="home_layout_continue">Continue watching</string>
+    <string name="home_layout_search_hint">Search titles</string>
+    <string name="home_layout_show_more">Show more</string>
+    <string name="home_layout_filter_all">All</string>
+    <string name="home_layout_filter_movies">Movies</string>
+    <string name="home_layout_filter_series">Series</string>
+    <string name="home_layout_filter_anime">Anime</string>
+    <string name="home_layout_shelves_sub">Pick up where you stopped, or try something new.</string>
+    <string name="home_layout_discover">Discover</string>
+    <string name="home_layout_time_left">%d min left</string>
 </resources>

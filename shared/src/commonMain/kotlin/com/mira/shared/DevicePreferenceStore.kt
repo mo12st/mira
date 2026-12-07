@@ -1,3 +1,10 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
 package com.mira.shared
 
 import androidx.compose.runtime.Composable
@@ -69,6 +76,14 @@ class UIPreferences(preferences: PreferenceStore) {
     )
     val layout = preferences.getInt(
         "app_layout_key", -1
+    )
+    /** Home screen layout: 0 = Spotlight (default), 1 = Grid, 2 = Shelves */
+    val homeLayout = preferences.getInt(
+        "home_layout_key", 0
+    )
+    /** Hides low-rated, very short or incomplete titles from home lists. On by default. */
+    val hideWeakTitles = preferences.getBoolean(
+        "hide_weak_titles_key", true
     )
     val bottomTitle = preferences.getBoolean(
         "bottom_title_key", true

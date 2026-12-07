@@ -23,8 +23,8 @@ import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity
 import com.mira.app.R
 import com.lagradost.cloudstream3.app
-import com.lagradost.cloudstream3.databinding.AddRemoveSitesBinding
-import com.lagradost.cloudstream3.databinding.AddSiteInputBinding
+import com.mira.app.databinding.AddRemoveSitesBinding
+import com.mira.app.databinding.AddSiteInputBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.network.initClient

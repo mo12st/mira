@@ -41,11 +41,11 @@ import com.mira.app.R
 import com.lagradost.cloudstream3.Score
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.base64Encode
-import com.lagradost.cloudstream3.databinding.FragmentResultBinding
-import com.lagradost.cloudstream3.databinding.FragmentResultSwipeBinding
-import com.lagradost.cloudstream3.databinding.ResultRecommendationsBinding
-import com.lagradost.cloudstream3.databinding.ResultSyncBinding
-import com.lagradost.cloudstream3.databinding.TrailerCustomLayoutBinding
+import com.mira.app.databinding.FragmentResultBinding
+import com.mira.app.databinding.FragmentResultSwipeBinding
+import com.mira.app.databinding.ResultRecommendationsBinding
+import com.mira.app.databinding.ResultSyncBinding
+import com.mira.app.databinding.TrailerCustomLayoutBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.launchSafe
 import com.lagradost.cloudstream3.mvvm.logError

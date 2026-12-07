@@ -3,8 +3,8 @@ package com.lagradost.cloudstream3.ui.settings.extensions
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.RepositoryItemBinding
-import com.lagradost.cloudstream3.databinding.RepositoryItemTvBinding
+import com.mira.app.databinding.RepositoryItemBinding
+import com.mira.app.databinding.RepositoryItemTvBinding
 import com.lagradost.cloudstream3.plugins.RepositoryManager.PREBUILT_REPOSITORIES
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter

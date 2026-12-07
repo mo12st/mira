@@ -189,7 +189,6 @@
     <string name="season">Сезон</string>
     <string name="anim">Аниме приложение от тех же разработчиков</string>
     <string name="automatic_plugin_download_summary">Автоматически скачивать ещё не установленные дополнения из добавленных источников.</string>
-    <string name="discord">Присоединиться к Discord-серверу</string>
     <string name="free_storage">Свободно</string>
     <string name="next_episode_time_min_format" formatted="true">%dm</string>
     <string name="next_episode_time_hour_format" formatted="true">%1$dч %2$dм</string>
@@ -408,7 +407,7 @@
     <string name="trailer">Трейлер</string>
     <string name="single_plugin_disabled" formatted="true">%s (отключено)</string>
     <string name="next">Далее</string>
-    <string name="blank_repo_message">В MIRA по умолчанию не установлены сайты. Вам необходимо установить сайты из репозиториев. \n \nПрисоединяйтесь к нашему Discord-серверу или найдите в интернете.</string>
+    <string name="blank_repo_message">В MIRA по умолчанию не установлены сайты. Вам необходимо установить сайты из репозиториев.</string>
     <string name="error_invalid_data">Недопустимые данные</string>
     <string name="resolution_and_title">Разрешение и название</string>
     <string name="previous">Предыдущий</string>

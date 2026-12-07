@@ -1,3 +1,10 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
 package com.lagradost.cloudstream3.ui.settings
 
 import android.os.Build
@@ -146,6 +153,23 @@ object SettingsUIScreen : SearchableSettings {
                             }
                             return@ListPreference false
                         }),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = settings.ui.homeLayout,
+                        icon = painterResource(R.drawable.home_icon_outline_24),
+                        title = stringResource(R.string.home_layout_settings),
+                        subtitle = stringResource(R.string.home_layout_settings_des),
+                        entries = mapOf(
+                            0 to stringResource(R.string.home_layout_spotlight),
+                            1 to stringResource(R.string.home_layout_grid),
+                            2 to stringResource(R.string.home_layout_shelves),
+                        ).toPersistentMap(),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = settings.ui.hideWeakTitles,
+                        title = stringResource(R.string.hide_weak_titles_settings),
+                        subtitle = stringResource(R.string.hide_weak_titles_settings_des),
+                        icon = painterResource(R.drawable.filter_alt_24px)
+                    ),
                 )
             ),
 

@@ -54,7 +54,9 @@
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
         <item name="textColor">@color/textColor</item>
-        <item name="colorOnPrimary">@color/whiteText</item>
+        <item name="textAppearanceHeadlineSmall">@style/MiraHeadingText</item>
+        <item name="textAppearanceTitleLarge">@style/MiraHeadingText</item>
+        <item name="colorOnPrimary">@color/mira_obsidian</item>
         <item name="grayTextColor">@color/grayTextColor</item>
         <item name="primaryGrayBackground">@color/primaryGrayBackground</item>
         <item name="primaryBlackBackground">@color/primaryBlackBackground</item>
@@ -539,6 +541,11 @@
            <item name="android:paddingEnd">5dp</item>-->
     </style>
 
+    <style name="MiraHeadingText" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/bricolage</item>
+        <item name="android:fontFamily">@font/bricolage</item>
+    </style>
+
     <style name="AppMaterialButtonStyle" parent="Widget.MaterialComponents.Button">
         <item name="android:fontFamily">@font/manrope</item>
     </style>
@@ -712,11 +719,11 @@
     </style>
 
     <style name="WhiteButton" parent="NiceButton">
-        <item name="strokeColor">?attr/iconGrayBackground</item>
-        <item name="backgroundTint">?attr/textColor</item>
-        <item name="iconTint">?attr/iconGrayBackground</item>
-        <item name="android:textColor">?attr/iconGrayBackground</item>
-        <item name="rippleColor">?attr/primaryBlackBackground</item>
+        <item name="strokeColor">@color/colorPrimary</item>
+        <item name="backgroundTint">@color/colorPrimary</item>
+        <item name="iconTint">@color/mira_obsidian</item>
+        <item name="android:textColor">@color/mira_obsidian</item>
+        <item name="rippleColor">@color/mira_ruby</item>
     </style>
     <!-- This is so shit, because android has no native way to either changing the layout (android:layout) or changing the layout_height for no reason.
     So the only way to shrink the buttons is by using insetTop+insetBottom along with the drawable.

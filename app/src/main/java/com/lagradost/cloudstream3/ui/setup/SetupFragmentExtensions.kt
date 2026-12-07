@@ -7,7 +7,7 @@ import androidx.navigation.fragment.findNavController
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.MainActivity.Companion.afterRepositoryLoadedEvent
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.FragmentSetupExtensionsBinding
+import com.mira.app.databinding.FragmentSetupExtensionsBinding
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.plugins.RepositoryManager
 import com.lagradost.cloudstream3.plugins.RepositoryManager.PREBUILT_REPOSITORIES
