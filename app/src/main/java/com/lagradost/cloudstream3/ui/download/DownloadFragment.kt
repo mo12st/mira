@@ -38,6 +38,15 @@ import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
 import com.lagradost.cloudstream3.ui.result.setLinearListLayout
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
+import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import com.lagradost.cloudstream3.ui.mira.MiraDownloadRow
+import com.lagradost.cloudstream3.ui.mira.MiraDownloads
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
+import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen.launchSafe
@@ -86,6 +95,10 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
 
     override fun onBindingCreated(binding: FragmentDownloadsBinding) {
         hideKeyboard()
+        if (isLayout(PHONE)) {
+            showComposeDownloads(binding)
+            return
+        }
         binding.downloadAppbar.setAppBarNoScrollFlagsOnTV()
         binding.downloadDeleteAppbar.setAppBarNoScrollFlagsOnTV()
 
@@ -259,6 +272,106 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
         }
 
         context?.let { downloadViewModel.updateHeaderList(it) }
+    }
+
+    /**
+     * The downloads screen in the identity. Same downloader, same delete flow, same selection
+     * rules; only the view is ours. The list is rebuilt from the same LiveData the old adapter
+     * used, so nothing here can disagree with what is actually on the phone.
+     */
+    private fun showComposeDownloads(binding: FragmentDownloadsBinding) {
+        val ctx = context ?: return
+        var headers by mutableStateOf<List<VisualDownloadCached.Header>>(emptyList())
+        var selected by mutableStateOf<Set<Int>?>(null)
+        var usedBytes by mutableStateOf(0L)
+        var freeBytes by mutableStateOf(0L)
+        var appBytes by mutableStateOf(0L)
+
+        observe(downloadViewModel.headerCards) { cards ->
+            headers = when (cards) {
+                is Resource.Success -> cards.value.orEmpty()
+                else -> emptyList()
+            }
+        }
+        observeNullable(downloadViewModel.selectedItemIds) { selection ->
+            selected = selection
+        }
+        observe(downloadViewModel.usedBytes) { usedBytes = it }
+        observe(downloadViewModel.availableBytes) { freeBytes = it }
+        observe(downloadViewModel.downloadBytes) { appBytes = it }
+
+        val compose = ComposeView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            setContent {
+                val rows = headers.map { header ->
+                    val ongoing = header.currentOngoingDownloads > 0 && header.totalBytes > 0
+                    MiraDownloadRow(
+                        id = header.data.id,
+                        name = header.data.name,
+                        poster = header.data.poster,
+                        detail = formatShortFileSize(ctx, header.currentBytes) + " / " +
+                                formatShortFileSize(ctx, header.totalBytes),
+                        progress = if (ongoing) {
+                            header.currentBytes.toFloat() / header.totalBytes.toFloat()
+                        } else {
+                            null
+                        },
+                        selected = selected?.contains(header.data.id) == true,
+                    )
+                }
+                MiraDownloads(
+                    rows = rows,
+                    usedText = getString(R.string.used_storage) + " " + formatShortFileSize(ctx, usedBytes),
+                    freeText = getString(R.string.free_storage) + " " + formatShortFileSize(ctx, freeBytes),
+                    appText = getString(R.string.app_storage) + " " + formatShortFileSize(ctx, appBytes),
+                    usedFraction = if (usedBytes + freeBytes > 0L) {
+                        usedBytes.toFloat() / (usedBytes + freeBytes).toFloat()
+                    } else {
+                        0f
+                    },
+                    emptyTitle = "مفيش تحميلات لسه",
+                    emptyBody = "أي فيلم أو حلقة تحمّلها هتلاقيها هنا وتشتغل من غير نت.",
+                    selectedCount = selected?.size ?: 0,
+                    allSelected = headers.isNotEmpty() && selected?.size == headers.size,
+                    onOpen = { id ->
+                        headers.firstOrNull { it.data.id == id }?.let { header ->
+                            handleItemClick(
+                                DownloadHeaderClickEvent(
+                                    if (header.data.type.isEpisodeBased()) {
+                                        DOWNLOAD_ACTION_GO_TO_CHILD
+                                    } else {
+                                        DOWNLOAD_ACTION_LOAD_RESULT
+                                    },
+                                    header.data
+                                )
+                            )
+                        }
+                    },
+                    onToggleSelect = { id ->
+                        if (selected?.contains(id) == true) {
+                            downloadViewModel.removeSelected(id)
+                        } else {
+                            downloadViewModel.addSelected(id)
+                        }
+                    },
+                    onDeleteSelected = { downloadViewModel.handleMultiDelete(ctx) },
+                    onCancelSelection = { downloadViewModel.cancelSelection() },
+                    onToggleAll = {
+                        if (headers.isNotEmpty() && selected?.size == headers.size) {
+                            downloadViewModel.clearSelectedItems()
+                        } else {
+                            downloadViewModel.selectAllHeaders()
+                        }
+                    },
+                )
+            }
+        }
+
+        (binding.root as? ViewGroup)?.removeAllViews()
+        (binding.root as? ViewGroup)?.addView(compose)
     }
 
     private fun handleItemClick(click: DownloadHeaderClickEvent) {
