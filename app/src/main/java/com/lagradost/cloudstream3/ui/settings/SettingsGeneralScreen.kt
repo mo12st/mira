@@ -259,14 +259,6 @@ object SettingsGeneralScreen : SearchableSettings {
                             CloudStreamApp.openBrowser("https://github.com/mo12st/mira")
                         }
                     ),
-                    Preference.PreferenceItem.TextPreference(
-                        title = stringResource(R.string.lightnovel),
-                        subtitle = "https://github.com/LagradOst/QuickNovel",
-                        icon = painterResource(R.drawable.quick_novel_icon),
-                        onClick = {
-                            CloudStreamApp.openBrowser("https://github.com/LagradOst/QuickNovel")
-                        }
-                    ),
                 )
             ),
             Preference.PreferenceItem.TextPreference(

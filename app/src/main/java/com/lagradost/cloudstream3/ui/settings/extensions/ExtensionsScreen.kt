@@ -206,9 +206,9 @@ fun Preview() {
                         uuid1 to Repository(
                             uuid = uuid1,
                             info = RepositoryInfo(
-                                name = "Cloudstream providers repository",
+                                name = "MIRA providers repository",
                                 description = "hello",
-                                url = "https://raw.githubusercontent.com/recloudstream/extensions/refs/heads/master/repo.json",
+                                url = "https://raw.githubusercontent.com/mo12st/mira/master/repo.json",
                                 iconUrl = null
                             ),
                             status = RepositoryStatus.Loading,

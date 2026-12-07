@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- For true intellectuals -->
-    <string name="app_name">aauugghhaauuh</string>
+    <string name="app_name">MIRA</string>
     <string name="title_home">ooh</string>
     <string name="title_search">oouuh</string>
     <string name="title_downloads">ouuhhuhooh ooh</string>
@@ -95,7 +95,6 @@
     <string name="github">aauuhoha</string>
     <string name="lightnovel">ooo-ahahoh ohaaauugghh ahhh haaahooo</string>
     <string name="anim">ooooohaa ohaaaaaaahoooahoooaaaghh</string>
-    <string name="discord">ooooohaa ahhh aauuhahhahh</string>
     <string name="benene">aaaaaoooooaoouuhaauugghhaauuh</string>
     <string name="benene_des">ahooo aaaghh</string>
     <string name="app_language">haaooh</string>
@@ -276,7 +275,7 @@
     <string name="home_random">aaaagg</string>
     <string name="quality_cam_rip">uug</string>
     <string name="delete_plugin">oooogg oooogg</string>
-    <string name="blank_repo_message">oooohhhoogg uuh uh uuuhh aaaaggguh og ooooggg uug aagg ek aaaaggg oog aaahh aagg uuuugggooohh \n \nJoin uuh uuuuggg ag uuuuhh eeeeek</string>
+    <string name="blank_repo_message">oooohhhoogg uuh uh uuuhh aaaaggguh og ooooggg uug aagg ek aaaaggg oog aaahh aagg uuuugggooohh</string>
     <string name="audio_tracks">uuugg aaaagg</string>
     <string name="safe_mode_title">oogg uugg uh</string>
     <string name="skip_type_intro">aaagg</string>

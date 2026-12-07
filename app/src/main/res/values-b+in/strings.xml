@@ -146,7 +146,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">Aplikasi novel ringan dari developer yang sama</string>
     <string name="anim">Aplikasi anime dari developer yang sama</string>
-    <string name="discord">Bergabung dengan Discord</string>
     <string name="benene">Berikan sebuah piseng kepada developer</string>
     <string name="benene_des">Piseng yang diberikan</string>
     <string name="app_language">Bahasa Aplikasi</string>
@@ -388,7 +387,7 @@
     <string name="plugins_updated" formatted="true">%d plugin diperbarui</string>
     <string name="view_public_repositories_button">Lihat repositori komunitas</string>
     <string name="view_public_repositories_button_short">Daftar publik</string>
-    <string name="blank_repo_message">MIRA tidak memiliki situs yang terinstal secara default. Anda perlu menginstal situs-situs dari repositori. \n \nBergabunglah dengan Discord kami atau cari secara online.</string>
+    <string name="blank_repo_message">MIRA tidak memiliki situs yang terinstal secara default. Anda perlu menginstal situs-situs dari repositori.</string>
     <string name="repository_url_hint">URL Repositori atau Kode Pendek</string>
     <string name="create_account">Buat Akun</string>
     <string name="error">Error</string>

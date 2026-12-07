@@ -159,7 +159,6 @@
     <string name="github">GitHub</string>
     <string name="lightnovel">App per Light Novel degli stessi sviluppatori</string>
     <string name="anim">App per Anime degli stessi sviluppatori</string>
-    <string name="discord">Entra in Discord</string>
     <string name="benene">Dai una banana agli sviluppatori</string>
     <string name="benene_des">Dai una banana</string>
     <string name="app_language">Lingua app</string>
@@ -409,7 +408,7 @@
     <string name="plugins_disabled" formatted="true">Disabilitato: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Non scaricato: %d</string>
     <string name="plugins_updated" formatted="true">Aggiornati %d plugin</string>
-    <string name="blank_repo_message">MIRA non ha siti installati per impostazione predefinita. È necessario installare i siti dai repository. \n \nUnisciti al nostro Discord o cerca online.</string>
+    <string name="blank_repo_message">MIRA non ha siti installati per impostazione predefinita. È necessario installare i siti dai repository.</string>
     <string name="view_public_repositories_button">Visualizza i repository della comunità</string>
     <string name="view_public_repositories_button_short">Lista pubblica</string>
     <string name="uppercase_all_subtitles">Tutti i sottotitoli in maiuscolo</string>
