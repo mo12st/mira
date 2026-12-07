@@ -797,6 +797,8 @@
     <string name="installed_plugins">الإضافات المحملة</string>
     <string name="home_layout_settings">تخطيط الصفحة الرئيسية</string>
     <string name="home_layout_settings_des">ملف مميز أو شبكة أو رفوف</string>
+    <string name="hide_weak_titles_settings">إخفاء الأعمال الضعيفة</string>
+    <string name="hide_weak_titles_settings_des">إخفاء الأعمال قليلة التقييم أو القصيرة أو الناقصة من الصفحة الرئيسية</string>
     <string name="home_layout_spotlight">مميز</string>
     <string name="home_layout_grid">شبكة</string>
     <string name="home_layout_shelves">رفوف</string>

@@ -56,6 +56,7 @@
     <string name="app_name_download_path">MIRA</string>
     <string name="app_layout_key">app_layout_key</string>
     <string name="home_layout_key">home_layout_key</string>
+    <string name="hide_weak_titles_key">hide_weak_titles_key</string>
     <string name="primary_color_key">primary_color_key</string>
     <string name="restore_key">restore_key</string>
     <string name="backup_key">backup_key</string>

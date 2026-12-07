@@ -30,6 +30,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.plugins.PluginManager
@@ -47,6 +48,7 @@ import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import kotlinx.coroutines.launch
 import com.mira.app.databinding.FragmentHomeBinding
 import com.mira.app.databinding.HomeEpisodesExpandedBinding
 import com.mira.app.databinding.HomeSelectMainpageBinding
@@ -622,6 +624,16 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
+    /** Where title ratings come from. The default source knows nothing, so nothing is hidden by ratings yet. */
+    private val ratingSource: RatingSource = UnknownRatingSource
+
+    /** Reads the Settings switch that hides weak titles. On by default. */
+    private fun hideWeakTitles(): Boolean {
+        val context = context ?: return true
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(getString(R.string.hide_weak_titles_key), true)
+    }
+
     /** Reads the Settings choice for the home layout. Spotlight is the default. */
     private fun refreshHomeLayout() {
         val context = context ?: return
@@ -903,13 +915,22 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         homeCompose.isVisible = useComposeHome
                         if (useComposeHome) {
                             refreshHomeLayout()
-                            homeComposeState.sections = d.values.map { expandable ->
+                            val sections = d.values.map { expandable ->
                                 HomeSection(
                                     name = expandable.list.name,
                                     items = expandable.list.list.toList(),
                                     hasNext = expandable.hasNext,
                                     source = expandable,
                                 )
+                            }
+                            if (hideWeakTitles()) {
+                                // The filter is suspend (ratings may come from a network source), so it runs in a coroutine.
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    homeComposeState.sections =
+                                        QualityFilter.filterSections(sections, ratingSource)
+                                }
+                            } else {
+                                homeComposeState.sections = sections
                             }
                         }
                         homeLoadingShimmer.stopShimmer()

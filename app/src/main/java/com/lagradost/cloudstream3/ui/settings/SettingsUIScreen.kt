@@ -164,6 +164,12 @@ object SettingsUIScreen : SearchableSettings {
                             2 to stringResource(R.string.home_layout_shelves),
                         ).toPersistentMap(),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = settings.ui.hideWeakTitles,
+                        title = stringResource(R.string.hide_weak_titles_settings),
+                        subtitle = stringResource(R.string.hide_weak_titles_settings_des),
+                        icon = painterResource(R.drawable.filter_alt_24px)
+                    ),
                 )
             ),
 

@@ -81,6 +81,10 @@ class UIPreferences(preferences: PreferenceStore) {
     val homeLayout = preferences.getInt(
         "home_layout_key", 0
     )
+    /** Hides low-rated, very short or incomplete titles from home lists. On by default. */
+    val hideWeakTitles = preferences.getBoolean(
+        "hide_weak_titles_key", true
+    )
     val bottomTitle = preferences.getBoolean(
         "bottom_title_key", true
     )

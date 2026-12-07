@@ -827,6 +827,8 @@
     <string name="tunneled_playback_desc">Tunneled playback may improve stuttering on 4k videos, but may also cause playback issues on unsupported devices</string>
     <string name="home_layout_settings">Home layout</string>
     <string name="home_layout_settings_des">Spotlight, Grid or Shelves</string>
+    <string name="hide_weak_titles_settings">Hide weak titles</string>
+    <string name="hide_weak_titles_settings_des">Hide low-rated, very short or incomplete titles on Home</string>
     <string name="home_layout_spotlight">Spotlight</string>
     <string name="home_layout_grid">Grid</string>
     <string name="home_layout_shelves">Shelves</string>
