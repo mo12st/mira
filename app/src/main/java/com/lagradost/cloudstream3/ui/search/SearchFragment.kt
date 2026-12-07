@@ -83,6 +83,11 @@ import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import com.lagradost.cloudstream3.utils.UIHelper.hideKeyboard
 import java.util.Locale
 import java.util.concurrent.locks.ReentrantLock
+import androidx.compose.ui.platform.ComposeView
+import com.lagradost.cloudstream3.ui.mira.MiraDiscover
+import com.lagradost.cloudstream3.ui.mira.MiraDiscoverActions
+import com.lagradost.cloudstream3.ui.mira.MiraDiscoverState
+import com.lagradost.cloudstream3.ui.mira.MiraSearchSection
 
 class SearchFragment : BaseFragment<FragmentSearchBinding>(
     BaseFragment.BindingCreator.Bind(FragmentSearchBinding::bind)
@@ -137,6 +142,16 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
         )
         bottomSheetDialog?.ownShow()
+        if (isLayout(PHONE)) {
+            // The phone screen is Compose; the TV layout below still uses the old binding.
+            val compose = ComposeView(requireContext()).apply {
+                id = View.generateViewId()
+                setContent { MiraDiscover(discoverState, discoverActions) }
+            }
+            // Observers need a live view lifecycle owner, which only exists after this returns.
+            compose.post { if (view != null) wireDiscover() }
+            return compose
+        }
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
@@ -197,6 +212,163 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             )
         }
     }
+
+    // ---------- Discover (screen 02), phone only ----------
+
+    private val discoverState = MiraDiscoverState()
+
+    private val discoverActions = MiraDiscoverActions(
+        onQuery = { text ->
+            discoverState.query = text
+            if (text.isBlank()) {
+                discoverState.suggestions = emptyList()
+                searchViewModel.clearSuggestions()
+            } else {
+                searchViewModel.fetchSuggestions(text)
+            }
+        },
+        onClear = {
+            discoverState.query = ""
+            discoverState.suggestions = emptyList()
+            discoverState.searched = false
+            discoverState.sections = emptyList()
+            searchViewModel.clearSuggestions()
+            searchViewModel.clearSearch()
+        },
+        onSubmit = { text -> runDiscoverSearch(text) },
+        onVoice = { startVoiceSearch() },
+        onTypeToggle = { type ->
+            val next = discoverState.selectedTypes.toMutableSet()
+            if (type == null) next.clear() else if (!next.add(type)) next.remove(type)
+            discoverState.selectedTypes = next
+            DataStoreHelper.searchPreferenceTags = next.toList()
+            if (discoverState.query.isNotBlank()) runDiscoverSearch(discoverState.query)
+        },
+        onOpenFilter = { discoverState.filterOpen = true },
+        onCloseFilter = { discoverState.filterOpen = false },
+        onProviderToggle = { name ->
+            val next = discoverState.selectedProviders.toMutableSet()
+            if (!next.add(name)) next.remove(name)
+            discoverState.selectedProviders = next
+            DataStoreHelper.searchPreferenceProviders = next.toList()
+        },
+        onApplyFilter = {
+            discoverState.filterOpen = false
+            if (discoverState.query.isNotBlank()) runDiscoverSearch(discoverState.query)
+        },
+        onHistoryOpen = { item -> runDiscoverSearch(item.searchText) },
+        onHistoryRemove = { item ->
+            removeKey("$currentAccount/$SEARCH_HISTORY_KEY", item.key)
+            searchViewModel.updateHistory()
+        },
+        onHistoryClear = {
+            removeKeys("$currentAccount/$SEARCH_HISTORY_KEY")
+            searchViewModel.updateHistory()
+        },
+        onSuggestion = { text -> runDiscoverSearch(text) },
+        onOpen = { item ->
+            view?.let { root ->
+                SearchHelper.handleSearchClickCallback(
+                    SearchClickCallback(SEARCH_ACTION_LOAD, root, -1, item)
+                )
+            }
+        },
+        onMore = { name -> ioSafe { searchViewModel.expandAndReturn(name) } },
+    )
+
+    /** Every search on this screen goes through the fragment's own provider and type filtering. */
+    private fun runDiscoverSearch(text: String) {
+        if (text.isBlank()) return
+        discoverState.query = text
+        discoverState.searched = true
+        discoverState.suggestions = emptyList()
+        searchViewModel.clearSuggestions()
+        selectedApis = discoverState.selectedProviders.toMutableSet()
+        selectedSearchTypes = discoverState.selectedTypes.toMutableList()
+        search(text)
+    }
+
+    private fun startVoiceSearch() {
+        val ctx = context ?: return
+        try {
+            if (!SpeechRecognizer.isRecognitionAvailable(ctx)) {
+                showToast(R.string.speech_recognition_unavailable)
+            } else {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(
+                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                    )
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, ctx.getString(R.string.begin_speaking))
+                }
+                speechRecognizerLauncher.launch(intent)
+            }
+        } catch (_: Throwable) {
+            showToast(R.string.speech_recognition_unavailable)
+        }
+    }
+
+    private fun wireDiscover() {
+        val validApis = context?.filterProviderByPreferredMedia(hasHomePageIsRequired = false)
+        discoverState.providers = validApis?.map { it.name } ?: emptyList()
+        val storedProviders = DataStoreHelper.searchPreferenceProviders
+        discoverState.selectedProviders = if (storedProviders.isEmpty()) {
+            discoverState.providers.toSet()
+        } else {
+            storedProviders.toSet().intersect(discoverState.providers.toSet())
+        }
+
+        val availableTypes = validApis
+            ?.flatMap { it.supportedTypes }
+            ?.distinct()
+            ?.filter { it != TvType.NSFW }
+            ?: emptyList()
+        discoverState.types = availableTypes
+        val storedTypes = DataStoreHelper.searchPreferenceTags
+        discoverState.selectedTypes = if (storedTypes.isEmpty()) {
+            availableTypes.toSet()
+        } else {
+            storedTypes.toSet().intersect(availableTypes.toSet())
+        }
+
+        selectedApis = discoverState.selectedProviders.toMutableSet()
+        selectedSearchTypes = discoverState.selectedTypes.toMutableList()
+
+        observe(searchViewModel.currentSearch) { list ->
+            val pinnedOrder = DataStoreHelper.pinnedProviders.reversedArray()
+            discoverState.sections = list.entries
+                .sortedWith(compareBy { entry ->
+                    val index = pinnedOrder.indexOf(entry.key)
+                    if (index == -1) Int.MAX_VALUE else index
+                })
+                .map { (name, data) ->
+                    val qualityFiltered =
+                        context?.filterSearchResultByFilmQuality(data.list) ?: data.list
+                    MiraSearchSection(name, qualityFiltered.filterSearchResponse(), data.hasNext)
+                }
+        }
+        observe(searchViewModel.searchResponse) { response ->
+            discoverState.loading = response is Resource.Loading
+            if (response is Resource.Success) discoverState.searched = true
+        }
+        observe(searchViewModel.currentHistory) { discoverState.history = it }
+        observe(searchViewModel.searchSuggestions) { discoverState.suggestions = it }
+
+        searchViewModel.updateHistory()
+
+        // A query can arrive from a deep link or from another screen's search button.
+        var pending: String? = arguments?.getString(SEARCH_QUERY)
+        if (pending.isNullOrBlank()) pending = MainActivity.nextSearchQuery
+        pending?.let { query ->
+            if (query.isNotBlank()) {
+                runDiscoverSearch(query)
+                arguments?.remove(SEARCH_QUERY)
+                MainActivity.nextSearchQuery = null
+            }
+        }
+    }
+
 
     // Null if defined as a variable
     // This needs to be run after view created

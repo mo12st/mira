@@ -853,4 +853,27 @@
     <string name="home_empty_source_title">Nothing here from %1$s</string>
     <string name="home_empty_source_body">This source has no rows right now.</string>
     <string name="home_empty_try_source">Try another source</string>
+    <string name="mira_discover_title">Discover</string>
+    <string name="mira_discover_subtitle">Search titles and sources</string>
+    <string name="mira_discover_hint">Search titles and sources</string>
+    <string name="mira_discover_clear">Clear</string>
+    <string name="mira_discover_voice">Voice search</string>
+    <string name="mira_discover_filter">Sources and types</string>
+    <string name="mira_discover_close">Close</string>
+    <string name="mira_discover_apply">Apply</string>
+    <string name="mira_discover_chip_all">All</string>
+    <string name="mira_discover_chip_films">Films</string>
+    <string name="mira_discover_chip_series">Series</string>
+    <string name="mira_discover_chip_anime">Anim</string>
+    <string name="mira_discover_recent">Recent searches</string>
+    <string name="mira_discover_remove">Remove</string>
+    <string name="mira_discover_empty_title">Search every source at once</string>
+    <string name="mira_discover_empty_body">Type a title. MIRA asks every source you have installed and shows one result list per source, so you can see which one has it.</string>
+    <string name="mira_discover_empty_action">Choose sources</string>
+    <string name="mira_discover_searching">Searching your sources</string>
+    <string name="mira_discover_no_results_title">Nothing for \"%1$s\"</string>
+    <string name="mira_discover_no_results_body">None of your sources returned a match. Try a shorter title, or search more sources.</string>
+    <string name="mira_discover_load_more">Load more</string>
+    <string name="mira_discover_titles_count">%1$d titles</string>
+    <string name="mira_discover_one_title">1 title</string>
 </resources>
