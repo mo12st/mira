@@ -952,10 +952,10 @@
                         app:layout_constraintStart_toEndOf="@+id/exo_position"
                         app:played_color="?attr/colorPrimary"
 
-                        app:scrubber_color="?attr/colorPrimary"
+                        app:scrubber_color="?attr/textColor"
                         app:scrubber_dragged_size="26dp"
                         app:scrubber_enabled_size="24dp"
-                        app:unplayed_color="@color/videoProgress" />
+                        app:unplayed_color="@color/mira_unplayed_progress" />
 
                     <TextView
                         android:id="@id/exo_duration"
