@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,15 +27,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,6 +72,17 @@ import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.USER_AGENT
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.ui.mira.MiraColors
+import com.lagradost.cloudstream3.ui.mira.MiraDot
+import com.lagradost.cloudstream3.ui.mira.MiraFonts
+import com.lagradost.cloudstream3.ui.mira.MiraPillButton
+import com.lagradost.cloudstream3.ui.mira.MiraPoster
+import com.lagradost.cloudstream3.ui.mira.MiraPosterTitle
+import com.lagradost.cloudstream3.ui.mira.MiraProgressBar
+import com.lagradost.cloudstream3.ui.mira.MiraSectionHeader
+import com.lagradost.cloudstream3.ui.mira.MiraShape
+import com.lagradost.cloudstream3.ui.mira.MiraSpace
+import com.lagradost.cloudstream3.ui.mira.MiraType
 import com.mira.app.R
 
 /** Home screen layouts. The id is the stored preference value. */
@@ -88,11 +105,18 @@ class HomeSection(
     val source: HomeViewModel.ExpandableHomepageList?,
 )
 
+/** What the screen knows before it can draw any rows. */
+enum class HomeScreenState { READY, NO_SOURCE, EMPTY_SOURCE }
+
 /** State the fragment writes to. The Compose screen reads it and recomposes. */
 class HomeComposeState {
     var layout by mutableStateOf(HomeLayout.SPOTLIGHT)
     var sections by mutableStateOf<List<HomeSection>>(emptyList())
     var resume by mutableStateOf<List<SearchResponse>>(emptyList())
+
+    /** "No source chosen" and "source with nothing" both arrive as no rows, so the screen is told which. */
+    var screenState by mutableStateOf(HomeScreenState.READY)
+    var sourceName by mutableStateOf<String?>(null)
 }
 
 /** Actions the Compose screen sends back to the fragment. */
@@ -101,26 +125,30 @@ class HomeComposeActions(
     val onSeeAll: (HomeSection) -> Unit,
     val onSearch: (String) -> Unit,
     val onShowMore: (HomeSection) -> Unit,
+    val onSwitchSource: () -> Unit,
+    val onSwitchAccount: () -> Unit,
+    val onReload: () -> Unit,
 )
 
-private val Obsidian = Color(0xFF101012)
-private val Graphite = Color(0xFF202024)
-private val Crimson = Color(0xFF761D2C)
-private val VividRed = Color(0xFFF04452)
-private val Ivory = Color(0xFFF2EEEE)
-private val Muted = Color(0xFFF2EEEE).copy(alpha = 0.66f)
-private val Line = Color(0xFFF2EEEE).copy(alpha = 0.12f)
+// Every colour, font and gap comes from ui/mira, so all screens share one set.
+private val Obsidian = MiraColors.Obsidian
+private val Graphite = MiraColors.Graphite
+private val Crimson = MiraColors.Crimson
+private val VividRed = MiraColors.Red
+private val Ivory = MiraColors.Ivory
+private val Muted = MiraColors.Muted
+private val Line = MiraColors.Line
 
-private val DisplayFont = FontFamily(Font(R.font.bricolage_variable, FontWeight.ExtraBold))
-private val TextFont = FontFamily(Font(R.font.manrope_variable))
+private val DisplayFont = MiraFonts.Display
+private val TextFont = MiraFonts.Text
 
 /** Bottom padding keeps the last row clear of the floating buttons. */
-private val BottomSpace = 120.dp
+private val BottomSpace = MiraSpace.Bottom
 
 @Composable
 fun HomeLayoutScreen(state: HomeComposeState, actions: HomeComposeActions) {
     when (state.layout) {
-        HomeLayout.SPOTLIGHT -> SpotlightHome(state, actions)
+        HomeLayout.SPOTLIGHT -> MiraHome(state, actions)
         HomeLayout.GRID -> GridHome(state, actions)
         HomeLayout.SHELVES -> ShelvesHome(state, actions)
     }
@@ -130,172 +158,253 @@ fun HomeLayoutScreen(state: HomeComposeState, actions: HomeComposeActions) {
 
 /** Poster image on a depth gradient. The gradient shows while the image loads or if none exists. */
 @Composable
-private fun Poster(item: SearchResponse, modifier: Modifier) {
-    val context = LocalContext.current
-    val url = item.posterUrl
-    val request = remember(url, item.posterHeaders) {
-        ImageRequest.Builder(context)
-            .data(url)
-            .httpHeaders(NetworkHeaders.Builder().also { headers ->
-                headers["User-Agent"] = USER_AGENT
-                item.posterHeaders?.forEach { (key, value) -> headers[key] = value }
-            }.build())
-            .build()
-    }
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(Brush.linearGradient(listOf(Crimson, Graphite, Obsidian)))
-    ) {
-        if (!url.isNullOrBlank()) {
-            AsyncImage(
-                model = request,
-                contentDescription = item.name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-    }
-}
+private fun Poster(item: SearchResponse, modifier: Modifier) = MiraPoster(item, modifier)
 
 @Composable
 private fun SectionHeader(title: String, onSeeAll: (() -> Unit)?) {
+    MiraSectionHeader(
+        title = title,
+        trailing = if (onSeeAll != null) stringResource(R.string.home_layout_see_all) else null,
+        onTrailingClick = onSeeAll,
+    )
+}
+
+@Composable
+private fun TitleLine(text: String, sub: String?) = MiraPosterTitle(text, sub)
+
+// ---------- Home: the sheet's screen 01 ----------
+
+/** Wordmark, and the red dot that carries source, account and reload. */
+@Composable
+private fun HomeHeader(actions: HomeComposeActions) {
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp),
+            .padding(
+                start = MiraSpace.Screen,
+                end = MiraSpace.Screen,
+                top = 10.dp,
+                bottom = 2.dp
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = title,
-            color = Ivory,
-            fontFamily = DisplayFont,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (onSeeAll != null) {
-            Text(
-                text = stringResource(R.string.home_layout_see_all),
-                color = Muted,
-                fontFamily = TextFont,
-                fontSize = 13.sp,
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .clickable(onClick = onSeeAll)
-            )
-        }
-    }
-}
-
-@Composable
-private fun TitleLine(text: String, sub: String?) {
-    Column(modifier = Modifier.padding(top = 8.dp)) {
-        Text(
-            text = text,
-            color = Ivory,
-            fontFamily = TextFont,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (!sub.isNullOrBlank()) {
-            Text(text = sub, color = Muted, fontFamily = TextFont, fontSize = 12.sp, maxLines = 1)
-        }
-    }
-}
-
-// ---------- Spotlight: one featured title, then rails ----------
-
-@Composable
-private fun SpotlightHome(state: HomeComposeState, actions: HomeComposeActions) {
-    val hero = state.sections.firstNotNullOfOrNull { section ->
-        section.items.firstOrNull { !it.posterUrl.isNullOrBlank() } ?: section.items.firstOrNull()
-    }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = BottomSpace)
-    ) {
-        if (hero != null) {
-            item { SpotlightHero(hero, actions) }
-        }
-        items(state.sections) { section ->
-            SectionHeader(
-                title = section.name,
-                onSeeAll = section.source?.let { { actions.onSeeAll(section) } }
-            )
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(section.items) { item ->
-                    Column(
-                        modifier = Modifier
-                            .width(128.dp)
-                            .clickable { actions.onOpen(item) }
-                    ) {
-                        Poster(item, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
-                        TitleLine(item.name, null)
+        Text(text = stringResource(R.string.app_name), style = MiraType.Wordmark)
+        Box {
+            MiraDot(onClick = { menuOpen = true })
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.home_menu_source)) },
+                    onClick = {
+                        menuOpen = false
+                        actions.onSwitchSource()
                     }
-                }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.home_menu_account)) },
+                    onClick = {
+                        menuOpen = false
+                        actions.onSwitchAccount()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.home_menu_reload)) },
+                    onClick = {
+                        menuOpen = false
+                        actions.onReload()
+                    }
+                )
             }
         }
     }
 }
 
+/** What he was watching, and how far in. Only drawn when there is something to continue. */
 @Composable
-private fun SpotlightHero(item: SearchResponse, actions: HomeComposeActions) {
-    Box(modifier = Modifier.fillMaxWidth().height(440.dp)) {
-        Poster(item, Modifier.fillMaxSize())
+private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
+    val resume = item as? DataStoreHelper.ResumeWatchingResult
+    val pos = resume?.watchPos
+    val fraction = if (pos != null && pos.duration > 0L) {
+        (pos.position.toFloat() / pos.duration.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val episode = resume?.episode
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 14.dp)
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Obsidian)))
-        )
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(MiraShape.Card)
+                .clickable(onClick = onOpen)
         ) {
-            Text(
-                text = stringResource(R.string.home_layout_featured).uppercase(),
-                color = Muted,
-                fontFamily = TextFont,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                letterSpacing = 1.4.sp
-            )
-            Text(
-                text = item.name,
-                color = Ivory,
-                fontFamily = DisplayFont,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 36.sp,
-                lineHeight = 38.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Poster(item, Modifier.fillMaxSize())
             Box(
                 modifier = Modifier
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(VividRed)
-                    .clickable { actions.onOpen(item) }
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Obsidian.copy(alpha = 0.92f))
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.home_layout_open),
-                    color = Obsidian,
-                    fontFamily = TextFont,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    text = (if (episode != null) {
+                        stringResource(R.string.home_continue_episode, episode)
+                    } else {
+                        stringResource(R.string.home_continue)
+                    }).uppercase(),
+                    style = MiraType.Eyebrow
                 )
+                Text(
+                    text = item.name,
+                    style = MiraType.CardTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = item.apiName,
+                    style = MiraType.Meta,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        MiraProgressBar(fraction = fraction, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** Portrait rail: the sheet's first row and everything after it. */
+@Composable
+private fun PosterRail(section: HomeSection, actions: HomeComposeActions) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = MiraSpace.Screen),
+        horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap)
+    ) {
+        items(section.items) { item ->
+            Column(
+                modifier = Modifier
+                    .width(130.dp)
+                    .clickable { actions.onOpen(item) }
+            ) {
+                Poster(item, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+                TitleLine(item.name, null)
+            }
+        }
+    }
+}
+
+/**
+ * The sheet's second row is a landscape card. Portrait artwork fills it cropped,
+ * and the depth gradient shows behind whatever the art cannot cover. No invented wide art.
+ */
+@Composable
+private fun WideRail(section: HomeSection, actions: HomeComposeActions) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = MiraSpace.Screen),
+        horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap)
+    ) {
+        items(section.items) { item ->
+            Column(
+                modifier = Modifier
+                    .width(226.dp)
+                    .clickable { actions.onOpen(item) }
+            ) {
+                Poster(item, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+                TitleLine(item.name, null)
+            }
+        }
+    }
+}
+
+/** Nothing real to show: one line of explanation and one red action. */
+@Composable
+private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
+    val noSource = state.screenState == HomeScreenState.NO_SOURCE
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 48.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = if (noSource) {
+                stringResource(R.string.home_empty_no_source_title)
+            } else {
+                stringResource(R.string.home_empty_source_title, state.sourceName.orEmpty())
+            },
+            style = MiraType.Section
+        )
+        Text(
+            text = if (noSource) {
+                stringResource(R.string.home_empty_no_source_body)
+            } else {
+                stringResource(R.string.home_empty_source_body)
+            },
+            style = MiraType.Body
+        )
+        Box(modifier = Modifier.padding(top = 10.dp)) {
+            MiraPillButton(
+                text = if (noSource) {
+                    stringResource(R.string.home_empty_add_source)
+                } else {
+                    stringResource(R.string.home_empty_try_source)
+                },
+                onClick = actions.onSwitchSource
+            )
+        }
+    }
+}
+
+@Composable
+private fun MiraHome(state: HomeComposeState, actions: HomeComposeActions) {
+    val continueItem = state.resume.firstOrNull()
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = BottomSpace)
+    ) {
+        item { HomeHeader(actions) }
+
+        when {
+            state.screenState == HomeScreenState.NO_SOURCE -> {
+                item { HomeEmpty(state, actions) }
+            }
+
+            state.sections.isEmpty() -> {
+                if (continueItem != null) {
+                    item { ContinueCard(continueItem) { actions.onOpen(continueItem) } }
+                }
+                item { HomeEmpty(state, actions) }
+            }
+
+            else -> {
+                if (continueItem != null) {
+                    item { ContinueCard(continueItem) { actions.onOpen(continueItem) } }
+                }
+                itemsIndexed(state.sections) { index, section ->
+                    SectionHeader(
+                        title = section.name,
+                        onSeeAll = section.source?.let { { actions.onSeeAll(section) } }
+                    )
+                    if (index == 1) {
+                        WideRail(section, actions)
+                    } else {
+                        PosterRail(section, actions)
+                    }
+                }
             }
         }
     }
