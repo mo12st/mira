@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -369,6 +370,40 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
     }
 }
 
+/**
+ * The hero as the Figma draws it: a centred 2:3 poster on the page ground, and the screen's one
+ * action under it. The poster is the first title the source returned, so it is real artwork rather
+ * than a chosen showcase, and the action opens that title.
+ */
+@Composable
+private fun HeroPoster(item: SearchResponse, onOpen: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = MiraSpace.Screen,
+                end = MiraSpace.Screen,
+                top = 6.dp,
+                bottom = 6.dp
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        MiraPoster(
+            item = item,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f),
+            shape = MiraShape.Poster
+        )
+        Spacer(Modifier.height(14.dp))
+        MiraPillButton(
+            text = stringResource(R.string.home_layout_open),
+            onClick = onOpen,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
 @Composable
 private fun MiraHome(state: HomeComposeState, actions: HomeComposeActions) {
     val continueItem = state.resume.firstOrNull()
@@ -392,6 +427,10 @@ private fun MiraHome(state: HomeComposeState, actions: HomeComposeActions) {
             }
 
             else -> {
+                val hero = state.sections.firstOrNull()?.items?.firstOrNull()
+                if (hero != null) {
+                    item { HeroPoster(hero) { actions.onOpen(hero) } }
+                }
                 if (continueItem != null) {
                     item { ContinueCard(continueItem) { actions.onOpen(continueItem) } }
                 }
