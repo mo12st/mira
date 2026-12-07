@@ -795,4 +795,22 @@
     <string name="edit_profile_image_picker">منتقي الصور</string>
     <string name="edit_profile_image_default">الصور الافتراضية</string>
     <string name="installed_plugins">الإضافات المحملة</string>
+    <string name="home_layout_settings">تخطيط الصفحة الرئيسية</string>
+    <string name="home_layout_settings_des">ملف مميز أو شبكة أو رفوف</string>
+    <string name="home_layout_spotlight">مميز</string>
+    <string name="home_layout_grid">شبكة</string>
+    <string name="home_layout_shelves">رفوف</string>
+    <string name="home_layout_featured">مختار لك</string>
+    <string name="home_layout_open">فتح</string>
+    <string name="home_layout_see_all">عرض الكل</string>
+    <string name="home_layout_continue">أكمل المشاهدة</string>
+    <string name="home_layout_search_hint">ابحث عن عناوين</string>
+    <string name="home_layout_show_more">عرض المزيد</string>
+    <string name="home_layout_filter_all">الكل</string>
+    <string name="home_layout_filter_movies">أفلام</string>
+    <string name="home_layout_filter_series">مسلسلات</string>
+    <string name="home_layout_filter_anime">أنمي</string>
+    <string name="home_layout_shelves_sub">كمّل من حيث توقفت، أو جرب حاجة جديدة.</string>
+    <string name="home_layout_discover">اكتشف</string>
+    <string name="home_layout_time_left">باقي %d دقيقة</string>
 </resources>

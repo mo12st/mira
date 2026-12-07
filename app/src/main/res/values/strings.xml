@@ -825,4 +825,22 @@
     <string name="installed_plugins">Installed plugins</string>
     <string name="tunneled_playback">Tunneled playback</string>
     <string name="tunneled_playback_desc">Tunneled playback may improve stuttering on 4k videos, but may also cause playback issues on unsupported devices</string>
+    <string name="home_layout_settings">Home layout</string>
+    <string name="home_layout_settings_des">Spotlight, Grid or Shelves</string>
+    <string name="home_layout_spotlight">Spotlight</string>
+    <string name="home_layout_grid">Grid</string>
+    <string name="home_layout_shelves">Shelves</string>
+    <string name="home_layout_featured">Featured</string>
+    <string name="home_layout_open">Open</string>
+    <string name="home_layout_see_all">See all</string>
+    <string name="home_layout_continue">Continue watching</string>
+    <string name="home_layout_search_hint">Search titles</string>
+    <string name="home_layout_show_more">Show more</string>
+    <string name="home_layout_filter_all">All</string>
+    <string name="home_layout_filter_movies">Movies</string>
+    <string name="home_layout_filter_series">Series</string>
+    <string name="home_layout_filter_anime">Anime</string>
+    <string name="home_layout_shelves_sub">Pick up where you stopped, or try something new.</string>
+    <string name="home_layout_discover">Discover</string>
+    <string name="home_layout_time_left">%d min left</string>
 </resources>

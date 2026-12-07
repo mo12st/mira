@@ -1,3 +1,10 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
 package com.lagradost.cloudstream3.ui.home
 
 import android.annotation.SuppressLint
@@ -57,6 +64,7 @@ import com.lagradost.cloudstream3.ui.account.AccountViewModel
 import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_LOAD
 import com.lagradost.cloudstream3.ui.search.SEARCH_ACTION_PLAY_FILE
 import com.lagradost.cloudstream3.ui.search.SearchAdapter
+import com.lagradost.cloudstream3.ui.search.SearchClickCallback
 import com.lagradost.cloudstream3.ui.search.SearchHelper.handleSearchClickCallback
 import com.lagradost.cloudstream3.ui.setRecycledViewPool
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
@@ -554,6 +562,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     }
 
     private val homeViewModel: HomeViewModel by activityViewModels()
+    private val homeComposeState = HomeComposeState()
     private val accountViewModel: AccountViewModel by activityViewModels()
 
     fun addMovies(cards: List<SearchResponse>) {
@@ -612,6 +621,36 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         bottomSheetDialog?.ownShow()
         return super.onCreateView(inflater, container, savedInstanceState)
     }
+
+    /** Reads the Settings choice for the home layout. Spotlight is the default. */
+    private fun refreshHomeLayout() {
+        val context = context ?: return
+        val id = PreferenceManager.getDefaultSharedPreferences(context)
+            .getInt(getString(R.string.home_layout_key), 0)
+        homeComposeState.layout = HomeLayout.fromId(id)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The layout can change in Settings while this screen is paused.
+        if (binding?.homeCompose?.isVisible == true) refreshHomeLayout()
+    }
+
+    private fun homeComposeActions() = HomeComposeActions(
+        onOpen = { item ->
+            binding?.homeCompose?.let { view ->
+                val action = if (item is DataStoreHelper.ResumeWatchingResult) {
+                    SEARCH_ACTION_PLAY_FILE
+                } else {
+                    SEARCH_ACTION_LOAD
+                }
+                homeViewModel.click(SearchClickCallback(action, view, -1, item))
+            }
+        },
+        onSeeAll = { section -> homeViewModel.popup(section.source) },
+        onSearch = { query -> homeViewModel.queryTextSubmit(query) },
+        onShowMore = { section -> homeViewModel.expand(section.name) },
+    )
 
     override fun onDestroyView() {
         (activity as? ComponentActivity)?.detachBackPressedCallback("HomeFragment_BackPress")
@@ -697,6 +736,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             )
             homeMasterRecycler.setRecycledViewPool(ParentItemAdapter.sharedPool)
             homeMasterRecycler.adapter = homeMasterAdapter
+            homeCompose.setContent {
+                HomeLayoutScreen(homeComposeState, homeComposeActions())
+            }
 
             homeApiFab.isVisible = isLayout(PHONE)
 
@@ -819,6 +861,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             binding.homeRandomButtonTv.visibility = View.GONE
         }
 
+        observe(homeViewModel.resumeWatching) { items ->
+            homeComposeState.resume = items
+        }
+
         observe(homeViewModel.apiName) { apiName ->
             currentApiName = apiName
             val displayApiName = context?.getDisplayName(apiName) ?: apiName
@@ -831,6 +877,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
 
         observe(homeViewModel.page) { data ->
+            binding.homeCompose.isVisible = false
             binding.apply {
                 if (isLayout(TV or EMULATOR)) {
                     val plugin = APIHolder.getApiFromNameNull(homeViewModel.apiName.value)
@@ -851,7 +898,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
                         homeLoading.isVisible = false
                         homeLoadingError.isVisible = false
-                        homeMasterRecycler.isVisible = true
+                        val useComposeHome = !isLayout(TV)
+                        homeMasterRecycler.isVisible = !useComposeHome
+                        homeCompose.isVisible = useComposeHome
+                        if (useComposeHome) {
+                            refreshHomeLayout()
+                            homeComposeState.sections = d.values.map { expandable ->
+                                HomeSection(
+                                    name = expandable.list.name,
+                                    items = expandable.list.list.toList(),
+                                    hasNext = expandable.hasNext,
+                                    source = expandable,
+                                )
+                            }
+                        }
                         homeLoadingShimmer.stopShimmer()
 
                         //home_loaded?.isVisible = true
