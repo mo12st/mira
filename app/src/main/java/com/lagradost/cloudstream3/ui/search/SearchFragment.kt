@@ -298,7 +298,8 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     /** How two sources' copies of one title are recognised as the same title. */
     private fun titleKey(item: SearchResponse): String {
         val name = item.name.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "")
-        return "$name|${item.year ?: ""}"
+        // A card carries no year, so the type is what keeps a remake apart from the original.
+        return "$name|${item.type ?: ""}"
     }
 
     /** The content filter's own answer, so search, home and the library all ask it the same way. */
