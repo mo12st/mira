@@ -89,6 +89,12 @@
                 android:data="https://github.com/mo12st/mira" />
         </Preference>
 
+        <Preference
+            android:icon="@drawable/ic_baseline_warning_24"
+            android:key="@string/licences_key"
+            android:summary="@string/licences_summary"
+            android:title="@string/licences" />
+
 
     </PreferenceCategory>
 </PreferenceScreen>
