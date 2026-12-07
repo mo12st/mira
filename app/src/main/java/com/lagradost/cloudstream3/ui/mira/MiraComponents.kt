@@ -253,17 +253,22 @@ fun MiraText(
     fontSize: TextUnit? = null,
     letterSpacing: TextUnit? = null,
 ) {
+    val resolved = style.forScript(text).let { base ->
+        // overrides win over the script-aware style, and an absent override keeps it
+        base.copy(
+            fontFamily = fontFamily ?: base.fontFamily,
+            fontWeight = fontWeight ?: base.fontWeight,
+            fontSize = fontSize ?: base.fontSize,
+            letterSpacing = letterSpacing ?: base.letterSpacing,
+        )
+    }
     Text(
         text = text,
         modifier = modifier,
         color = color,
-        style = style.forScript(text),
+        style = resolved,
         maxLines = maxLines,
         overflow = overflow,
         textAlign = textAlign,
-        fontFamily = fontFamily,
-        fontWeight = fontWeight,
-        fontSize = fontSize,
-        letterSpacing = letterSpacing,
     )
 }
