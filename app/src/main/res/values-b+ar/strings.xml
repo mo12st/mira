@@ -814,4 +814,7 @@
     <string name="home_layout_shelves_sub">كمّل من حيث توقفت، أو جرب حاجة جديدة.</string>
     <string name="home_layout_discover">اكتشف</string>
     <string name="home_layout_time_left">باقي %d دقيقة</string>
+    <string name="mira_intro_word">MIRA</string>
+    <string name="mira_intro_tagline">أفلام ومسلسلات وأنمي، مع الإضافات</string>
+    <string name="mira_intro_start">ابدأ</string>
 </resources>
