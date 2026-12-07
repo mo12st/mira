@@ -72,11 +72,12 @@ jobs:
           SHA: ${{ steps.apk.outputs.sha }}
           CERT: ${{ steps.apk.outputs.cert }}
           COMMIT: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
         run: |
           {
             echo "Test build, not the final app."
             echo
-            echo "- Built from main at commit $COMMIT on $(date -u +%Y-%m-%d)."
+            echo "- Built from $REF at commit $COMMIT on $(date -u +%Y-%m-%d)."
             echo "- Version: $VERSION (prerelease debug APK)"
             echo "- APK: MIRA-$TAG.apk"
             echo "- sha256: $SHA"
