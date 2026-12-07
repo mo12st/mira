@@ -16,18 +16,22 @@ The original copyright notices in the source files are kept. Changes made for MI
 ## Changes from CloudStream
 
 - App name, application id (`com.mira.app`), and visible strings changed to MIRA, including Arabic translations.
-- Resource and build references updated to the `com.mira.app` namespace. The shared module now uses the `com.mira.shared` package.
-- MIRA colour palette applied to the theme (Obsidian, Graphite, Crimson, Vivid Red, Ruby, Ivory).
+- Resource and build references updated to the `com.mira.app` namespace. The shared module uses the `com.mira.shared` package.
+- MIRA colour palette applied to the theme and the home screens (Obsidian, Graphite, Crimson, Vivid Red, Ruby, Ivory).
 - Manrope (text) and Bricolage Grotesque (headings) fonts added and used in the styles.
 - New MIRA logo for the launcher icon, round icon, TV icon and splash.
-- Upstream in-app update checks disabled, so the app does not offer CloudStream updates.
+- Three home layouts (Spotlight, Grid, Shelves) with a picker in Settings. Spotlight is the default.
+- Weak titles hidden from home lists behind a setting that is on by default.
+- Visible CloudStream identity removed: names, icons, links and the update source. Upstream in-app update checks are disabled, so the app does not offer CloudStream updates.
 - Settings and extension links point to this repository instead of the upstream project.
 
-Screens still to be brought in line with the MIRA design (home, discovery, title details, video player, library, extensions store) are not finished yet.
+## What is done and what is not
 
-## Planned
+Done: the MIRA identity (name, icons, fonts, palette), the three home layouts with their Settings picker, the weak-title filter, and the settings and extension links.
 
-- Ratings from public sources (not implemented yet).
+Not yet brought in line with the MIRA design: discovery, title details, video player, library, extensions store.
+
+Planned, not implemented: ratings from public sources.
 
 ## Building
 
@@ -41,4 +45,8 @@ Create a `local.properties` file with `sdk.dir` pointing to your Android SDK. Th
 
 ## Status
 
-The full build and the test suite have not yet been run on the development machine because it did not have enough memory for the Gradle and Kotlin compile. Treat the build as unverified until it passes on a machine with enough memory.
+The app builds and installs on Android phones. The version is 4.9.1 (versionCode 68), carried over from CloudStream.
+
+Checks run on GitHub Actions. The Artifact Build workflow runs on every pull request: the Kotlin binary-compatibility check, the debug build, lint and the unit tests. The debug build workflow and the test build release workflow can be started by hand from the Actions tab.
+
+Test builds are published on the [Releases](https://github.com/mo12st/mira/releases) page as pre-releases, each with the version and the sha256 of the APK in its notes. They are test builds, not the final app.
