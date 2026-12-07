@@ -18,7 +18,9 @@
     <string name="play_with_app_name">تشغيل بواسطة MIRA</string>
     <string name="title_home">الرئيسية</string>
     <string name="title_search">البحث</string>
-    <string name="title_downloads">التنزيلات</string>
+    <string name="title_discover">اكتشف</string>
+    <string name="title_library">مكتبتي</string>
+    <string name="title_downloads">التحميلات</string>
     <string name="title_settings">الإعدادات</string>
     <string name="search_hint">بحث…</string>
     <string name="search_hint_site" formatted="true">بحث %s…</string>
