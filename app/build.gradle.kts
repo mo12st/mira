@@ -261,6 +261,8 @@ dependencies {
 
     // UI Stuff
     implementation(libs.shimmer) // Shimmering Effect (Loading Skeleton)
+    implementation(libs.haze) // Real blur behind headers and chrome, Apache-2.0
+    implementation(libs.reorderable) // Drag to reorder lists, Apache-2.0
     implementation(libs.palette.ktx) // Palette for Images -> Colors
     implementation(libs.tvprovider)
     implementation(libs.overlappingpanels) // Gestures
