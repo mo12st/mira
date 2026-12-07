@@ -1,0 +1,65 @@
+name: MIRA test build release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example mira-test-2026-12-07
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build debug APK
+        run: ./gradlew :app:assemblePrereleaseDebug
+
+      - name: Collect the APK and its checksum
+        id: apk
+        run: |
+          mkdir -p release
+          APK=$(ls app/build/outputs/apk/prerelease/debug/*.apk | head -1)
+          cp "$APK" "release/MIRA-${{ inputs.tag }}.apk"
+          cd release
+          sha256sum "MIRA-${{ inputs.tag }}.apk" > SHA256SUMS.txt
+          SHA=$(cut -d' ' -f1 SHA256SUMS.txt)
+          VERSION=$(grep -m1 '^versionName' ../gradle/libs.versions.toml | sed 's/.*= *"//; s/"$//')
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          cat SHA256SUMS.txt
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          SHA: ${{ steps.apk.outputs.sha }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo "Test build, not the final app."
+            echo
+            echo "- Built from main at commit $COMMIT on $(date -u +%Y-%m-%d)."
+            echo "- Version: $VERSION (prerelease debug APK)"
+            echo "- APK: MIRA-$TAG.apk"
+            echo "- sha256: $SHA"
+          } > notes.md
+          gh release create "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
