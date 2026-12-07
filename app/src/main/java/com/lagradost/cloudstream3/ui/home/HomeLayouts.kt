@@ -7,6 +7,7 @@
  */
 package com.lagradost.cloudstream3.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,9 +52,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -124,6 +129,10 @@ class HomeComposeState {
 /** Actions the Compose screen sends back to the fragment. */
 class HomeComposeActions(
     val onOpen: (SearchResponse) -> Unit,
+    /** Opens the title and starts the first unwatched episode. */
+    val onPlay: (SearchResponse) -> Unit,
+    /** Adds the title to My List, or takes it back out if it is already there. */
+    val onAddToList: (SearchResponse) -> Unit,
     val onSeeAll: (HomeSection) -> Unit,
     val onSearch: (String) -> Unit,
     val onShowMore: (HomeSection) -> Unit,
@@ -376,7 +385,12 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
  * than a chosen showcase, and the action opens that title.
  */
 @Composable
-private fun HeroPoster(item: SearchResponse, onOpen: () -> Unit) {
+private fun HeroPoster(
+    item: SearchResponse,
+    onPlay: () -> Unit,
+    onAddToList: () -> Unit,
+    onInfo: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -391,15 +405,132 @@ private fun HeroPoster(item: SearchResponse, onOpen: () -> Unit) {
         MiraPoster(
             item = item,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(0.72f)
                 .aspectRatio(2f / 3f),
             shape = MiraShape.Poster
         )
-        Spacer(Modifier.height(14.dp))
-        MiraPillButton(
-            text = stringResource(R.string.home_layout_open),
-            onClick = onOpen,
-            modifier = Modifier.fillMaxWidth()
+        val kind = heroKind(item.type)
+        if (kind != null) {
+            Spacer(Modifier.height(12.dp))
+            MiraText(text = kind, style = MiraType.Meta, color = Muted)
+        }
+        Spacer(Modifier.height(12.dp))
+        // The sheet's three actions. Play is the one red action on the screen.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroAction(
+                icon = HeroIcon.ADD,
+                label = stringResource(R.string.home_layout_my_list),
+                onClick = onAddToList
+            )
+            HeroPlayButton(onClick = onPlay)
+            HeroAction(
+                icon = HeroIcon.INFO,
+                label = stringResource(R.string.home_layout_info),
+                onClick = onInfo
+            )
+        }
+    }
+}
+
+/** The type a title carries, said in the app's own words. Null when the source did not say. */
+@Composable
+private fun heroKind(type: TvType?): String? = when (type) {
+    TvType.Movie, TvType.AnimeMovie -> stringResource(R.string.home_layout_kind_movie)
+    TvType.TvSeries, TvType.Cartoon -> stringResource(R.string.home_layout_kind_series)
+    TvType.Anime, TvType.OVA -> stringResource(R.string.home_layout_kind_anime)
+    else -> null
+}
+
+private enum class HeroIcon { ADD, INFO }
+
+/** An icon with its word under it, the way the sheet draws the two quiet hero actions. */
+@Composable
+private fun HeroAction(icon: HeroIcon, label: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(MiraShape.Pill)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Canvas(modifier = Modifier.size(24.dp)) {
+            val stroke = size.minDimension * 0.1f
+            when (icon) {
+                HeroIcon.ADD -> {
+                    drawLine(
+                        color = Ivory,
+                        start = Offset(size.width * 0.5f, size.height * 0.16f),
+                        end = Offset(size.width * 0.5f, size.height * 0.84f),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Ivory,
+                        start = Offset(size.width * 0.16f, size.height * 0.5f),
+                        end = Offset(size.width * 0.84f, size.height * 0.5f),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                HeroIcon.INFO -> {
+                    drawCircle(
+                        color = Ivory,
+                        radius = size.minDimension * 0.42f,
+                        center = center,
+                        style = Stroke(width = stroke)
+                    )
+                    drawCircle(
+                        color = Ivory,
+                        radius = stroke * 0.7f,
+                        center = Offset(size.width * 0.5f, size.height * 0.34f)
+                    )
+                    drawLine(
+                        color = Ivory,
+                        start = Offset(size.width * 0.5f, size.height * 0.47f),
+                        end = Offset(size.width * 0.5f, size.height * 0.7f),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        MiraText(text = label, style = MiraType.Label, color = Ivory)
+    }
+}
+
+/** Play: the filled red pill with the triangle, and the one action the hero leads with. */
+@Composable
+private fun HeroPlayButton(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .width(136.dp)
+            .height(42.dp)
+            .clip(MiraShape.Pill)
+            .background(VividRed)
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Canvas(modifier = Modifier.size(15.dp)) {
+            val triangle = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, size.height / 2f)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(triangle, Obsidian)
+        }
+        Spacer(Modifier.width(8.dp))
+        MiraText(
+            text = stringResource(R.string.home_layout_play),
+            style = MiraType.Button,
+            color = Obsidian
         )
     }
 }
@@ -429,7 +560,14 @@ private fun MiraHome(state: HomeComposeState, actions: HomeComposeActions) {
             else -> {
                 val hero = state.sections.firstOrNull()?.items?.firstOrNull()
                 if (hero != null) {
-                    item { HeroPoster(hero) { actions.onOpen(hero) } }
+                    item {
+                        HeroPoster(
+                            item = hero,
+                            onPlay = { actions.onPlay(hero) },
+                            onAddToList = { actions.onAddToList(hero) },
+                            onInfo = { actions.onOpen(hero) }
+                        )
+                    }
                 }
                 if (continueItem != null) {
                     item { ContinueCard(continueItem) { actions.onOpen(continueItem) } }

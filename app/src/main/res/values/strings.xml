@@ -847,6 +847,15 @@
     <string name="home_layout_shelves_sub">Pick up where you stopped, or try something new.</string>
     <string name="home_layout_discover">Discover</string>
     <string name="home_layout_time_left">%d min left</string>
+    <string name="home_layout_play">تشغيل</string>
+    <string name="home_layout_my_list">قائمتي</string>
+    <string name="home_layout_info">معلومات</string>
+    <string name="home_layout_kind_movie">فيلم</string>
+    <string name="home_layout_kind_series">مسلسل</string>
+    <string name="home_layout_kind_anime">أنيمي</string>
+    <string name="home_layout_list_added">اتضافت لقائمتك</string>
+    <string name="home_layout_list_removed">اتشالت من قائمتك</string>
+    <string name="home_layout_list_failed">مقدرتش أضيف العنوان ده، جرّب تاني</string>
     <string name="home_menu_source">Switch source</string>
     <string name="title_profile">الملف الشخصي</string>
     <string name="title_history">سجل المشاهدة</string>

@@ -42,6 +42,13 @@ import com.lagradost.api.Log
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
+import com.lagradost.cloudstream3.APIHolder.unixTimeMS
+import com.lagradost.cloudstream3.MainActivity
+import com.lagradost.cloudstream3.ui.WatchType
+import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
+import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
+import com.lagradost.cloudstream3.ui.result.getId
+import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainAPI
@@ -670,6 +677,74 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             }
         },
         onSeeAll = { section -> homeViewModel.popup(section.source) },
+        onPlay = { item ->
+            // Play means: open the title and start what he has not finished yet.
+            if (item is DataStoreHelper.ResumeWatchingResult) {
+                val id = item.id
+                if (id != null) {
+                    activity?.loadSearchResult(item, START_ACTION_LOAD_EP, id)
+                } else {
+                    activity?.loadSearchResult(item)
+                }
+            } else {
+                activity?.loadSearchResult(item, START_ACTION_RESUME_LATEST, null)
+            }
+        },
+        onAddToList = { item ->
+            val api = getApiFromNameNull(item.apiName)
+            if (api != null) {
+                lifecycleScope.launch {
+                    // The title has to be loaded before it can be written: the library stores the
+                    // loaded title's id, not the card's url.
+                    val loaded = try {
+                        api.load(item.url)
+                    } catch (e: Throwable) {
+                        logError(e)
+                        null
+                    }
+                    if (loaded == null) {
+                        showToast(R.string.home_layout_list_failed, Toast.LENGTH_SHORT)
+                    } else {
+                        val id = loaded.getId()
+                        val wasInList = DataStoreHelper.getResultWatchState(id) != WatchType.NONE
+                        if (wasInList) {
+                            DataStoreHelper.setResultWatchState(id, WatchType.NONE.internalId)
+                        } else {
+                            DataStoreHelper.setResultWatchState(
+                                id,
+                                WatchType.PLANTOWATCH.internalId
+                            )
+                            DataStoreHelper.setBookmarkedData(
+                                id,
+                                DataStoreHelper.BookmarkedData(
+                                    bookmarkedTime = unixTimeMS,
+                                    id = id,
+                                    latestUpdatedTime = unixTimeMS,
+                                    name = loaded.name,
+                                    url = loaded.url,
+                                    apiName = loaded.apiName,
+                                    type = loaded.type,
+                                    posterUrl = loaded.posterUrl,
+                                    year = loaded.year,
+                                    syncData = loaded.syncData,
+                                    plot = loaded.plot,
+                                    tags = loaded.tags,
+                                    score = loaded.score,
+                                )
+                            )
+                        }
+                        MainActivity.bookmarksUpdatedEvent(true)
+                        MainActivity.reloadLibraryEvent(true)
+                        showToast(
+                            if (wasInList) R.string.home_layout_list_removed else R.string.home_layout_list_added,
+                            Toast.LENGTH_SHORT
+                        )
+                    }
+                }
+            } else {
+                showToast(R.string.home_layout_list_failed, Toast.LENGTH_SHORT)
+            }
+        },
         onSearch = { query -> homeViewModel.queryTextSubmit(query) },
         onShowMore = { section -> homeViewModel.expand(section.name) },
         onSwitchSource = {
