@@ -13,7 +13,7 @@ import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.FragmentEasterEggMonkeBinding
+import com.mira.app.databinding.FragmentEasterEggMonkeBinding
 import com.lagradost.cloudstream3.utils.UIHelper.hideSystemUI
 import com.lagradost.cloudstream3.utils.UIHelper.showSystemUI
 import kotlinx.coroutines.Job

@@ -47,10 +47,10 @@ import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
-import com.lagradost.cloudstream3.databinding.FragmentHomeBinding
-import com.lagradost.cloudstream3.databinding.HomeEpisodesExpandedBinding
-import com.lagradost.cloudstream3.databinding.HomeSelectMainpageBinding
-import com.lagradost.cloudstream3.databinding.TvtypesChipsBinding
+import com.mira.app.databinding.FragmentHomeBinding
+import com.mira.app.databinding.HomeEpisodesExpandedBinding
+import com.mira.app.databinding.HomeSelectMainpageBinding
+import com.mira.app.databinding.TvtypesChipsBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe

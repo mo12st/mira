@@ -15,7 +15,7 @@ import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.mira.app.R
 import com.lagradost.cloudstream3.app
-import com.lagradost.cloudstream3.databinding.LogcatBinding
+import com.mira.app.databinding.LogcatBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.network.initClient

@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.DownloadQueueItemBinding
+import com.mira.app.databinding.DownloadQueueItemBinding
 import com.lagradost.cloudstream3.ui.BaseAdapter
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.ViewHolderState

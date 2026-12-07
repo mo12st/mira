@@ -27,8 +27,8 @@ import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainActivity
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
-import com.lagradost.cloudstream3.databinding.FragmentHomeHeadBinding
-import com.lagradost.cloudstream3.databinding.FragmentHomeHeadTvBinding
+import com.mira.app.databinding.FragmentHomeHeadBinding
+import com.mira.app.databinding.FragmentHomeHeadTvBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugException
 import com.lagradost.cloudstream3.mvvm.logError

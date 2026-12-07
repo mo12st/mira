@@ -4,9 +4,9 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.AccountListItemAddBinding
-import com.lagradost.cloudstream3.databinding.AccountListItemBinding
-import com.lagradost.cloudstream3.databinding.AccountListItemEditBinding
+import com.mira.app.databinding.AccountListItemAddBinding
+import com.mira.app.databinding.AccountListItemBinding
+import com.mira.app.databinding.AccountListItemEditBinding
 import com.lagradost.cloudstream3.ui.NoStateAdapter
 import com.lagradost.cloudstream3.ui.ViewHolderState
 import com.lagradost.cloudstream3.ui.account.AccountHelper.showAccountEditDialog

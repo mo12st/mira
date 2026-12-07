@@ -25,10 +25,10 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.AccountEditDialogBinding
-import com.lagradost.cloudstream3.databinding.AccountSelectLinearBinding
-import com.lagradost.cloudstream3.databinding.BottomInputDialogBinding
-import com.lagradost.cloudstream3.databinding.LockPinDialogBinding
+import com.mira.app.databinding.AccountEditDialogBinding
+import com.mira.app.databinding.AccountSelectLinearBinding
+import com.mira.app.databinding.BottomInputDialogBinding
+import com.mira.app.databinding.LockPinDialogBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.ui.result.setLinearListLayout

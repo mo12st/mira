@@ -13,7 +13,7 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
 import com.lagradost.cloudstream3.PROVIDER_STATUS_DOWN
 import com.mira.app.R
 import com.lagradost.cloudstream3.TvType
-import com.lagradost.cloudstream3.databinding.RepositoryItemBinding
+import com.mira.app.databinding.RepositoryItemBinding
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.PluginWrapper
 import com.lagradost.cloudstream3.ui.BaseDiffCallback

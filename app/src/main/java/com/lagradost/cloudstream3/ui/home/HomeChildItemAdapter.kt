@@ -9,10 +9,10 @@ import androidx.preference.PreferenceManager
 import androidx.viewbinding.ViewBinding
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
-import com.lagradost.cloudstream3.databinding.HomeRemoveGridBinding
-import com.lagradost.cloudstream3.databinding.HomeRemoveGridExpandedBinding
-import com.lagradost.cloudstream3.databinding.HomeResultGridBinding
-import com.lagradost.cloudstream3.databinding.HomeResultGridExpandedBinding
+import com.mira.app.databinding.HomeRemoveGridBinding
+import com.mira.app.databinding.HomeRemoveGridExpandedBinding
+import com.mira.app.databinding.HomeResultGridBinding
+import com.mira.app.databinding.HomeResultGridExpandedBinding
 import com.lagradost.cloudstream3.ui.BaseAdapter
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.ViewHolderState

@@ -22,10 +22,10 @@ import com.lagradost.cloudstream3.CommonActivity.onDialogDismissedEvent
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.ErrorLoadingException
 import com.mira.app.R
-import com.lagradost.cloudstream3.databinding.AccountManagmentBinding
-import com.lagradost.cloudstream3.databinding.AccountSwitchBinding
-import com.lagradost.cloudstream3.databinding.AddAccountInputBinding
-import com.lagradost.cloudstream3.databinding.DeviceAuthBinding
+import com.mira.app.databinding.AccountManagmentBinding
+import com.mira.app.databinding.AccountSwitchBinding
+import com.mira.app.databinding.AddAccountInputBinding
+import com.mira.app.databinding.DeviceAuthBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.syncproviders.AccountManager.Companion.aniListApi
 import com.lagradost.cloudstream3.syncproviders.AccountManager.Companion.animeSkipApi
