@@ -56,6 +56,8 @@ import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.updateChips
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.home.ParentItemAdapter
 import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
+import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
+import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
 import com.lagradost.cloudstream3.ui.result.setLinearListLayout
 import com.lagradost.cloudstream3.ui.setRecycledViewPool
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
@@ -67,6 +69,7 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferre
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterSearchResultByFilmQuality
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiProviderLangSettings
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiSettings
+import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.AppContextUtils.ownHide
 import com.lagradost.cloudstream3.utils.AppContextUtils.ownShow
 import com.lagradost.cloudstream3.utils.AppContextUtils.setDefaultFocus
@@ -201,13 +204,15 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             }.map { name ->
                 name to getApiFromNameNull(name)?.supportedTypes
             }.filter { (_, types) ->
-                types?.any { preferredTypes.contains(it.ordinal) } == true
+                // A provider that does not declare its types can serve any of them. Dropping it
+                // used to hide whole sources from every search.
+                types.isNullOrEmpty() || types.any { preferredTypes.contains(it.ordinal) }
             }
 
             searchViewModel.searchAndCancel(
                 query = query,
                 providersActive = notFilteredBySelectedTypes.filter { (_, types) ->
-                    types?.any { selectedSearchTypes.contains(it) } == true
+                    types.isNullOrEmpty() || types.any { selectedSearchTypes.contains(it) }
                 }.ifEmpty { notFilteredBySelectedTypes }.map { it.first }.toSet()
             )
         }
@@ -271,6 +276,18 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 SearchHelper.handleSearchClickCallback(
                     SearchClickCallback(SEARCH_ACTION_LOAD, root, -1, item)
                 )
+            }
+        },
+        onPlay = { item ->
+            if (item is DataStoreHelper.ResumeWatchingResult) {
+                val id = item.id
+                if (id != null) {
+                    activity?.loadSearchResult(item, START_ACTION_LOAD_EP, id)
+                } else {
+                    activity?.loadSearchResult(item)
+                }
+            } else {
+                activity?.loadSearchResult(item, START_ACTION_RESUME_LATEST, null)
             }
         },
         onMore = { name -> ioSafe { searchViewModel.expandAndReturn(name) } },
@@ -354,6 +371,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         }
         observe(searchViewModel.currentHistory) { discoverState.history = it }
         observe(searchViewModel.searchSuggestions) { discoverState.suggestions = it }
+        observe(searchViewModel.failedProviders) { discoverState.failedProviders = it }
 
         searchViewModel.updateHistory()
 

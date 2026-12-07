@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 
 data class ExpandableSearchList(
@@ -31,6 +32,9 @@ data class ExpandableSearchList(
 )
 
 const val SEARCH_HISTORY_KEY = "search_history"
+
+/** One provider cannot hold the whole search hostage: past this, it counts as not answering. */
+private const val SEARCH_PROVIDER_TIMEOUT_MS = 12_000L
 
 class SearchViewModel : ViewModel() {
     private val _searchResponse: MutableLiveData<Resource<ExpandableSearchList>> =
@@ -47,6 +51,10 @@ class SearchViewModel : ViewModel() {
     private val _searchSuggestions: MutableLiveData<List<String>> = MutableLiveData()
     val searchSuggestions: LiveData<List<String>> get() = _searchSuggestions
 
+    /** Providers that did not answer the current search, so the screen can say so. */
+    private val _failedProviders: MutableLiveData<List<String>> = MutableLiveData(emptyList())
+    val failedProviders: LiveData<List<String>> get() = _failedProviders
+
     private var suggestionJob: Job? = null
 
     private var repos = apis.withLock { apis.map { APIRepository(it) } }
@@ -54,6 +62,7 @@ class SearchViewModel : ViewModel() {
     fun clearSearch() {
         _searchResponse.postValue(Resource.Success(ExpandableSearchList(emptyList(), 0, false)))
         _currentSearch.postValue(emptyMap())
+        _failedProviders.postValue(emptyList())
         expandableSearches.clear()
     }
 
@@ -203,19 +212,21 @@ class SearchViewModel : ViewModel() {
     ) =
         viewModelScope.launchSafe {
             val currentIndex = currentSearchIndex
-            if (query.length <= 1) {
+            // Providers are asked for words, so stray and doubled spaces are not part of the query.
+            val cleanQuery = query.trim().replace(Regex("\\s+"), " ")
+            if (cleanQuery.length <= 1) {
                 clearSearch()
                 return@launchSafe
             }
 
             if (!isQuickSearch) {
-                val key = query.hashCode().toString()
+                val key = cleanQuery.hashCode().toString()
                 setKey(
                     "$currentAccount/$SEARCH_HISTORY_KEY",
                     key,
                     SearchHistoryItem(
                         searchedAt = System.currentTimeMillis(),
-                        searchText = query,
+                        searchText = cleanQuery,
                         type = emptyList(), // TODO implement tv type
                         key = key,
                     )
@@ -224,20 +235,29 @@ class SearchViewModel : ViewModel() {
 
             _searchResponse.postValue(Resource.Loading())
             _currentSearch.postValue(emptyMap())
+            _failedProviders.postValue(emptyList())
             expandableSearches.clear()
 
-            lastQuery = query
+            lastQuery = cleanQuery
 
             withContext(Dispatchers.IO) { // This interrupts UI otherwise
+                val failed = java.util.Collections.synchronizedList(mutableListOf<String>())
                 repos.filter { a ->
                     (ignoreSettings || (providersActive.isEmpty() || providersActive.contains(a.name))) && (!isQuickSearch || a.hasQuickSearch)
                 }.amap { a -> // Parallel
-                    val search = if (isQuickSearch) a.quickSearch(query) else a.search(query, 1)
+                    // A provider that hangs used to hold the whole search open until its own
+                    // timeout ran out. Each one now gets a fixed window and is reported if it misses it.
+                    val search = withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
+                        if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
+                    }
                     if (currentSearchIndex != currentIndex) return@amap
                     if (search is Resource.Success) {
                         val searchValue = search.value
                         expandableSearches[a.name] =
                             ExpandableSearchList(searchValue.items, 1, searchValue.hasNext)
+                    } else {
+                        failed.add(a.name)
+                        _failedProviders.postValue(failed.toList())
                     }
 
                     _currentSearch.postValue(expandableSearches)

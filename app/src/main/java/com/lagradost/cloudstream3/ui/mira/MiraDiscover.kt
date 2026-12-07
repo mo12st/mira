@@ -7,6 +7,7 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,15 +48,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
@@ -86,6 +90,8 @@ class MiraDiscoverState {
     var providers by mutableStateOf<List<String>>(emptyList())
     var selectedProviders by mutableStateOf<Set<String>>(emptySet())
     var filterOpen by mutableStateOf(false)
+    /** Sources that did not answer the last search. */
+    var failedProviders by mutableStateOf<List<String>>(emptyList())
 }
 
 /** What the screen sends back to the fragment. */
@@ -104,6 +110,8 @@ class MiraDiscoverActions(
     val onHistoryClear: () -> Unit,
     val onSuggestion: (String) -> Unit,
     val onOpen: (SearchResponse) -> Unit,
+    /** Play the title straight from the row. */
+    val onPlay: (SearchResponse) -> Unit,
     val onMore: (String) -> Unit,
 )
 
@@ -122,7 +130,7 @@ private val Line = MiraColors.Line
 fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Fixed(1),
             contentPadding = PaddingValues(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
@@ -157,6 +165,19 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
             val showSuggestions = state.query.isNotBlank() && state.suggestions.isNotEmpty()
             val idle = state.query.isBlank() && !state.searched && state.sections.isEmpty()
 
+            if (state.failedProviders.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    MiraText(
+                        text = stringResource(
+                            R.string.mira_discover_failed_sources,
+                            state.failedProviders.size
+                        ),
+                        style = MiraType.Meta,
+                        color = Muted,
+                    )
+                }
+            }
+
             when {
                 showSuggestions -> item(span = { GridItemSpan(maxLineSpan) }) {
                     Suggestions(state, actions)
@@ -180,7 +201,7 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                         SectionHead(section)
                     }
                     gridItems(items = section.items) { item ->
-                        ResultCell(item) { actions.onOpen(item) }
+                        ResultRow(item, onOpen = { actions.onOpen(item) }, onPlay = { actions.onPlay(item) })
                     }
                     if (section.hasNext) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -264,17 +285,18 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
             Spacer(Modifier.width(12.dp))
         }
         Icon(
-            painter = painterResource(R.drawable.ic_mic),
-            contentDescription = stringResource(R.string.mira_discover_voice),
-            tint = Muted,
-            modifier = Modifier.size(20.dp).clickable { actions.onVoice() }
-        )
-        Spacer(Modifier.width(12.dp))
-        Icon(
             painter = painterResource(R.drawable.ic_baseline_filter_list_24),
             contentDescription = stringResource(R.string.mira_discover_filter),
             tint = Muted,
             modifier = Modifier.size(20.dp).clickable { actions.onOpenFilter() }
+        )
+        Spacer(Modifier.width(12.dp))
+        // The sheet ends the field with the mic.
+        Icon(
+            painter = painterResource(R.drawable.ic_mic),
+            contentDescription = stringResource(R.string.mira_discover_voice),
+            tint = Muted,
+            modifier = Modifier.size(20.dp).clickable { actions.onVoice() }
         )
     }
 }
@@ -415,11 +437,59 @@ private fun SectionHead(section: MiraSearchSection) {
 }
 
 @Composable
-private fun ResultCell(item: SearchResponse, onClick: () -> Unit) {
-    Column(modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onClick() }) {
-        MiraPoster(item, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
-        Spacer(Modifier.height(6.dp))
-        MiraPosterTitle(item.name)
+private fun ResultRow(item: SearchResponse, onOpen: () -> Unit, onPlay: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable { onOpen() }
+            .padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MiraPoster(
+            item = item,
+            modifier = Modifier.width(116.dp).aspectRatio(16f / 9f),
+            shape = RoundedCornerShape(8.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            MiraText(
+                text = item.name,
+                style = MiraType.RowTitle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val kind = item.type?.let { typeLabel(it) } ?: ""
+            if (kind.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                MiraText(text = kind, style = MiraType.Meta, color = Muted)
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        PlayCircle(onClick = onPlay)
+    }
+}
+
+/** The red circle at the end of a row: play this title now. */
+@Composable
+private fun PlayCircle(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(Red)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(13.dp)) {
+            val triangle = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, size.height / 2f)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(triangle, Obsidian)
+        }
     }
 }
 
