@@ -32,10 +32,10 @@
     <string name="result_open_in_browser">فتح في الويب</string>
     <string name="skip_loading">تخطي التحميل</string>
     <string name="loading">تحميل…</string>
-    <string name="type_watching">أشاهده</string>
-    <string name="type_on_hold">في الإنتظار</string>
-    <string name="type_completed">مكتمل</string>
-    <string name="type_dropped">مهمل</string>
+    <string name="type_watching">بشاهدها</string>
+    <string name="type_on_hold">موقّفها</string>
+    <string name="type_completed">خلّصتها</string>
+    <string name="type_dropped">سيبتها</string>
     <string name="type_plan_to_watch">أخطط لمشاهدته</string>
     <string name="type_re_watching">إعادة المشاهدة</string>
     <string name="play_movie_button">مشاهدة الفيلم</string>
