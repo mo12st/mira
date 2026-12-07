@@ -6,8 +6,8 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import com.lagradost.cloudstream3.AllLanguagesName
-import com.lagradost.cloudstream3.BuildConfig
-import com.lagradost.cloudstream3.R
+import com.mira.app.BuildConfig
+import com.mira.app.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.databinding.FragmentPluginsBinding
 import com.lagradost.cloudstream3.mvvm.observe

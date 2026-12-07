@@ -1,5 +1,9 @@
 package com.lagradost.cloudstream3
 
+import com.mira.app.BuildConfig
+
+import com.mira.app.R
+
 import android.text.format.Formatter.formatFileSize
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -33,26 +37,29 @@ import com.lagradost.cloudstream3.ui.settings.GithubReleases.APK_REPOSITORY
 import com.lagradost.cloudstream3.ui.settings.GithubReleases.APK_USERNAME
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import com.lagradost.cloudstream3.utils.parseMarkdown
-import com.lagradost.cloudstream4.compose.BlackButton
-import com.lagradost.cloudstream4.compose.Screen
-import com.lagradost.cloudstream4.compose.WhiteButton
-import com.lagradost.cloudstream4.rememberAppSettings
-import com.lagradost.cloudstream4.viewmodels.GithubAction
-import com.lagradost.cloudstream4.viewmodels.GithubAction.AutoSearchForUpdate
-import com.lagradost.cloudstream4.viewmodels.GithubAction.Dismiss
-import com.lagradost.cloudstream4.viewmodels.GithubAction.SearchForUpdate
-import com.lagradost.cloudstream4.viewmodels.GithubAction.SkipUpdate
-import com.lagradost.cloudstream4.viewmodels.GithubAction.Update
-import com.lagradost.cloudstream4.viewmodels.GithubState
-import com.lagradost.cloudstream4.viewmodels.GithubUpdateDialogState
-import com.lagradost.cloudstream4.viewmodels.GithubViewModel
+import com.mira.shared.compose.BlackButton
+import com.mira.shared.compose.Screen
+import com.mira.shared.compose.WhiteButton
+import com.mira.shared.rememberAppSettings
+import com.mira.shared.viewmodels.GithubAction
+import com.mira.shared.viewmodels.GithubAction.AutoSearchForUpdate
+import com.mira.shared.viewmodels.GithubAction.Dismiss
+import com.mira.shared.viewmodels.GithubAction.SearchForUpdate
+import com.mira.shared.viewmodels.GithubAction.SkipUpdate
+import com.mira.shared.viewmodels.GithubAction.Update
+import com.mira.shared.viewmodels.GithubState
+import com.mira.shared.viewmodels.GithubUpdateDialogState
+import com.mira.shared.viewmodels.GithubViewModel
 import com.mihon.material.padding
 
 object MainActivityScreen : Screen {
     private var hasSearchedForUpdate: Boolean = false
+    private const val MIRA_DISABLE_UPSTREAM_UPDATES = true
 
     @Composable
     fun githubViewModel(): GithubViewModel? {
+        // MIRA: upstream release checks are disabled. No view model means no update dialog.
+        if (MIRA_DISABLE_UPSTREAM_UPDATES) return null
         // By having the ComponentActivity as the owner we can have a singleton viewmodel
         val activity = LocalActivity.current as? ComponentActivity ?: return null
         val settings = rememberAppSettings()

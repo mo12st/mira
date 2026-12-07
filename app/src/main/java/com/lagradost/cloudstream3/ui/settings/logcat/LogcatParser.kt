@@ -1,8 +1,8 @@
 package com.lagradost.cloudstream3.ui.settings.logcat
 
 import androidx.compose.runtime.Immutable
-import com.lagradost.cloudstream4.state.LogLevel
-import com.lagradost.cloudstream4.state.UniqueItem
+import com.mira.shared.state.LogLevel
+import com.mira.shared.state.UniqueItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.Buffer

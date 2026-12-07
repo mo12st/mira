@@ -1,5 +1,7 @@
 package com.lagradost.cloudstream3.ui.settings
 
+import com.mira.app.R
+
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.edit

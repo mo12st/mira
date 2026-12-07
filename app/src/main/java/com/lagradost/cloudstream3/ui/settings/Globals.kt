@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.preference.PreferenceManager
-import com.lagradost.cloudstream3.R
-import com.lagradost.cloudstream4.compose.DeviceLayout.Companion.isAutoTv
+import com.mira.app.R
+import com.mira.shared.compose.DeviceLayout.Companion.isAutoTv
 
 object Globals {
     var beneneCount = 0

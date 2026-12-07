@@ -13,10 +13,10 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.lagradost.cloudstream3.BuildConfig
+import com.mira.app.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity.Companion.deleteFileOnExit
-import com.lagradost.cloudstream3.R
+import com.mira.app.R
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
@@ -40,6 +40,7 @@ import java.io.InputStreamReader
 object InAppUpdater {
     private const val GITHUB_USER_NAME = "recloudstream"
     private const val GITHUB_REPO = "cloudstream"
+    private const val MIRA_DISABLE_UPSTREAM_UPDATES = true
 
     private const val PRERELEASE_PACKAGE_NAME = "com.lagradost.cloudstream3.prerelease"
     private const val LOG_TAG = "InAppUpdater"
@@ -83,7 +84,10 @@ object InAppUpdater {
         @JsonProperty("updateNodeId") @SerialName("updateNodeId") val updateNodeId: String?,
     )
 
+    // MIRA: upstream update checks are disabled. This app is not published from the upstream
+    // release channel, so the update check never reaches the upstream repository.
     private suspend fun Activity.getAppUpdate(installPrerelease: Boolean): Update {
+        if (MIRA_DISABLE_UPSTREAM_UPDATES) return Update(false, null, null, null, null)
         return try {
             when {
                 // No updates on debug version
@@ -189,7 +193,7 @@ object InAppUpdater {
     private suspend fun Activity.downloadUpdate(url: String): Boolean {
         try {
             Log.d(LOG_TAG, "Downloading update: $url")
-            val appUpdateName = "CloudStream"
+            val appUpdateName = "MIRA"
             val appUpdateSuffix = "apk"
 
             // Delete all old updates

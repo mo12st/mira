@@ -1,12 +1,13 @@
 package com.lagradost.cloudstream3.utils
 
+import com.mira.app.R
+
 import android.app.Activity
 import android.view.View
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import com.google.android.material.snackbar.Snackbar
 import com.lagradost.api.Log
-import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.utils.UIHelper.colorFromAttribute
 
