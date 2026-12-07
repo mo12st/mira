@@ -2,7 +2,7 @@ name: Home layouts debug build
 
 on:
   push:
-    branches: [ home-layouts ]
+    branches: [ home-layouts, home-layouts-small ]
   workflow_dispatch:
 
 permissions:
@@ -35,5 +35,5 @@ jobs:
     - name: Upload debug APK
       uses: actions/upload-artifact@v7
       with:
-        name: home-layouts-debug-apk
+        name: home-layouts-small-debug-apk
         path: "app/build/outputs/apk/prerelease/debug/*.apk"
