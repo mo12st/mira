@@ -241,7 +241,9 @@ object CommonActivity {
 
     fun Context.updateLocale() {
         val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
-        val localeCode = settingsManager.getString(getString(R.string.locale_key), null)
+        // MIRA is Arabic first: a fresh install opens in Arabic and the first-run language step
+        // lets it be changed immediately. An explicit choice always wins over this default.
+        val localeCode = settingsManager.getString(getString(R.string.locale_key), null) ?: "ar"
         setLocale(this, localeCode)
     }
 

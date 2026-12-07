@@ -908,4 +908,9 @@
     <string name="settings_group_accounts_desc">Sync, backup, restore</string>
     <string name="settings_group_about">Licences and about</string>
     <string name="settings_group_about_desc">GPL v3, project notice, version</string>
+    <string name="setup_language_title">App language</string>
+    <string name="setup_language_subtitle">Pick the language you read. You can change it later in settings.</string>
+    <string name="setup_language_search">Search languages</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_skip">Skip setup</string>
 </resources>

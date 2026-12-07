@@ -1,8 +1,13 @@
 package com.lagradost.cloudstream3.ui.setup
 
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.ArrayAdapter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.navigation.fragment.findNavController
@@ -15,6 +20,7 @@ import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.mira.app.R
 import com.lagradost.cloudstream3.ui.BaseFragment
+import com.lagradost.cloudstream3.ui.mira.MiraSetupLanguage
 import com.lagradost.cloudstream3.ui.settings.appLanguages
 import com.lagradost.cloudstream3.ui.settings.getCurrentLocale
 import com.lagradost.cloudstream3.ui.settings.nameNextToFlagEmoji
@@ -30,7 +36,60 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
         fixSystemBarsPadding(view)
     }
 
+    /**
+     * The phone language step is the identity's list: Arabic at the top and already chosen, a search
+     * field, and the choice applied the moment a row is tapped. The old list stays for TV.
+     */
+    private fun showComposeSetup(binding: FragmentSetupLanguageBinding) {
+        val ctx = context ?: return
+        val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
+        val current = getCurrentLocale(ctx).replace('_', '-').substringBefore('-')
+        val ordered = appLanguages.sortedBy { if (it.second == "ar") 0 else 1 }
+        var selected by mutableStateOf(current)
+
+        fun goNext() {
+            val nextDestination = if (
+                PluginManager.getPluginsOnline().isEmpty()
+                && PluginManager.getPluginsLocal().isEmpty()
+            ) R.id.action_navigation_global_to_navigation_setup_extensions
+            else R.id.action_navigation_setup_language_to_navigation_setup_provider_languages
+
+            findNavController().navigate(nextDestination, SetupFragmentExtensions.newInstance(true))
+        }
+
+        val compose = ComposeView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            setContent {
+                MiraSetupLanguage(
+                    languages = ordered,
+                    selectedTag = selected,
+                    onSelect = { tag ->
+                        selected = tag
+                        CommonActivity.setLocale(activity, tag)
+                        settingsManager.edit { putString(getString(R.string.locale_key), tag) }
+                    },
+                    onNext = { goNext() },
+                    onSkip = {
+                        setKey(HAS_DONE_SETUP_KEY, true)
+                        findNavController().navigate(R.id.navigation_home)
+                    },
+                )
+            }
+        }
+
+        (binding.root as? ViewGroup)?.removeAllViews()
+        (binding.root as? ViewGroup)?.addView(compose)
+    }
+
     override fun onBindingCreated(binding: FragmentSetupLanguageBinding) {
+        if (isLayout(com.lagradost.cloudstream3.ui.settings.Globals.PHONE)) {
+            showComposeSetup(binding)
+            return
+        }
+
         // We don't want a crash for all users
         safe {
             val ctx = context ?: return@safe
