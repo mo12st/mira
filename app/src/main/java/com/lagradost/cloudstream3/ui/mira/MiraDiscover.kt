@@ -201,7 +201,12 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                         SectionHead(section)
                     }
                     gridItems(items = section.items) { item ->
-                        ResultRow(item, onOpen = { actions.onOpen(item) }, onPlay = { actions.onPlay(item) })
+                        ResultRow(
+                            item = item,
+                            source = section.name,
+                            onOpen = { actions.onOpen(item) },
+                            onPlay = { actions.onPlay(item) },
+                        )
                     }
                     if (section.hasNext) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -437,7 +442,12 @@ private fun SectionHead(section: MiraSearchSection) {
 }
 
 @Composable
-private fun ResultRow(item: SearchResponse, onOpen: () -> Unit, onPlay: () -> Unit) {
+private fun ResultRow(
+    item: SearchResponse,
+    source: String,
+    onOpen: () -> Unit,
+    onPlay: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -460,9 +470,16 @@ private fun ResultRow(item: SearchResponse, onOpen: () -> Unit, onPlay: () -> Un
                 overflow = TextOverflow.Ellipsis,
             )
             val kind = item.type?.let { typeLabel(it) } ?: ""
-            if (kind.isNotBlank()) {
+            val sub = listOf(kind, source).filter { it.isNotBlank() }.joinToString(" · ")
+            if (sub.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
-                MiraText(text = kind, style = MiraType.Meta, color = Muted)
+                MiraText(
+                    text = sub,
+                    style = MiraType.Meta,
+                    color = Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         Spacer(Modifier.width(10.dp))

@@ -55,6 +55,7 @@ import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.loadHomepageLis
 import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.updateChips
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.home.ParentItemAdapter
+import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
 import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
 import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
@@ -294,6 +295,18 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     )
 
     /** Every search on this screen goes through the fragment's own provider and type filtering. */
+    /** How two sources' copies of one title are recognised as the same title. */
+    private fun titleKey(item: SearchResponse): String {
+        val name = item.name.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "")
+        return "$name|${item.year ?: ""}"
+    }
+
+    /** The content filter's own answer, so search, home and the library all ask it the same way. */
+    private fun isHiddenItem(item: SearchResponse): Boolean {
+        val ctx = context ?: return false
+        return MiraContentFilter.isHidden(ctx, item.name, item.type)
+    }
+
     private fun runDiscoverSearch(text: String) {
         if (text.isBlank()) return
         discoverState.query = text
@@ -354,6 +367,9 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         observe(searchViewModel.currentSearch) { list ->
             val pinnedOrder = DataStoreHelper.pinnedProviders.reversedArray()
+            // One card per title: the same title from several sources is shown once, in the
+            // first source that has it, and the row names that source.
+            val seen = HashSet<String>()
             discoverState.sections = list.entries
                 .sortedWith(compareBy { entry ->
                     val index = pinnedOrder.indexOf(entry.key)
@@ -362,8 +378,12 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 .map { (name, data) ->
                     val qualityFiltered =
                         context?.filterSearchResultByFilmQuality(data.list) ?: data.list
-                    MiraSearchSection(name, qualityFiltered.filterSearchResponse(), data.hasNext)
+                    val items = qualityFiltered.filterSearchResponse()
+                        .filter { item -> !isHiddenItem(item) }
+                        .filter { item -> seen.add(titleKey(item)) }
+                    MiraSearchSection(name, items, data.hasNext)
                 }
+                .filter { section -> section.items.isNotEmpty() || section.hasNext }
         }
         observe(searchViewModel.searchResponse) { response ->
             discoverState.loading = response is Resource.Loading

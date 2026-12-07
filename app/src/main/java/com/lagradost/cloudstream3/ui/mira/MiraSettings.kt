@@ -21,14 +21,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,9 +59,14 @@ fun MiraSettings(
     layoutIndex: Int,
     posterStep: Int,
     hideWeakTitles: Boolean,
+    contentFilterOn: Boolean,
+    contentFilterWords: List<String>,
     onLayout: (Int) -> Unit,
     onPosterStep: (Int) -> Unit,
     onHideWeakTitles: (Boolean) -> Unit,
+    onContentFilter: (Boolean) -> Unit,
+    onAddFilterWord: (String) -> Unit,
+    onRemoveFilterWord: (String) -> Unit,
     groups: List<MiraSettingGroup>,
 ) {
     Column(
@@ -89,8 +100,15 @@ fun MiraSettings(
             onHideWeakTitles = onHideWeakTitles,
         )
 
-        groups.forEach { group -> GroupCard(group) }
+        ContentFilterCard(
+            enabled = contentFilterOn,
+            words = contentFilterWords,
+            onEnabled = onContentFilter,
+            onAddWord = onAddFilterWord,
+            onRemoveWord = onRemoveFilterWord,
+        )
 
+        groups.forEach { group -> GroupCard(group) }
         Spacer(Modifier.height(MiraSpace.Bottom))
     }
 }
@@ -155,6 +173,108 @@ private fun AppearanceCard(
                     uncheckedBorderColor = Color.Transparent,
                 ),
             )
+        }
+    }
+}
+
+/**
+ * The content filter: one switch for both halves, and the words that catch what a source
+ * mislabels. The list only shows while the filter is on, because a word list with no filter
+ * behind it would do nothing.
+ */
+@Composable
+private fun ContentFilterCard(
+    enabled: Boolean,
+    words: List<String>,
+    onEnabled: (Boolean) -> Unit,
+    onAddWord: (String) -> Unit,
+    onRemoveWord: (String) -> Unit,
+) {
+    var draft by remember { mutableStateOf("") }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MiraColors.Graphite, MiraShape.Card)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        SettingRow(
+            title = stringResource(R.string.settings_filter_title),
+            description = stringResource(R.string.settings_filter_desc),
+        ) {
+            Switch(
+                checked = enabled,
+                onCheckedChange = onEnabled,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MiraColors.Obsidian,
+                    checkedTrackColor = MiraColors.Red,
+                    uncheckedThumbColor = MiraColors.Ivory,
+                    uncheckedTrackColor = MiraColors.Line,
+                    uncheckedBorderColor = Color.Transparent,
+                ),
+            )
+        }
+        if (enabled) {
+            Divider()
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    BasicTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        singleLine = true,
+                        textStyle = MiraType.RowTitle,
+                        cursorBrush = SolidColor(MiraColors.Red),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (draft.isBlank()) {
+                        MiraText(
+                            text = stringResource(R.string.settings_filter_hint),
+                            style = MiraType.Body,
+                            color = MiraColors.Muted,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                MiraPillButton(
+                    text = stringResource(R.string.settings_filter_add),
+                    onClick = {
+                        onAddWord(draft)
+                        draft = ""
+                    },
+                )
+            }
+            if (words.isEmpty()) {
+                MiraText(
+                    text = stringResource(R.string.settings_filter_empty),
+                    style = MiraType.Label,
+                    color = MiraColors.Muted,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            } else {
+                words.forEach { word ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MiraText(
+                            text = word,
+                            style = MiraType.Body,
+                            color = MiraColors.Ivory,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_baseline_close_24),
+                            contentDescription = stringResource(R.string.settings_filter_remove),
+                            tint = MiraColors.Muted,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clickable { onRemoveWord(word) },
+                        )
+                    }
+                }
+            }
         }
     }
 }

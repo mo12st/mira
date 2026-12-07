@@ -44,6 +44,7 @@ import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
 import com.lagradost.cloudstream3.MainActivity
+import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
 import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
@@ -641,6 +642,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             .getBoolean(getString(R.string.hide_weak_titles_key), true)
     }
 
+    /** The content filter's own answer, so search, home and the library all ask it the same way. */
+    private fun isHiddenItem(item: SearchResponse): Boolean {
+        val context = context ?: return false
+        return MiraContentFilter.isHidden(context, item.name, item.type)
+    }
+
     /** Reads the Settings choice for the home layout. Spotlight is the default. */
     private fun refreshHomeLayout() {
         val context = context ?: return
@@ -1017,7 +1024,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             val sections = d.values.map { expandable ->
                                 HomeSection(
                                     name = expandable.list.name,
-                                    items = expandable.list.list.toList(),
+                                    items = expandable.list.list.filter { item ->
+                                        !isHiddenItem(item)
+                                    }.toList(),
                                     hasNext = expandable.hasNext,
                                     source = expandable,
                                 )

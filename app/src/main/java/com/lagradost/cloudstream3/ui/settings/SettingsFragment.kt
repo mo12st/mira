@@ -29,6 +29,7 @@ import com.lagradost.cloudstream3.syncproviders.AccountManager
 import com.lagradost.cloudstream3.syncproviders.AuthRepo
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.errorProfilePic
+import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.mira.MiraSettingGroup
 import com.lagradost.cloudstream3.ui.mira.MiraSettings
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
@@ -209,6 +210,8 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
             posterChoices.indexOf(prefs.getInt(posterKey, 0)).let { if (it < 0) 0 else it }
         )
         var hideWeak by mutableStateOf(prefs.getBoolean(weakKey, true))
+        var filterOn by mutableStateOf(MiraContentFilter.isEnabled(ctx))
+        var filterWords by mutableStateOf(MiraContentFilter.words(ctx))
 
         fun open(id: Int) {
             activity?.navigate(id, Bundle())
@@ -252,6 +255,20 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                     layoutIndex = layoutIndex,
                     posterStep = posterIndex,
                     hideWeakTitles = hideWeak,
+                    contentFilterOn = filterOn,
+                    contentFilterWords = filterWords,
+                    onContentFilter = { value ->
+                        filterOn = value
+                        MiraContentFilter.setEnabled(ctx, value)
+                    },
+                    onAddFilterWord = { word ->
+                        MiraContentFilter.addWord(ctx, word)
+                        filterWords = MiraContentFilter.words(ctx)
+                    },
+                    onRemoveFilterWord = { word ->
+                        MiraContentFilter.removeWord(ctx, word)
+                        filterWords = MiraContentFilter.words(ctx)
+                    },
                     onLayout = { index ->
                         layoutIndex = index
                         prefs.edit { putInt(layoutKey, layoutChoices[index]) }

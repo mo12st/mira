@@ -910,6 +910,12 @@
     <string name="settings_poster_large">Large</string>
     <string name="settings_weak_title">Hide weak titles</string>
     <string name="settings_weak_desc">Titles with a poor rating or few sources are hidden</string>
+    <string name="settings_filter_title">Content filter</string>
+    <string name="settings_filter_desc">Hide adult titles: the ones a source marks, and the ones it mislabels</string>
+    <string name="settings_filter_hint">Add a word to hide</string>
+    <string name="settings_filter_add">Add</string>
+    <string name="settings_filter_empty">No words yet</string>
+    <string name="settings_filter_remove">Remove word</string>
     <string name="settings_group_playback">Watching and playback</string>
     <string name="settings_group_playback_desc">Player, subtitles, intro skip</string>
     <string name="settings_group_sources">Sources and extensions</string>
