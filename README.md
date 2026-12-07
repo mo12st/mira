@@ -1,8 +1,8 @@
 # MIRA
 
-MIRA is a private media app for Android. It is a derived copy of CloudStream, which is licensed under the GNU General Public License v3.
+MIRA is a movie and show app for Android. It is a fork of CloudStream, a free app licensed under the GNU General Public License v3 (GPL-3.0).
 
-By default the app ships with no video sources. Extensions are optional and are installed by the user.
+MIRA ships with no default extensions and no copyrighted video sources. Extensions are optional and you add them yourself.
 
 ## Origin and license
 
@@ -13,32 +13,49 @@ MIRA is free software: you can redistribute it and/or modify it under the terms 
 
 The original copyright notices in the source files are kept. Changes made for MIRA are described below.
 
-## Changes from CloudStream
+## Home layouts
 
-- App name, application id (`com.mira.app`), and visible strings changed to MIRA, including Arabic translations.
-- Resource and build references updated to the `com.mira.app` namespace. The shared module now uses the `com.mira.shared` package.
-- MIRA colour palette applied to the theme (Obsidian, Graphite, Crimson, Vivid Red, Ruby, Ivory).
-- Manrope (text) and Bricolage Grotesque (headings) fonts added and used in the styles.
-- New MIRA logo for the launcher icon, round icon, TV icon and splash.
-- Upstream in-app update checks disabled, so the app does not offer CloudStream updates.
-- Settings and extension links point to this repository instead of the upstream project.
+MIRA has three home screen layouts:
 
-Screens still to be brought in line with the MIRA design (home, discovery, title details, video player, library, extensions store) are not finished yet.
+- Spotlight (the default): one featured title, then rows of titles.
+- Grid: titles in a grid.
+- Shelves: titles on shelves.
 
-## Planned
+To change it, open Settings, then Layout, then Home layout, and pick one.
 
-- Ratings from public sources (not implemented yet).
+## Extensions
+
+Extensions add sites to the app. They are not included. Open Settings, then Extensions, to add a repository and install extensions.
 
 ## Building
 
 Requirements: JDK 17 and the Android SDK.
 
+Create a `local.properties` file in the project folder with `sdk.dir` set to the path of your Android SDK. This file is not committed.
+
+Build the debug APK:
+
 ```
-./gradlew assembleDebug
+./gradlew :app:assemblePrereleaseDebug
 ```
 
-Create a `local.properties` file with `sdk.dir` pointing to your Android SDK. This file is not committed.
+The APK is written to `app/build/outputs/apk/prerelease/debug/`.
+
+## GitHub build
+
+The workflow in `.github/workflows/home_layouts_build.yml` builds the debug APK on every push to the `home-layouts` branch. It can also be started by hand. The APK is uploaded as the build artifact `home-layouts-debug-apk`.
+
+## Changes from CloudStream
+
+- The app is named MIRA, with the application id `com.mira.app`. The app name and the Arabic translation use MIRA.
+- Resource and build references use the `com.mira.app` namespace. The shared module uses the `com.mira.shared` package. Other code package names are unchanged.
+- The MIRA colour palette is defined and used in the home layouts.
+- Manrope and Bricolage Grotesque fonts are added. Bricolage Grotesque is used for headings in the home layouts.
+- New MIRA launcher icons and TV logo.
+- Three home layouts (Spotlight, Grid, Shelves) with a picker in Settings.
+- Upstream update checks are turned off, so the app does not offer CloudStream updates.
+- Settings links point to this repository instead of the upstream project.
 
 ## Status
 
-The full build and the test suite have not yet been run on the development machine because it did not have enough memory for the Gradle and Kotlin compile. Treat the build as unverified until it passes on a machine with enough memory.
+The build is checked by the GitHub workflow on each push to `home-layouts`. Until a run passes, treat the build as unverified.
