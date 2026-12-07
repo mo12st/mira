@@ -267,9 +267,11 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         },
         onSuggestion = { text -> runDiscoverSearch(text) },
         onOpen = { item ->
-            SearchHelper.handleSearchClickCallback(
-                SearchClickCallback(SEARCH_ACTION_LOAD, view, -1, item)
-            )
+            view?.let { root ->
+                SearchHelper.handleSearchClickCallback(
+                    SearchClickCallback(SEARCH_ACTION_LOAD, root, -1, item)
+                )
+            }
         },
         onMore = { name -> ioSafe { searchViewModel.expandAndReturn(name) } },
     )
@@ -356,7 +358,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         searchViewModel.updateHistory()
 
         // A query can arrive from a deep link or from another screen's search button.
-        var pending = arguments?.getString(SEARCH_QUERY) ?: savedInstanceState?.getString(SEARCH_QUERY)
+        var pending: String? = arguments?.getString(SEARCH_QUERY)
         if (pending.isNullOrBlank()) pending = MainActivity.nextSearchQuery
         pending?.let { query ->
             if (query.isNotBlank()) {
