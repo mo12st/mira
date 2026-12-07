@@ -42,10 +42,9 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
             binding.apply {
                 // Icons may crash on some weird android versions?
                 safe {
-                    val drawable = when {
-                        R.drawable.ic_mira_mark
-                    }
-                    appIconImage.setImageDrawable(ContextCompat.getDrawable(ctx, drawable))
+                    appIconImage.setImageDrawable(
+                        ContextCompat.getDrawable(ctx, R.drawable.ic_mira_mark)
+                    )
                 }
 
                 val tags = appLanguages.map { it.second }
