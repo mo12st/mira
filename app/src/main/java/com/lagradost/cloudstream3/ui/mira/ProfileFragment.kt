@@ -66,6 +66,9 @@ class ProfileFragment : Fragment() {
                         add(MiraProfileRow("مكتبتي") {
                             activity?.navigate(R.id.navigation_library, Bundle())
                         })
+                        add(MiraProfileRow("سجل المشاهدة") {
+                            activity?.navigate(R.id.navigation_history, Bundle())
+                        })
                         add(MiraProfileRow("الإعدادات") {
                             activity?.navigate(R.id.navigation_settings, Bundle())
                         })

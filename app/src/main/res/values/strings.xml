@@ -849,6 +849,7 @@
     <string name="home_layout_time_left">%d min left</string>
     <string name="home_menu_source">Switch source</string>
     <string name="title_profile">الملف الشخصي</string>
+    <string name="title_history">سجل المشاهدة</string>
     <string name="home_menu_account">الملف الشخصي</string>
     <string name="home_menu_reload">Reload</string>
     <string name="home_continue">Continue</string>
