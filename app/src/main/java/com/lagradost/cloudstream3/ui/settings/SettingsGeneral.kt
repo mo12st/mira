@@ -338,6 +338,30 @@ class SettingsGeneral : BasePreferenceFragmentCompat() {
             return@setOnPreferenceClickListener true
         }
 
+        getPref(R.string.licences_key)?.setOnPreferenceClickListener { pref ->
+            val ctx = pref.context
+            val licenceText = try {
+                ctx.assets.list("licenses")?.sorted().orEmpty().joinToString("\n\n") { name ->
+                    ctx.assets.open("licenses/" + name).bufferedReader().readText()
+                }
+            } catch (t: Throwable) {
+                ""
+            }
+            val body = android.widget.TextView(ctx).apply {
+                setPadding(48, 32, 48, 32)
+                textSize = 12f
+                setTextIsSelectable(true)
+                text = licenceText
+            }
+            val scroller = android.widget.ScrollView(ctx).apply { addView(body) }
+            AlertDialog.Builder(ctx, R.style.AlertDialogCustom)
+                .setTitle(R.string.licences)
+                .setView(scroller)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return@setOnPreferenceClickListener true
+        }
+
         getPref(R.string.dns_key)?.setOnPreferenceClickListener {
             val prefNames = resources.getStringArray(R.array.dns_pref)
             val prefValues = resources.getIntArray(R.array.dns_pref_values)

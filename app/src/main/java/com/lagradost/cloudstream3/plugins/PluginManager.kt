@@ -183,10 +183,59 @@ object PluginManager {
         return getKey<Array<PluginData>>(PLUGINS_KEY_LOCAL) ?: emptyArray()
     }
 
-    private val CLOUD_STREAM_FOLDER =
+    private val LEGACY_FOLDER =
         Environment.getExternalStorageDirectory().absolutePath + "/Cloudstream3/"
 
-    private val LOCAL_PLUGINS_PATH = CLOUD_STREAM_FOLDER + "plugins"
+    private val MIRA_FOLDER =
+        Environment.getExternalStorageDirectory().absolutePath + "/MIRA/"
+
+    /** Resolved once per process: the new folder, or the old one when the move did not verify. */
+    private var resolvedFolder: String? = null
+
+    private val CLOUD_STREAM_FOLDER: String
+        get() = resolvedFolder ?: resolvePluginFolder()
+
+    private val LOCAL_PLUGINS_PATH: String
+        get() = CLOUD_STREAM_FOLDER + "plugins"
+
+    /**
+     * Moves the contents of the old Cloudstream3 folder into MIRA/ once, verifying that every
+     * entry arrived at the new path before the old folder is removed. If anything fails to move,
+     * the old folder is kept and stays in use, so no plugin or marker file is orphaned.
+     */
+    private fun resolvePluginFolder(): String {
+        val mira = File(MIRA_FOLDER)
+        val legacy = File(LEGACY_FOLDER)
+        val chosen = if (legacy.exists() && legacy.listFiles()?.isNotEmpty() == true) {
+            migrateFolder(legacy, mira) ?: LEGACY_FOLDER
+        } else {
+            MIRA_FOLDER
+        }
+        resolvedFolder = chosen
+        return chosen
+    }
+
+    private fun migrateFolder(from: File, to: File): String? {
+        return safe {
+            if (!to.exists() && !to.mkdirs()) return@safe null
+            for (child in from.listFiles().orEmpty()) {
+                val target = File(to, child.name)
+                if (target.exists()) continue
+                if (!child.renameTo(target)) {
+                    // rename can fail across volumes; copy, verify, then drop the original
+                    if (!child.copyRecursively(target, overwrite = false)) return@safe null
+                }
+                if (!target.exists()) return@safe null
+                if (child.isFile && target.length() != child.length()) return@safe null
+            }
+            // every entry is present at the new path before the old folder goes away
+            val allMoved = from.listFiles().orEmpty().all { File(to, it.name).exists() }
+            if (!allMoved) return@safe null
+            from.deleteRecursively()
+            Log.i(TAG, "Moved local plugin folder to $MIRA_FOLDER")
+            MIRA_FOLDER
+        }
+    }
 
     var currentlyLoading: String? = null
 

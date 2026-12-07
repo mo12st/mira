@@ -135,9 +135,9 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
-                    Text(stringResource(R.string.mira_discover_title), style = MiraType.Screen)
+                    MiraText(stringResource(R.string.mira_discover_title), style = MiraType.Screen)
                     Spacer(Modifier.height(4.dp))
-                    Text(
+                    MiraText(
                         stringResource(R.string.mira_discover_subtitle),
                         style = MiraType.Body
                     )
@@ -247,7 +247,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
             if (state.query.isBlank()) {
-                Text(
+                MiraText(
                     stringResource(R.string.mira_discover_hint),
                     style = MiraType.Body,
                     modifier = Modifier.fillMaxWidth()
@@ -312,7 +312,7 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 9.dp)
     ) {
-        Text(
+        MiraText(
             text = text,
             style = MiraType.Meta,
             color = if (selected) Obsidian else Muted
@@ -355,7 +355,7 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(
+                MiraText(
                     text = item.searchText,
                     style = MiraType.RowTitle,
                     modifier = Modifier.weight(1f)
@@ -376,12 +376,12 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
 @Composable
 private fun IdleEmpty(actions: MiraDiscoverActions) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
-        Text(
+        MiraText(
             stringResource(R.string.mira_discover_empty_title),
             style = MiraType.Section
         )
         Spacer(Modifier.height(8.dp))
-        Text(
+        MiraText(
             stringResource(R.string.mira_discover_empty_body),
             style = MiraType.Body
         )
@@ -402,8 +402,8 @@ private fun SectionHead(section: MiraSearchSection) {
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        Text(section.name, style = MiraType.Section, modifier = Modifier.weight(1f))
-        Text(
+        MiraText(section.name, style = MiraType.Section, modifier = Modifier.weight(1f))
+        MiraText(
             text = if (section.items.size == 1) {
                 stringResource(R.string.mira_discover_one_title)
             } else {
@@ -435,19 +435,19 @@ private fun LoadingRow() {
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.mira_discover_searching), style = MiraType.Body)
+        MiraText(stringResource(R.string.mira_discover_searching), style = MiraType.Body)
     }
 }
 
 @Composable
 private fun NoResults(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
-        Text(
+        MiraText(
             stringResource(R.string.mira_discover_no_results_title, state.query),
             style = MiraType.Section
         )
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.mira_discover_no_results_body), style = MiraType.Body)
+        MiraText(stringResource(R.string.mira_discover_no_results_body), style = MiraType.Body)
         Spacer(Modifier.height(20.dp))
         MiraPillButton(
             text = stringResource(R.string.mira_discover_empty_action),
@@ -478,7 +478,7 @@ private fun Suggestions(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(suggestion, style = MiraType.RowTitle)
+                MiraText(suggestion, style = MiraType.RowTitle)
             }
         }
     }
@@ -496,7 +496,7 @@ private fun FilterPanel(state: MiraDiscoverState, actions: MiraDiscoverActions) 
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(MiraSpace.Screen)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                MiraText(
                     stringResource(R.string.mira_discover_filter),
                     style = MiraType.Section,
                     modifier = Modifier.weight(1f)
@@ -575,6 +575,6 @@ private fun ProviderRow(name: String, selected: Boolean, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(name, style = MiraType.RowTitle)
+        MiraText(name, style = MiraType.RowTitle)
     }
 }
