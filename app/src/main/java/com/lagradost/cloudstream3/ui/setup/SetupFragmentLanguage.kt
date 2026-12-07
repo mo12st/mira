@@ -21,6 +21,8 @@ import com.lagradost.cloudstream3.plugins.PluginManager
 import com.mira.app.R
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.mira.MiraSetupLanguage
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
+import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.appLanguages
 import com.lagradost.cloudstream3.ui.settings.getCurrentLocale
 import com.lagradost.cloudstream3.ui.settings.nameNextToFlagEmoji
@@ -85,7 +87,7 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
     }
 
     override fun onBindingCreated(binding: FragmentSetupLanguageBinding) {
-        if (isLayout(com.lagradost.cloudstream3.ui.settings.Globals.PHONE)) {
+        if (isLayout(PHONE)) {
             showComposeSetup(binding)
             return
         }

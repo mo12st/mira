@@ -45,6 +45,8 @@ class SetupFragmentMedia : BaseFragment<FragmentSetupMediaBinding>(
         TvType.NSFW -> R.string.setup_media_nsfw_name to R.string.setup_media_nsfw_desc
         TvType.Others -> R.string.setup_media_others_name to R.string.setup_media_others_desc
         TvType.Music -> R.string.setup_media_music_name to R.string.setup_media_music_desc
+        // Types added upstream after this screen was written keep the plain catch-all wording.
+        else -> R.string.setup_media_others_name to R.string.setup_media_others_desc
     }
 
     /**
