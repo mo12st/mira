@@ -89,8 +89,11 @@ android {
         // so won't kill the configuration cache.
         if (System.getenv("SIGNING_KEY_ALIAS") != null) {
             create("prerelease") {
+                val pinnedKeystore = System.getenv("MIRA_KEYSTORE_PATH")?.let { File(it) }
                 val tmpFilePath = System.getProperty("user.home") + "/work/_temp/keystore/"
-                val prereleaseStoreFile: File? = File(tmpFilePath).listFiles()?.first()
+                val prereleaseStoreFile: File? =
+                    if (pinnedKeystore != null && pinnedKeystore.exists()) pinnedKeystore
+                    else File(tmpFilePath).listFiles()?.firstOrNull()
 
                 storeFile = prereleaseStoreFile?.let { file(it) }
                 storePassword = System.getenv("SIGNING_STORE_PASSWORD")
@@ -154,7 +157,12 @@ android {
         }
         debug {
             isDebuggable = true
-            applicationIdSuffix = ".debug"
+            // A debug variant would otherwise be signed with the throwaway debug key, which
+            // makes every CI build refuse to install over the last one. When the pinned key is
+            // available, it signs debug builds too.
+            if (signingConfigs.names.contains("prerelease")) {
+                signingConfig = signingConfigs.getByName("prerelease")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -169,7 +177,6 @@ android {
         }
         create("prerelease") {
             dimension = "state"
-            applicationIdSuffix = ".prerelease"
             if (signingConfigs.names.contains("prerelease")) {
                 signingConfig = signingConfigs.getByName("prerelease")
             } else {
