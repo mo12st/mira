@@ -35,10 +35,37 @@ object MiraColors {
     val Line = Color(0xFFF2EEEE).copy(alpha = 0.12f)
 }
 
-/** Bricolage for display, Manrope for anything that has to be read. */
+/**
+ * Bricolage for display and Manrope for anything read. Arabic has its own pair from page 9 of the
+ * identity: Cairo 800 for display, Tajawal 400/500/700 for everything read. Neither Bricolage nor
+ * Manrope carries Arabic glyphs, so Arabic text must never be set in them.
+ */
 object MiraFonts {
     val Display = FontFamily(Font(R.font.bricolage_variable, FontWeight.ExtraBold))
     val Text = FontFamily(Font(R.font.manrope_variable))
+
+    val DisplayArabic = FontFamily(Font(R.font.cairo_variable, FontWeight.ExtraBold))
+    val TextArabic = FontFamily(
+        Font(R.font.tajawal_regular, FontWeight.Normal),
+        Font(R.font.tajawal_medium, FontWeight.Medium),
+        Font(R.font.tajawal_bold, FontWeight.Bold),
+    )
+}
+
+private val ArabicRanges = listOf(
+    0x0600..0x06FF, 0x0750..0x077F, 0x08A0..0x08FF, 0xFB50..0xFDFF, 0xFE70..0xFEFF,
+)
+
+fun String.hasArabicScript(): Boolean = any { char -> ArabicRanges.any { char.code in it } }
+
+/**
+ * Page 10 of the identity: the Latin faces are for Latin names, numbers and letters only, and
+ * Arabic text is Cairo or Tajawal. Every text call goes through this, so a mixed screen stays right.
+ */
+fun TextStyle.forScript(text: String): TextStyle {
+    if (!text.hasArabicScript()) return this
+    val display = fontFamily == MiraFonts.Display
+    return copy(fontFamily = if (display) MiraFonts.DisplayArabic else MiraFonts.TextArabic)
 }
 
 /**
