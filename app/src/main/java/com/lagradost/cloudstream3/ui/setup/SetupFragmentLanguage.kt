@@ -43,9 +43,7 @@ class SetupFragmentLanguage : BaseFragment<FragmentSetupLanguageBinding>(
                 // Icons may crash on some weird android versions?
                 safe {
                     val drawable = when {
-                        BuildConfig.DEBUG -> R.drawable.cloud_2_gradient_debug
-                        BuildConfig.FLAVOR == "prerelease" -> R.drawable.cloud_2_gradient_beta
-                        else -> R.drawable.cloud_2_gradient
+                        R.drawable.ic_mira_mark
                     }
                     appIconImage.setImageDrawable(ContextCompat.getDrawable(ctx, drawable))
                 }
