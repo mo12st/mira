@@ -2,7 +2,7 @@ name: Home layouts debug build
 
 on:
   push:
-    branches: [ home-layouts ]
+    branches: [ home-layouts, mira-look ]
   workflow_dispatch:
 
 permissions:
