@@ -879,4 +879,7 @@
     <string name="mira_discover_load_more">Load more</string>
     <string name="mira_discover_titles_count">%1$d titles</string>
     <string name="mira_discover_one_title">1 title</string>
+    <string name="mira_intro_word">MIRA</string>
+    <string name="mira_intro_tagline">Films, series and anime, with extensions.</string>
+    <string name="mira_intro_start">Start</string>
 </resources>

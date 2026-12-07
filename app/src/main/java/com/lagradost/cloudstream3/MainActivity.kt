@@ -199,6 +199,8 @@ import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.reflect.full.createInstance
 import kotlin.system.exitProcess
+import androidx.compose.ui.platform.ComposeView
+import com.lagradost.cloudstream3.ui.mira.MiraIntro
 
 class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCallback {
     companion object {
@@ -1241,6 +1243,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             if (isLayout(TV or EMULATOR)) {
                 val newLocalBinding = ActivityMainTvBinding.inflate(layoutInflater, null, false)
                 setContentView(newLocalBinding.root)
+                maybeShowMiraIntro(newLocalBinding.root)
 
                 if (isLayout(TV) && ANIMATED_OUTLINE) {
                     TvFocus.focusOutline = WeakReference(newLocalBinding.focusOutline)
@@ -1282,6 +1285,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             } else {
                 val newLocalBinding = ActivityMainBinding.inflate(layoutInflater, null, false)
                 setContentView(newLocalBinding.root)
+                maybeShowMiraIntro(newLocalBinding.root)
                 newLocalBinding
             }
         } catch (t: Throwable) {
@@ -2087,4 +2091,26 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             false
         }
     }
+    /**
+     * The intro from pages 12 to 14 of the identity, shown once per install. It is built from code,
+     * as the document asks, and it only ever appears over the phone layout.
+     */
+    private fun maybeShowMiraIntro(root: View) {
+        if (isLayout(TV or EMULATOR)) return
+        val prefs = getSharedPreferences("mira_intro", MODE_PRIVATE)
+        if (prefs.getBoolean("done", false)) return
+        val host = ComposeView(this)
+        host.setContent {
+            MiraIntro {
+                prefs.edit().putBoolean("done", true).apply()
+                (host.parent as? ViewGroup)?.removeView(host)
+            }
+        }
+        (root as? ViewGroup)?.addView(
+            host,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        )
+    }
+
 }

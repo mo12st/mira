@@ -35,22 +35,85 @@ object MiraColors {
     val Line = Color(0xFFF2EEEE).copy(alpha = 0.12f)
 }
 
-/** Bricolage for display, Manrope for anything that has to be read. */
+/**
+ * Bricolage for display and Manrope for anything read. Arabic has its own pair from page 9 of the
+ * identity: Cairo 800 for display, Tajawal 400/500/700 for everything read. Neither Bricolage nor
+ * Manrope carries Arabic glyphs, so Arabic text must never be set in them.
+ */
 object MiraFonts {
     val Display = FontFamily(Font(R.font.bricolage_variable, FontWeight.ExtraBold))
     val Text = FontFamily(Font(R.font.manrope_variable))
+
+    val DisplayArabic = FontFamily(Font(R.font.cairo_variable, FontWeight.ExtraBold))
+    val TextArabic = FontFamily(
+        Font(R.font.tajawal_regular, FontWeight.Normal),
+        Font(R.font.tajawal_medium, FontWeight.Medium),
+        Font(R.font.tajawal_bold, FontWeight.Bold),
+    )
+}
+
+private val ArabicRanges = listOf(
+    0x0600..0x06FF, 0x0750..0x077F, 0x08A0..0x08FF, 0xFB50..0xFDFF, 0xFE70..0xFEFF,
+)
+
+fun String.hasArabicScript(): Boolean = any { char -> ArabicRanges.any { char.code in it } }
+
+/**
+ * Page 10 of the identity: the Latin faces are for Latin names, numbers and letters only, and
+ * Arabic text is Cairo or Tajawal. Every text call goes through this, so a mixed screen stays right.
+ */
+fun TextStyle.forScript(text: String): TextStyle {
+    if (!text.hasArabicScript()) return this
+    val display = fontFamily == MiraFonts.Display
+    return copy(fontFamily = if (display) MiraFonts.DisplayArabic else MiraFonts.TextArabic)
 }
 
 /**
- * One type scale for every screen. Sizes follow the sheet's own proportions:
- * a 34sp screen title, a 28sp wordmark, 22sp sections, 17sp rows, 13sp meta.
+ * One type scale for every screen.
+ *
+ * Page 11 of the identity gives 72 / 48 / 32 / 24 / 16 / 12, but its own screens on pages 15 to 18
+ * draw a page header at about 24 to 27sp on a 360dp phone, so the screens win where the two
+ * disagree. The big tiers stay for the places the document uses them: the splash wordmark, About,
+ * empty states and hero blocks. The floor is kept exactly as written: 12sp minimum anywhere, and
+ * 14 percent tracking on labels.
  */
 object MiraType {
+    // hero tiers, as the table on page 11 states them
+    val HeroTitle = TextStyle(
+        fontFamily = MiraFonts.Display,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 72.sp,
+        lineHeight = 78.sp,
+        color = MiraColors.Ivory
+    )
+    val HeroSection = TextStyle(
+        fontFamily = MiraFonts.Display,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 48.sp,
+        lineHeight = 54.sp,
+        color = MiraColors.Ivory
+    )
+    val HeroSub = TextStyle(
+        fontFamily = MiraFonts.Display,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+        color = MiraColors.Ivory
+    )
+    val HeroSmall = TextStyle(
+        fontFamily = MiraFonts.Display,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        color = MiraColors.Ivory
+    )
+
+    // in-app tiers, measured off the screens on pages 15 to 18
     val Screen = TextStyle(
         fontFamily = MiraFonts.Display,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
         color = MiraColors.Ivory
     )
     val Wordmark = TextStyle(
@@ -63,7 +126,7 @@ object MiraType {
     val Section = TextStyle(
         fontFamily = MiraFonts.Display,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
+        fontSize = 20.sp,
         color = MiraColors.Ivory
     )
     val CardTitle = TextStyle(
@@ -76,34 +139,44 @@ object MiraType {
     val RowTitle = TextStyle(
         fontFamily = MiraFonts.Text,
         fontWeight = FontWeight.Bold,
-        fontSize = 17.sp,
+        fontSize = 16.sp,
         color = MiraColors.Ivory
     )
     val PosterTitle = TextStyle(
         fontFamily = MiraFonts.Text,
         fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        lineHeight = 17.sp,
+        fontSize = 15.sp,
+        lineHeight = 19.sp,
         color = MiraColors.Ivory
     )
     val Body = TextStyle(
         fontFamily = MiraFonts.Text,
-        fontSize = 15.sp,
-        lineHeight = 21.sp,
+        fontSize = 16.sp,
+        lineHeight = 26.sp,
         color = MiraColors.Muted
     )
+    val Button = TextStyle(
+        fontFamily = MiraFonts.Text,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        color = MiraColors.Ivory
+    )
+    /** 12sp is the floor the identity sets for any text, labels included. */
     val Meta = TextStyle(
         fontFamily = MiraFonts.Text,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         color = MiraColors.Muted
     )
-    val Eyebrow = TextStyle(
+    /** Labels are capitals with 14 percent tracking: 12sp * 0.14. */
+    val Label = TextStyle(
         fontFamily = MiraFonts.Text,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
-        letterSpacing = 1.2.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 1.68.sp,
         color = MiraColors.Muted
     )
+    val Eyebrow = Label
 }
 
 /** Spacing measured off the sheet: 24dp screen margins, 14dp between cards. */

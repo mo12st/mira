@@ -33,7 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
@@ -105,7 +110,7 @@ fun MiraSectionHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {
-        Text(
+        MiraText(
             text = title,
             style = MiraType.Section,
             maxLines = 1,
@@ -113,7 +118,7 @@ fun MiraSectionHeader(
             modifier = Modifier.weight(1f, fill = false)
         )
         if (trailing != null) {
-            Text(
+            MiraText(
                 text = trailing,
                 style = MiraType.Meta,
                 modifier = Modifier
@@ -134,14 +139,14 @@ fun MiraSectionHeader(
 @Composable
 fun MiraPosterTitle(text: String, sub: String? = null) {
     Column(modifier = Modifier.padding(top = 8.dp)) {
-        Text(
+        MiraText(
             text = text,
             style = MiraType.PosterTitle,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         if (!sub.isNullOrBlank()) {
-            Text(text = sub, style = MiraType.Meta, maxLines = 1)
+            MiraText(text = sub, style = MiraType.Meta, maxLines = 1)
         }
     }
 }
@@ -171,7 +176,7 @@ fun MiraPillButton(
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        MiraText(
             text = text,
             style = MiraType.RowTitle,
             color = if (filled) MiraColors.Obsidian else MiraColors.Ivory
@@ -226,5 +231,44 @@ fun MiraDot(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clip(CircleShape)
             .background(MiraColors.Red)
             .clickable(onClick = onClick)
+    )
+}
+
+/**
+ * Every piece of text on a MIRA screen goes through here. It is the one place that decides the
+ * script: Arabic text is set in Cairo or Tajawal, Latin text keeps Bricolage or Manrope, so a
+ * screen with Arabic UI and Latin titles stays correct without touching the call sites.
+ */
+@Composable
+fun MiraText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MiraType.Body,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    textAlign: TextAlign? = null,
+    fontFamily: FontFamily? = null,
+    fontWeight: FontWeight? = null,
+    fontSize: TextUnit? = null,
+    letterSpacing: TextUnit? = null,
+) {
+    val resolved = style.forScript(text).let { base ->
+        // overrides win over the script-aware style, and an absent override keeps it
+        base.copy(
+            fontFamily = fontFamily ?: base.fontFamily,
+            fontWeight = fontWeight ?: base.fontWeight,
+            fontSize = fontSize ?: base.fontSize,
+            letterSpacing = letterSpacing ?: base.letterSpacing,
+        )
+    }
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        style = resolved,
+        maxLines = maxLines,
+        overflow = overflow,
+        textAlign = textAlign,
     )
 }

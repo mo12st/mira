@@ -82,6 +82,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraProgressBar
 import com.lagradost.cloudstream3.ui.mira.MiraSectionHeader
 import com.lagradost.cloudstream3.ui.mira.MiraShape
 import com.lagradost.cloudstream3.ui.mira.MiraSpace
+import com.lagradost.cloudstream3.ui.mira.MiraText
 import com.lagradost.cloudstream3.ui.mira.MiraType
 import com.mira.app.R
 
@@ -190,26 +191,26 @@ private fun HomeHeader(actions: HomeComposeActions) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = stringResource(R.string.app_name), style = MiraType.Wordmark)
+        MiraText(text = stringResource(R.string.app_name), style = MiraType.Wordmark)
         Box {
             MiraDot(onClick = { menuOpen = true })
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.home_menu_source)) },
+                    text = { MiraText(stringResource(R.string.home_menu_source)) },
                     onClick = {
                         menuOpen = false
                         actions.onSwitchSource()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.home_menu_account)) },
+                    text = { MiraText(stringResource(R.string.home_menu_account)) },
                     onClick = {
                         menuOpen = false
                         actions.onSwitchAccount()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.home_menu_reload)) },
+                    text = { MiraText(stringResource(R.string.home_menu_reload)) },
                     onClick = {
                         menuOpen = false
                         actions.onReload()
@@ -260,7 +261,7 @@ private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
+                MiraText(
                     text = (if (episode != null) {
                         stringResource(R.string.home_continue_episode, episode)
                     } else {
@@ -268,13 +269,13 @@ private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
                     }).uppercase(),
                     style = MiraType.Eyebrow
                 )
-                Text(
+                MiraText(
                     text = item.name,
                     style = MiraType.CardTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                MiraText(
                     text = item.apiName,
                     style = MiraType.Meta,
                     maxLines = 1,
@@ -339,7 +340,7 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
             .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 48.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
+        MiraText(
             text = if (noSource) {
                 stringResource(R.string.home_empty_no_source_title)
             } else {
@@ -347,7 +348,7 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
             },
             style = MiraType.Section
         )
-        Text(
+        MiraText(
             text = if (noSource) {
                 stringResource(R.string.home_empty_no_source_body)
             } else {
@@ -446,7 +447,7 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(
+                MiraText(
                     text = stringResource(R.string.home_layout_discover),
                     color = Ivory,
                     fontFamily = DisplayFont,
@@ -474,7 +475,7 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
                                 .padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
+                            MiraText(
                                 text = stringResource(option.labelRes),
                                 color = if (selected) Obsidian else Ivory,
                                 fontFamily = TextFont,
@@ -503,7 +504,7 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
                         .clickable { more.forEach(actions.onShowMore) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    MiraText(
                         text = stringResource(R.string.home_layout_show_more),
                         color = Ivory,
                         fontFamily = TextFont,
@@ -538,7 +539,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSubmit
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
-                    Text(
+                    MiraText(
                         text = stringResource(R.string.home_layout_search_hint),
                         color = Muted,
                         fontFamily = TextFont,
@@ -560,7 +561,7 @@ private fun ShelvesHome(state: HomeComposeState, actions: HomeComposeActions) {
         contentPadding = PaddingValues(bottom = BottomSpace)
     ) {
         item {
-            Text(
+            MiraText(
                 text = stringResource(R.string.home_layout_shelves_sub),
                 color = Muted,
                 fontFamily = TextFont,
