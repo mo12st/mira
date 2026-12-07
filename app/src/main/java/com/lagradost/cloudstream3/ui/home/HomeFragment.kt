@@ -679,7 +679,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 }
             }
         },
-        onSwitchAccount = { activity?.showAccountSelectLinear() },
+        onSwitchAccount = {
+            activity?.navigate(R.id.action_navigation_global_to_navigation_profile, Bundle())
+        },
         onReload = {
             homeViewModel.loadAndCancel(currentApiName, forceReload = true, fromUI = true)
         },
@@ -761,7 +763,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             }
             homeChangeApi.setOnClickListener(apiChangeClickListener)
             homeSwitchAccount.setOnClickListener {
-                activity?.showAccountSelectLinear()
+                activity?.navigate(R.id.action_navigation_global_to_navigation_profile, Bundle())
             }
 
             val homeMasterAdapter = HomeParentItemAdapterPreview(
