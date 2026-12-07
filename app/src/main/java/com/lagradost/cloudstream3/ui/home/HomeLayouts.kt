@@ -82,6 +82,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraProgressBar
 import com.lagradost.cloudstream3.ui.mira.MiraSectionHeader
 import com.lagradost.cloudstream3.ui.mira.MiraShape
 import com.lagradost.cloudstream3.ui.mira.MiraSpace
+import com.lagradost.cloudstream3.ui.mira.MiraText
 import com.lagradost.cloudstream3.ui.mira.MiraType
 import com.mira.app.R
 
