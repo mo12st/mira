@@ -1298,7 +1298,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 navView,
                 heightResId = R.dimen.nav_view_height,
                 padTop = false,
-                overlayCutout = false
+                overlayCutout = false,
+                // Room under the tab labels so they never sit on the gesture bar.
+                bottomExtraResId = R.dimen.nav_label_room
             )
 
             fixSystemBarsPadding(

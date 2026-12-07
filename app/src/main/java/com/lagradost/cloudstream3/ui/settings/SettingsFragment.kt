@@ -3,12 +3,20 @@ package com.lagradost.cloudstream3.ui.settings
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.preference.Preference
+import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -21,11 +29,14 @@ import com.lagradost.cloudstream3.syncproviders.AccountManager
 import com.lagradost.cloudstream3.syncproviders.AuthRepo
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.errorProfilePic
+import com.lagradost.cloudstream3.ui.mira.MiraSettingGroup
+import com.lagradost.cloudstream3.ui.mira.MiraSettings
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import com.lagradost.cloudstream3.ui.settings.Globals.updateTv
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
@@ -177,7 +188,99 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
         )
     }
 
+    /**
+     * The phone settings screen is the identity's one page of groups: appearance open, everything
+     * else one tap away. The three controls write the same preference keys the old screen wrote, so
+     * nothing the app already reads changes meaning.
+     */
+    private fun showComposeSettings(binding: MainSettingsBinding) {
+        val ctx = context ?: return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+        val layoutKey = getString(R.string.app_layout_key)
+        val posterKey = getString(R.string.poster_size_key)
+        val weakKey = "hide_weak_titles_key"
+        val layoutChoices = intArrayOf(0, -1, 1) // phone, auto, tv
+        val posterChoices = intArrayOf(0, 7, 15) // small, medium, large on the 0..15 scale
+
+        var layoutIndex by mutableIntStateOf(
+            layoutChoices.indexOf(prefs.getInt(layoutKey, -1)).let { if (it < 0) 1 else it }
+        )
+        var posterIndex by mutableIntStateOf(
+            posterChoices.indexOf(prefs.getInt(posterKey, 0)).let { if (it < 0) 0 else it }
+        )
+        var hideWeak by mutableStateOf(prefs.getBoolean(weakKey, true))
+
+        fun open(id: Int) {
+            activity?.navigate(id, Bundle())
+        }
+
+        val groups = listOf(
+            MiraSettingGroup(
+                getString(R.string.settings_group_playback),
+                getString(R.string.settings_group_playback_desc),
+                R.drawable.ic_set_play,
+            ) { open(R.id.action_navigation_global_to_navigation_settings_player) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_sources),
+                getString(R.string.settings_group_sources_desc),
+                R.drawable.ic_set_sources,
+            ) { open(R.id.action_navigation_global_to_navigation_settings_providers) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_downloads),
+                getString(R.string.settings_group_downloads_desc),
+                R.drawable.ic_set_downloads,
+            ) { open(R.id.action_navigation_global_to_navigation_settings_general) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_accounts),
+                getString(R.string.settings_group_accounts_desc),
+                R.drawable.ic_set_accounts,
+            ) { open(R.id.action_navigation_global_to_navigation_settings_account) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_about),
+                getString(R.string.settings_group_about_desc),
+                R.drawable.ic_set_about,
+            ) { open(R.id.action_navigation_global_to_navigation_settings_general) },
+        )
+
+        val compose = ComposeView(ctx).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            setContent {
+                MiraSettings(
+                    layoutIndex = layoutIndex,
+                    posterStep = posterIndex,
+                    hideWeakTitles = hideWeak,
+                    onLayout = { index ->
+                        layoutIndex = index
+                        prefs.edit { putInt(layoutKey, layoutChoices[index]) }
+                        activity?.updateTv()
+                        activity?.recreate()
+                    },
+                    onPosterStep = { index ->
+                        posterIndex = index
+                        prefs.edit { putInt(posterKey, posterChoices[index]) }
+                    },
+                    onHideWeakTitles = { value ->
+                        hideWeak = value
+                        prefs.edit { putBoolean(weakKey, value) }
+                    },
+                    groups = groups,
+                )
+            }
+        }
+
+        (binding.root as? ViewGroup)?.removeAllViews()
+        (binding.root as? ViewGroup)?.addView(compose)
+    }
+
     override fun onBindingCreated(binding: MainSettingsBinding) {
+        if (isLayout(PHONE)) {
+            showComposeSettings(binding)
+            return
+        }
+
         fun navigate(id: Int) {
             activity?.navigate(id, Bundle())
         }

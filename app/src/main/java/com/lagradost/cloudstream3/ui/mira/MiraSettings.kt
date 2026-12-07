@@ -1,0 +1,267 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
+package com.lagradost.cloudstream3.ui.mira
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mira.app.R
+
+/** One destination behind a settings group. */
+data class MiraSettingGroup(
+    val title: String,
+    val description: String,
+    val glyph: Int,
+    val onClick: () -> Unit,
+)
+
+/**
+ * The settings screen from the identity: one page of groups, the appearance group open so the
+ * common choices are one tap away, everything else one level down. Colours, type and spacing come
+ * from [MiraColors], [MiraType] and [MiraSpace]; nothing here invents its own.
+ */
+@Composable
+fun MiraSettings(
+    layoutIndex: Int,
+    posterStep: Int,
+    hideWeakTitles: Boolean,
+    onLayout: (Int) -> Unit,
+    onPosterStep: (Int) -> Unit,
+    onHideWeakTitles: (Boolean) -> Unit,
+    groups: List<MiraSettingGroup>,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MiraColors.Obsidian)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(MiraSpace.CardGap),
+    ) {
+        Spacer(Modifier.height(18.dp))
+        MiraText(
+            text = stringResource(R.string.settings_title),
+            style = MiraType.Screen,
+            color = MiraColors.Ivory,
+        )
+        Spacer(Modifier.height(2.dp))
+        MiraText(
+            text = stringResource(R.string.settings_subtitle),
+            style = MiraType.Body,
+            color = MiraColors.Muted,
+        )
+        Spacer(Modifier.height(6.dp))
+
+        AppearanceCard(
+            layoutIndex = layoutIndex,
+            posterStep = posterStep,
+            hideWeakTitles = hideWeakTitles,
+            onLayout = onLayout,
+            onPosterStep = onPosterStep,
+            onHideWeakTitles = onHideWeakTitles,
+        )
+
+        groups.forEach { group -> GroupCard(group) }
+
+        Spacer(Modifier.height(MiraSpace.Bottom))
+    }
+}
+
+@Composable
+private fun AppearanceCard(
+    layoutIndex: Int,
+    posterStep: Int,
+    hideWeakTitles: Boolean,
+    onLayout: (Int) -> Unit,
+    onPosterStep: (Int) -> Unit,
+    onHideWeakTitles: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MiraColors.Graphite, MiraShape.Card)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        SettingRow(
+            title = stringResource(R.string.settings_layout_title),
+            description = stringResource(R.string.settings_layout_desc),
+        ) {
+            Segmented(
+                options = listOf(
+                    stringResource(R.string.settings_layout_phone),
+                    stringResource(R.string.settings_layout_auto),
+                    stringResource(R.string.settings_layout_tv),
+                ),
+                selected = layoutIndex,
+                onSelect = onLayout,
+            )
+        }
+        Divider()
+        SettingRow(
+            title = stringResource(R.string.settings_poster_title),
+            description = stringResource(R.string.settings_poster_desc),
+        ) {
+            Segmented(
+                options = listOf(
+                    stringResource(R.string.settings_poster_small),
+                    stringResource(R.string.settings_poster_medium),
+                    stringResource(R.string.settings_poster_large),
+                ),
+                selected = posterStep,
+                onSelect = onPosterStep,
+            )
+        }
+        Divider()
+        SettingRow(
+            title = stringResource(R.string.settings_weak_title),
+            description = stringResource(R.string.settings_weak_desc),
+        ) {
+            Switch(
+                checked = hideWeakTitles,
+                onCheckedChange = onHideWeakTitles,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MiraColors.Obsidian,
+                    checkedTrackColor = MiraColors.Red,
+                    uncheckedThumbColor = MiraColors.Ivory,
+                    uncheckedTrackColor = MiraColors.Line,
+                    uncheckedBorderColor = Color.Transparent,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupCard(group: MiraSettingGroup) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MiraColors.Graphite, MiraShape.Card)
+            .clickable { group.onClick() }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(group.glyph),
+            contentDescription = null,
+            tint = MiraColors.Ivory,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            MiraText(group.title, style = MiraType.CardTitle, color = MiraColors.Ivory)
+            Spacer(Modifier.height(3.dp))
+            MiraText(
+                group.description,
+                style = MiraType.Label,
+                color = MiraColors.Muted,
+                letterSpacing = 1.68.sp,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Icon(
+            painter = painterResource(R.drawable.ic_set_chevron),
+            contentDescription = null,
+            tint = MiraColors.Muted,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingRow(
+    title: String,
+    description: String,
+    control: @Composable () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            MiraText(title, style = MiraType.CardTitle, color = MiraColors.Ivory)
+            Spacer(Modifier.height(2.dp))
+            MiraText(
+                description,
+                style = MiraType.Label,
+                color = MiraColors.Muted,
+                letterSpacing = 1.68.sp,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        control()
+    }
+}
+
+@Composable
+private fun Divider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MiraColors.Line),
+    )
+}
+
+@Composable
+private fun Segmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .background(MiraColors.Obsidian, MiraShape.Pill)
+            .padding(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEachIndexed { index, label ->
+            val isSelected = index == selected
+            Box(
+                modifier = Modifier
+                    .background(
+                        if (isSelected) MiraColors.Ivory else Color.Transparent,
+                        MiraShape.Pill,
+                    )
+                    .clickable { onSelect(index) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                MiraText(
+                    text = label,
+                    style = MiraType.Button,
+                    color = if (isSelected) MiraColors.Obsidian else MiraColors.Muted,
+                )
+            }
+        }
+    }
+}

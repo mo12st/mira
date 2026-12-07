@@ -429,7 +429,8 @@ object UIHelper {
         padLeft: Boolean = true,
         padRight: Boolean = true,
         overlayCutout: Boolean = true,
-        fixIme: Boolean = false
+        fixIme: Boolean = false,
+        @androidx.annotation.DimenRes bottomExtraResId: Int? = null
     ) {
         // edge-to-edge is very buggy on earlier versions so we just
         // handle the status bar here instead.
@@ -451,17 +452,19 @@ object UIHelper {
 
             val insets = windowInsets.getInsets(insetTypes)
 
+            val extraBottom = bottomExtraResId?.let { view.resources.getDimensionPixelSize(it) } ?: 0
+
             view.updatePadding(
                 left = if (leftCheck) insets.left else view.paddingLeft,
                 right = if (rightCheck) insets.right else view.paddingRight,
-                bottom = if (padBottom) insets.bottom else view.paddingBottom,
+                bottom = if (padBottom) insets.bottom + extraBottom else view.paddingBottom,
                 top = if (padTop) insets.top else view.paddingTop
             )
 
             heightResId?.let {
                 val heightPx = view.resources.getDimensionPixelSize(it)
                 view.updateLayoutParams {
-                    height = heightPx + insets.bottom
+                    height = heightPx + insets.bottom + extraBottom
                 }
             }
 
