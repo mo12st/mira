@@ -1737,6 +1737,12 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         // draws, so the pixels that were looked at are the pixels that ship. nav_view keeps the
         // navigation wiring and the selected state and is never drawn.
         binding?.let { b ->
+            if (!isLayout(PHONE)) {
+                // wider layouts navigate from the rail; keep the stock bar and drop the floating one
+                b.navBarCompose.visibility = android.view.View.GONE
+                b.navView.visibility = android.view.View.VISIBLE
+                return@let
+            }
             val barMenu = b.navView.menu
             val barItems = (0 until barMenu.size()).map { index ->
                 val item = barMenu.getItem(index)
