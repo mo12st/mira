@@ -15,6 +15,13 @@ plugins {
 
 // Firebase switches on only when the project file is present. Without it the plugin would fail
 // the build, and the sync screen stays in its "not connected yet" state.
+// Firestore ships its own copy of the protobuf well-known types, which collide class for class
+// with the protobuf runtime the player already carries. The runtime supplies the same classes, so
+// the duplicate is dropped here rather than shipping two of everything.
+configurations.configureEach {
+    exclude(group = "com.google.firebase", module = "protolite-well-known-types")
+}
+
 val firebaseConfigured = file("google-services.json").exists()
 if (firebaseConfigured) {
     apply(plugin = "com.google.gms.google-services")
