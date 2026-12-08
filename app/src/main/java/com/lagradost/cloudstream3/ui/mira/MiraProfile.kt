@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,8 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -143,7 +140,9 @@ fun MiraProfile(
             }
         }
 
-        if (continueWatching.isNotEmpty()) {
+        val nextUp = continueWatching.firstOrNull()
+        if (nextUp != null) {
+            // Page 24 and 25: one part-watched title, poster then the two lines. Not a rail.
             MiraText(
                 text = stringResource(R.string.mira_you_continue),
                 style = MiraType.Section,
@@ -154,30 +153,39 @@ fun MiraProfile(
                     bottom = 10.dp
                 ),
             )
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = MiraSpace.Screen),
-                horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (onOpenContinue != null) {
+                            Modifier.clickable { onOpenContinue(nextUp) }
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .padding(horizontal = MiraSpace.Screen),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                items(continueWatching) { item ->
-                    Column(
-                        modifier = Modifier
-                            .width(104.dp)
-                            .then(
-                                if (onOpenContinue != null) {
-                                    Modifier.clickable { onOpenContinue(item) }
-                                } else {
-                                    Modifier
-                                }
-                            )
-                    ) {
-                        MiraPoster(
-                            item = item,
-                            modifier = Modifier
-                                .width(104.dp)
-                                .height(156.dp)
-                        )
-                        MiraPosterTitle(text = item.name)
-                    }
+                MiraPoster(
+                    item = nextUp,
+                    modifier = Modifier.size(width = 56.dp, height = 84.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    MiraText(
+                        text = nextUp.name,
+                        style = MiraType.RowTitle,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    MiraText(
+                        text = stringResource(R.string.mira_you_continue_meta),
+                        style = MiraType.Meta,
+                        color = MiraToken.textSecondary,
+                        modifier = Modifier.padding(top = 3.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
