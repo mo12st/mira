@@ -149,6 +149,9 @@ fun MiraBottomBar(
     bottomInset: Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
 ) {
     Column(modifier = Modifier.fillMaxWidth().background(MiraColors.Obsidian)) {
+        // the content column ends at this view's top, so the air above the pill belongs here:
+        // 16dp, the same measure as the side margins
+        Spacer(Modifier.height(16.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
