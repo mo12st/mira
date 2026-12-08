@@ -166,6 +166,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                         (activity as? MainActivity)?.loadPopup(item, load = false)
                     },
                     onDownloads = { activity?.navigate(R.id.navigation_downloads, Bundle()) },
+                    onFindSomething = { activity?.navigate(R.id.navigation_search, Bundle()) },
                 )
             }
         }

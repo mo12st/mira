@@ -201,4 +201,13 @@
     <string name="soon_label">قريباً</string>
     <string name="licences">التراخيص</string>
     <string name="licences_summary">GPL v3، وإشعار المشروع الأصلي، وتراخيص الخطوط</string>
+    <string name="mira_library_tab_saved">المحفوظة</string>
+    <string name="mira_library_tab_progress">قيد المشاهدة</string>
+    <string name="mira_library_tab_collections">المجموعات</string>
+    <string name="mira_library_count">%1$d عنوان</string>
+    <string name="mira_library_sort_recent">الأحدث</string>
+    <string name="mira_library_sort_title">أبجدي</string>
+    <string name="mira_library_empty_title">لسه مفيش حاجة محفوظة</string>
+    <string name="mira_library_empty_body">احفظ عنوان يفضل هنا. المحفوظ بيفضل على جهازك وبيتزامن لما تسجّل دخول.</string>
+    <string name="mira_library_empty_action">دوّر على حاجة</string>
 </resources>

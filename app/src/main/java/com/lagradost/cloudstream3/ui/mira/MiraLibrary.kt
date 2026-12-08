@@ -7,36 +7,53 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.res.stringResource
-import com.mira.app.R
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mira.app.R
 import com.lagradost.cloudstream3.syncproviders.SyncAPI
 
-/** One library list as the shelf screen needs it. */
+/** One library list as the screen needs it. */
 data class MiraLibrarySection(
     val title: String,
     val count: String,
@@ -55,10 +72,18 @@ data class MiraLibraryState(
     val emptyBody: String = "",
 )
 
+/** The three tabs on page 19: everything saved, what is part-watched, and the user's own lists. */
+private enum class LibraryTab { SAVED, PROGRESS, COLLECTIONS }
+
+private enum class LibrarySort { RECENT, TITLE }
+
+private const val Columns = 3
+
 /**
- * مكتبتي: the saved titles as shelves, one shelf per library list, which is how the identity
- * document draws every list of titles. Every card carries the source name under the title.
- * Red stays out of here: nothing on this screen is an action.
+ * مكتبتي, per pages 19 and 20: three text tabs with a Signal underline, one quiet row under them
+ * (count, sort, grid toggle), then a three-column poster grid with the title under the artwork.
+ * No shelf is named after a provider and no card says where a title came from: the screen reads as
+ * one library. Red is only ever the underline.
  */
 @Composable
 fun MiraLibrary(
@@ -66,9 +91,36 @@ fun MiraLibrary(
     title: String,
     onOpen: (SyncAPI.LibraryItem) -> Unit,
     onLongPress: (SyncAPI.LibraryItem) -> Unit,
-    /** Downloads is a tab inside Library, so the shelf carries the way in. */
+    /** Downloads is a tab inside Library, so the header carries the way in. */
     onDownloads: (() -> Unit)? = null,
+    /** The empty state's one action. */
+    onFindSomething: (() -> Unit)? = null,
 ) {
+    var tab by remember { mutableStateOf(LibraryTab.SAVED) }
+    var sort by remember { mutableStateOf(LibrarySort.RECENT) }
+    var grid by remember { mutableStateOf(true) }
+
+    val all = remember(state.sections) {
+        val seen = HashSet<String>()
+        state.sections
+            .flatMap { it.items }
+            .filter { seen.add(it.syncId) }
+    }
+    val inProgress = remember(all) {
+        all.filter { item ->
+            val total = item.episodesTotal ?: 0
+            val done = item.episodesCompleted ?: 0
+            total > 0 && done in 1 until total
+        }
+    }
+    val shown = remember(tab, sort, all, inProgress) {
+        val base = if (tab == LibraryTab.PROGRESS) inProgress else all
+        when (sort) {
+            LibrarySort.RECENT -> base.sortedByDescending { it.lastUpdatedUnixTime ?: 0L }
+            LibrarySort.TITLE -> base.sortedBy { it.name.lowercase() }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -77,66 +129,174 @@ fun MiraLibrary(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    start = MiraSpace.Screen,
-                    end = MiraSpace.Screen,
-                    top = 18.dp,
-                    bottom = 4.dp
-                ),
+                .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             MiraText(text = title, style = MiraType.Screen)
-            if (onDownloads != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (onDownloads != null) {
+                    RoundIconButton(onClick = onDownloads, label = null) { tint ->
+                        DownloadMark(tint)
+                    }
+                }
+            }
+        }
+
+        TabRow(tab = tab, onSelect = { tab = it })
+
+        if (state.error == null && state.sections.isNotEmpty() && tab != LibraryTab.COLLECTIONS) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 14.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 MiraText(
-                    text = stringResource(R.string.title_downloads),
-                    style = MiraTypeTokens.Tab,
+                    text = stringResource(R.string.mira_library_count, shown.size),
+                    style = MiraType.Meta,
                     color = MiraToken.textSecondary,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(MiraShape.Pill)
+                        .border(1.dp, MiraToken.borderStrong, MiraShape.Pill)
+                        .clickable {
+                            sort = if (sort == LibrarySort.RECENT) LibrarySort.TITLE else LibrarySort.RECENT
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MiraText(
+                            text = stringResource(
+                                if (sort == LibrarySort.RECENT) R.string.mira_library_sort_recent
+                                else R.string.mira_library_sort_title
+                            ),
+                            style = MiraType.Meta,
+                            color = MiraToken.textPrimary,
+                        )
+                        MiraText(
+                            text = " ↓",
+                            style = MiraType.Meta,
+                            color = MiraToken.textSecondary,
+                        )
+                    }
+                }
+                Spacer(Modifier.size(10.dp))
+                Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .clickable(onClick = onDownloads)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                )
+                        .clickable { grid = !grid }
+                        .padding(4.dp)
+                ) {
+                    GridMark(MiraToken.textSecondary)
+                }
             }
         }
 
         when {
-            state.error != null -> Message(state.emptyTitle, state.error)
+            state.error != null -> Message(state.emptyTitle, state.error, null)
             state.sections.isEmpty() && state.loading -> Loading()
-            state.sections.isEmpty() -> Message(state.emptyTitle, state.emptyBody)
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = MiraSpace.Bottom),
+            state.sections.isEmpty() -> Message(
+                state.emptyTitle.ifBlank { stringResource(R.string.mira_library_empty_title) },
+                state.emptyBody.ifBlank { stringResource(R.string.mira_library_empty_body) },
+                onFindSomething,
+            )
+            tab == LibraryTab.COLLECTIONS -> Collections(state.sections)
+            shown.isEmpty() -> Message(
+                stringResource(R.string.mira_library_empty_title),
+                stringResource(R.string.mira_library_empty_body),
+                onFindSomething,
+            )
+            else -> Grid(
+                items = shown,
+                columns = if (grid) Columns else 1,
+                onOpen = onOpen,
+                onLongPress = onLongPress,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
+    val labels = listOf(
+        LibraryTab.SAVED to stringResource(R.string.mira_library_tab_saved),
+        LibraryTab.PROGRESS to stringResource(R.string.mira_library_tab_progress),
+        LibraryTab.COLLECTIONS to stringResource(R.string.mira_library_tab_collections),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        labels.forEach { (which, label) ->
+            val active = which == tab
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable { onSelect(which) },
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                items(state.sections) { section ->
-                    MiraSectionHeader(title = section.title, trailing = section.count)
-                    LazyRow(
-                        contentPadding = PaddingValues(
-                            start = MiraSpace.Screen,
-                            end = MiraSpace.Screen
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
-                    ) {
-                        items(section.items, key = { it.syncId }) { item ->
-                            MiraLibraryCard(
-                                item = item,
-                                onOpen = { onOpen(item) },
-                                onLongPress = { onLongPress(item) },
-                            )
-                        }
+                MiraText(
+                    text = label,
+                    style = MiraType.Body,
+                    color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
+                    fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                    modifier = Modifier.padding(bottom = 9.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .height(2.dp)
+                        .fillMaxWidth()
+                        .background(if (active) MiraColors.Red else Color.Transparent)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Grid(
+    items: List<SyncAPI.LibraryItem>,
+    columns: Int,
+    onOpen: (SyncAPI.LibraryItem) -> Unit,
+    onLongPress: (SyncAPI.LibraryItem) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = MiraSpace.Bottom),
+    ) {
+        items(items.chunked(columns)) { row ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MiraSpace.Screen, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                row.forEach { item ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        LibraryCard(
+                            item = item,
+                            onOpen = { onOpen(item) },
+                            onLongPress = { onLongPress(item) },
+                        )
                     }
+                }
+                repeat(columns - row.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
     }
 }
 
-private val CardWidth = 118.dp
-private val CardHeight = 177.dp
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun MiraLibraryCard(
+private fun LibraryCard(
     item: SyncAPI.LibraryItem,
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
@@ -145,7 +305,7 @@ private fun MiraLibraryCard(
     val done = item.episodesCompleted ?: 0
     Column(
         modifier = Modifier
-            .width(CardWidth)
+            .fillMaxWidth()
             .clip(MiraShape.Poster)
             .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
     ) {
@@ -153,8 +313,8 @@ private fun MiraLibraryCard(
             MiraPoster(
                 item = item,
                 modifier = Modifier
-                    .width(CardWidth)
-                    .height(CardHeight)
+                    .fillMaxWidth()
+                    .aspectRatio(2f / 3f)
             )
             if (total > 0 && done in 1 until total) {
                 MiraProgressBar(
@@ -165,84 +325,80 @@ private fun MiraLibraryCard(
                 )
             }
         }
-        MiraPosterTitle(text = item.name, sub = item.apiName)
+        MiraPosterTitle(text = item.name)
     }
 }
 
-/**
- * The shelf while the library is still coming in: the same bones as a real shelf, quiet blocks,
- * never a spinner and never a grey grid. It scrolls like the shelf does, so the last block peeks
- * at the edge exactly the way a real card does.
- */
+/** The user's own lists, still under the same grid language. */
 @Composable
-private fun Loading() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .padding(start = MiraSpace.Screen, top = MiraSpace.Block)
-                .width(96.dp)
-                .height(16.dp)
-                .clip(MiraShape.Pill)
-                .background(MiraColors.Graphite)
-        )
-        LazyRow(
-            modifier = Modifier.padding(top = 12.dp),
-            contentPadding = PaddingValues(horizontal = MiraSpace.Screen),
-            horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
-            userScrollEnabled = false,
-        ) {
-            items(3) {
-                Column {
-                    Box(
-                        modifier = Modifier
-                            .width(CardWidth)
-                            .height(CardHeight)
-                            .clip(MiraShape.Poster)
-                            .background(MiraColors.Graphite)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 10.dp)
-                            .width(88.dp)
-                            .height(12.dp)
-                            .clip(MiraShape.Pill)
-                            .background(MiraColors.Graphite)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 6.dp)
-                            .width(52.dp)
-                            .height(10.dp)
-                            .clip(MiraShape.Pill)
-                            .background(MiraColors.Graphite)
-                    )
+private fun Collections(sections: List<MiraLibrarySection>) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 14.dp, bottom = MiraSpace.Bottom),
+    ) {
+        items(sections) { section ->
+            MiraSectionHeader(title = section.title, trailing = section.count)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MiraSpace.Screen, vertical = 6.dp)
+            ) {
+                section.items.take(Columns).chunked(Columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    MiraPoster(
+                                        item = item,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(2f / 3f)
+                                    )
+                                    MiraPosterTitle(text = item.name)
+                                }
+                            }
+                        }
+                        repeat(Columns - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/** The designed empty state and the failure state, both on the same bones. */
+/** The designed empty and failure states, both on the same bones. */
 @Composable
-private fun Message(title: String?, body: String?) {
+private fun Message(title: String?, body: String?, action: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(horizontal = 24.dp)
+            .padding(top = 44.dp),
+        horizontalAlignment = Alignment.Start,
     ) {
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MiraColors.Graphite)
-        )
+                .drawBehind {
+                    drawRoundRect(
+                        color = MiraToken.borderStrong,
+                        style = Stroke(
+                            width = 1f,
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
+                        ),
+                        cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            BookmarkMark(MiraToken.textSecondary)
+        }
         if (!title.isNullOrBlank()) {
             MiraText(
                 text = title,
                 style = MiraType.HeroSmall,
-                textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 20.dp)
             )
         }
@@ -250,9 +406,105 @@ private fun Message(title: String?, body: String?) {
             MiraText(
                 text = body,
                 style = MiraType.Body,
-                textAlign = TextAlign.Center,
+                color = MiraToken.textSecondary,
                 modifier = Modifier.padding(top = 10.dp)
             )
         }
+        if (action != null) {
+            MiraPillButton(
+                text = stringResource(R.string.mira_library_empty_action),
+                onClick = action,
+                modifier = Modifier.padding(top = 18.dp),
+            )
+        }
+    }
+}
+
+/** The grid while the library is still coming in: quiet blocks, never a spinner. */
+@Composable
+private fun Loading() {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MiraSpace.Screen)) {
+        repeat(2) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                repeat(Columns) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(2f / 3f)
+                                .clip(MiraShape.Poster)
+                                .background(MiraColors.Graphite)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 10.dp)
+                                .fillMaxWidth(0.8f)
+                                .height(12.dp)
+                                .clip(MiraShape.Pill)
+                                .background(MiraColors.Graphite)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- marks -------------------------------------------------------------------------------
+// Drawn on the same 24 grid and 1.75 stroke as the bottom bar, so the screen has one icon set.
+
+private fun DrawScope.mark(data: String, color: Color, width: Float = 1.75f) {
+    drawPath(
+        PathParser().parsePathString(data).toPath(),
+        color,
+        style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    )
+}
+
+@Composable
+private fun IconCanvas(color: Color, size: Int = 24, draw: DrawScope.() -> Unit) {
+    Canvas(modifier = Modifier.size(size.dp)) {
+        val s = this.size.minDimension / 24f
+        scale(s, s, pivot = Offset.Zero) { draw() }
+    }
+}
+
+@Composable
+private fun DownloadMark(tint: Color) = IconCanvas(tint, 20) {
+    mark("M12,4.4 V15.2", tint)
+    mark("M7.6,10.9 L12,15.3 L16.4,10.9", tint)
+    mark("M5.4,19.6 H18.6", tint)
+}
+
+@Composable
+private fun GridMark(tint: Color) = IconCanvas(tint, 20) {
+    mark("M4.4,6.4 H19.6", tint, 1.6f)
+    mark("M4.4,12 H19.6", tint, 1.6f)
+    mark("M4.4,17.6 H19.6", tint, 1.6f)
+}
+
+@Composable
+private fun BookmarkMark(tint: Color) = IconCanvas(tint, 24) {
+    mark("M7,5 H17 V19.6 L12,15.6 L7,19.6 Z", tint)
+}
+
+@Composable
+private fun RoundIconButton(
+    onClick: () -> Unit,
+    label: String?,
+    content: @Composable (Color) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .clip(RoundedCornerShape(50))
+            .background(MiraColors.Graphite)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content(MiraColors.Ivory)
     }
 }

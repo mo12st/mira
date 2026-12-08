@@ -1032,4 +1032,13 @@
     <string name="mira_season_n">Season %1$d</string>
     <string name="mira_episode_n">Episode %1$d</string>
     <string name="mira_details_error">Couldn\'t load this title</string>
+    <string name="mira_library_tab_saved">Saved</string>
+    <string name="mira_library_tab_progress">In progress</string>
+    <string name="mira_library_tab_collections">Collections</string>
+    <string name="mira_library_count">%1$d titles</string>
+    <string name="mira_library_sort_recent">Recent</string>
+    <string name="mira_library_sort_title">A to Z</string>
+    <string name="mira_library_empty_title">Nothing saved yet</string>
+    <string name="mira_library_empty_body">Save a title to keep it here. Your saved titles stay on this device and sync when you sign in.</string>
+    <string name="mira_library_empty_action">Find something</string>
 </resources>

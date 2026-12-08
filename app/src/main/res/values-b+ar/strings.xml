@@ -926,4 +926,13 @@
     <string name="mira_season_n">الموسم %1$d</string>
     <string name="mira_episode_n">الحلقة %1$d</string>
     <string name="mira_details_error">تعذّر تحميل هذا العمل</string>
+    <string name="mira_library_tab_saved">المحفوظة</string>
+    <string name="mira_library_tab_progress">قيد المشاهدة</string>
+    <string name="mira_library_tab_collections">المجموعات</string>
+    <string name="mira_library_count">%1$d عنوان</string>
+    <string name="mira_library_sort_recent">الأحدث</string>
+    <string name="mira_library_sort_title">أبجدي</string>
+    <string name="mira_library_empty_title">لا شيء محفوظ بعد</string>
+    <string name="mira_library_empty_body">احفظ عنوانًا ليبقى هنا. تبقى عناوينك المحفوظة على هذا الجهاز وتتزامن عند تسجيل الدخول.</string>
+    <string name="mira_library_empty_action">ابحث عن شيء</string>
 </resources>
