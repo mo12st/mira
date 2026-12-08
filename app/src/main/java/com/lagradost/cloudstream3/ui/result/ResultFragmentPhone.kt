@@ -26,7 +26,6 @@ import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.setContent
 import com.discord.panels.OverlappingPanelsLayout
 import com.discord.panels.PanelState
 import com.discord.panels.PanelsChildGestureRegionObserver
@@ -1617,7 +1616,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             val downloadButton = if (episodes.isNotEmpty()) {
                 resultBinding?.resultBatchDownloadButton
             } else {
-                resultBinding?.resultDownloadMovie
+                binding.root.findViewById<View?>(R.id.result_download_movie)
             }
             if (downloadButton != null) {
                 add(
@@ -1647,7 +1646,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     ) { loadTrailer() }
                 )
             }
-            resultBinding?.resultShare?.let { share ->
+            binding.root.findViewById<View?>(R.id.result_share)?.let { share ->
                 add(
                     MiraDetailsAction(
                         label = ctx.getString(R.string.mira_share_action),
