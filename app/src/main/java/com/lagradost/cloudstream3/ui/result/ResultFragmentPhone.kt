@@ -686,14 +686,17 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             }
             // The two actions that have a real job on this screen. The reference's Rate, Share and
             // Download are already elsewhere on it, and an Info button would open the page he is on.
-            resultMiraMyList.setOnClickListener {
+            // These live in the included fragment_result layout, not in the swipe container.
+            val miraMyList = resultBinding?.resultMiraMyList
+            val miraPlay = resultBinding?.resultMiraPlay
+            miraMyList?.setOnClickListener {
                 val ctx = context ?: return@setOnClickListener
                 val current = viewModel.watchStatus.value ?: WatchType.NONE
                 val next =
                     if (current == WatchType.NONE) WatchType.PLANTOWATCH else WatchType.NONE
                 viewModel.updateWatchStatus(next, ctx)
             }
-            resultMiraPlay.setOnClickListener {
+            miraPlay?.setOnClickListener {
                 val movie = (viewModel.movie.value as? Resource.Success)?.value
                 if (movie != null) {
                     viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, movie.second))
@@ -705,7 +708,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 }
             }
             observe(viewModel.watchStatus) { status ->
-                resultMiraMyList.text = if (status == WatchType.NONE) {
+                miraMyList?.text = if (status == WatchType.NONE) {
                     getString(R.string.home_layout_my_list)
                 } else {
                     getString(R.string.home_layout_in_list)
