@@ -19,6 +19,8 @@
     <dimen name="navbar_width">0dp</dimen>
 
     <dimen name="nav_view_height">80dp</dimen>
+    <!-- the floating bar: 64dp pill, 12dp of air under it, plus the system inset at runtime -->
+    <dimen name="nav_bar_height">64dp</dimen>
     <dimen name="nav_rail_view_width">62dp</dimen>
 
     <dimen name="download_size">50dp</dimen>

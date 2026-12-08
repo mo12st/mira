@@ -1733,6 +1733,28 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         }
 
+        // The bar is drawn in Compose by MiraBottomBar, which is also what the render harness
+        // draws, so the pixels that were looked at are the pixels that ship. nav_view keeps the
+        // navigation wiring and the selected state and is never drawn.
+        binding?.let { b ->
+            val barMenu = b.navView.menu
+            val barItems = (0 until barMenu.size()).map { index ->
+                val item = barMenu.getItem(index)
+                item.itemId to item.title.toString()
+            }
+            val barSelected = androidx.compose.runtime.mutableStateOf(b.navView.selectedItemId)
+            navController.addOnDestinationChangedListener { _, destination, _ ->
+                barMenu.findItem(destination.id)?.let { barSelected.value = it.itemId }
+            }
+            b.navBarCompose.setContent {
+                com.lagradost.cloudstream3.ui.mira.MiraBottomBar(
+                    items = barItems,
+                    selected = barSelected.value,
+                    onSelect = { id -> b.navView.selectedItemId = id },
+                )
+            }
+        }
+
         binding?.navRailView?.apply {
             if (isLayout(PHONE)) {
                 itemRippleColor = rippleColor

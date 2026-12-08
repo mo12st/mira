@@ -34,14 +34,17 @@
                               app:labelVisibilityMode="unlabeled"
 
                   -->
+        <!-- The bar is drawn by MiraBottomBar in Compose, below. This view keeps the navigation
+             wiring and the selection state but is never drawn, so the pill can float and the
+             harness can render the same composable that ships. -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/nav_view"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/nav_view_height"
+            android:layout_height="@dimen/nav_bar_height"
+            android:minHeight="@dimen/nav_bar_height"
             android:layout_width="0dp"
+            android:visibility="invisible"
+            android:background="@android:color/transparent"
             app:labelVisibilityMode="labeled"
-            android:background="?attr/primaryGrayBackground"
-
             app:itemIconTint="@color/item_select_color"
             app:itemTextColor="@color/item_select_color"
             app:itemActiveIndicatorStyle="@style/MiraNavIndicator"
@@ -50,6 +53,14 @@
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:menu="@menu/bottom_nav_menu" />
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/nav_bar_compose"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"
