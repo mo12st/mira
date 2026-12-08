@@ -735,10 +735,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         return sections
             .sortedBy { sectionRank(it.name) }
             .map { section ->
-                section.copy(
+                HomeSection(
+                    name = section.name,
                     items = section.items.filter { item ->
                         seen.add(item.name.trim().lowercase())
-                    }
+                    },
+                    hasNext = section.hasNext,
+                    source = section.source,
                 )
             }
             .filter { it.items.isNotEmpty() }
