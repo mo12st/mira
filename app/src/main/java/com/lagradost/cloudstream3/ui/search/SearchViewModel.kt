@@ -71,7 +71,12 @@ class SearchViewModel : ViewModel() {
     /** Save which providers can searched again and which search result page they are on.
      * Maps provider name to search list.
      * @see [HomeViewModel.expandable] */
-    private val expandableSearches: MutableMap<String, ExpandableSearchList> = mutableMapOf()
+    private val expandableSearches: MutableMap<String, ExpandableSearchList> =
+        java.util.Collections.synchronizedMap(LinkedHashMap())
+
+    /** A copy, so observers never iterate the map while provider threads are writing to it. */
+    private fun snapshotSearches(): Map<String, ExpandableSearchList> =
+        synchronized(expandableSearches) { LinkedHashMap(expandableSearches) }
 
     private var currentSearchIndex = 0
     private var onGoingSearch: Job? = null
@@ -165,7 +170,7 @@ class SearchViewModel : ViewModel() {
             }
 
             _searchResponse.postValue(Resource.Success(bundleSearch(expandableSearches)))
-            _currentSearch.postValue(expandableSearches)
+            _currentSearch.postValue(snapshotSearches())
         }
 
         lock -= name
@@ -247,8 +252,14 @@ class SearchViewModel : ViewModel() {
                 }.amap { a -> // Parallel
                     // A provider that hangs used to hold the whole search open until its own
                     // timeout ran out. Each one now gets a fixed window and is reported if it misses it.
-                    val search = withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
-                        if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
+                    val search = try {
+                        withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
+                            if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        null
                     }
                     if (currentSearchIndex != currentIndex) return@amap
                     if (search is Resource.Success) {
@@ -260,13 +271,19 @@ class SearchViewModel : ViewModel() {
                         _failedProviders.postValue(failed.toList())
                     }
 
-                    _currentSearch.postValue(expandableSearches)
+                    _currentSearch.postValue(snapshotSearches())
                 }
 
                 if (currentSearchIndex != currentIndex) return@withContext // this should prevent rewrite of existing data bug
 
-                _currentSearch.postValue(expandableSearches)
-                val list = bundleSearch(expandableSearches)
+                val snapshot = snapshotSearches()
+                _currentSearch.postValue(snapshot)
+                // Whatever happens while bundling, the screen must leave "Searching".
+                val list = try {
+                    bundleSearch(snapshot.toMutableMap())
+                } catch (t: Throwable) {
+                    ExpandableSearchList(emptyList(), 1, false)
+                }
 
                 _searchResponse.postValue(Resource.Success(list))
             }
