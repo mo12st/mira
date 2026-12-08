@@ -997,4 +997,8 @@
     <string name="mira_failover_message">%1$s could not load this title, so it was opened from %2$s.</string>
     <string name="title_you">You</string>
     <string name="title_library_tab">Library</string>
+    <string name="mira_play">Play</string>
+    <string name="mira_trending">Trending this week</string>
+    <string name="mira_min_left">%1$d min left</string>
+    <string name="mira_episode_short">E%1$d</string>
 </resources>

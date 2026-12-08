@@ -672,6 +672,80 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         else -> HomeScreenState.READY
     }
 
+    /** Home as the concept's page reads it. Rebuilt whenever the sections change. */
+    private val miraLookup = mutableMapOf<String, SearchResponse>()
+    private val miraState = mutableStateOf(MiraHomeState(loading = true))
+    private var miraSections: List<HomeSection> = emptyList()
+
+    private fun publishMiraHome(sections: List<HomeSection>, screenState: HomeScreenState) {
+        miraSections = sections
+        miraLookup.clear()
+        fun keyOf(src: SearchResponse) = src.url + "|" + src.apiName
+        fun itemOf(src: SearchResponse): MiraHomeItem {
+            val key = keyOf(src)
+            miraLookup[key] = src
+            return MiraHomeItem(
+                id = key,
+                title = src.name,
+                poster = src.posterUrl,
+                backdrop = src.posterUrl,
+                meta = src.apiName,
+            )
+        }
+
+        val resume = homeComposeState.resume.map { r ->
+            val key = keyOf(r)
+            miraLookup[key] = r
+            val left = r.watchPos?.let { p ->
+                val minutes = (p.duration - p.position).coerceAtLeast(0L) / 60000L
+                if (minutes > 0) getString(R.string.mira_min_left, minutes) else null
+            }
+            MiraHomeItem(
+                id = key,
+                title = r.name,
+                poster = r.posterUrl,
+                backdrop = r.posterUrl,
+                meta = r.episode?.let { ep -> getString(R.string.mira_episode_short, ep) },
+                progress = r.watchPos?.let { p ->
+                    if (p.duration > 0L) p.position.toFloat() / p.duration else null
+                },
+                remaining = left,
+            )
+        }
+
+        val noSource = screenState == HomeScreenState.NO_SOURCE
+        miraState.value = MiraHomeState(
+            hero = sections.firstOrNull()?.items?.firstOrNull()?.let(::itemOf),
+            heroLabel = homeComposeState.sourceName,
+            continueWatching = resume,
+            chips = sections.drop(1).take(4).map { it.name },
+            discovery = sections.firstOrNull()?.items.orEmpty().drop(1).map(::itemOf),
+            trending = sections.getOrNull(1)?.items.orEmpty().take(5).map(::itemOf),
+            rails = sections.drop(2).map { section ->
+                MiraHomeRail(section.name, section.items.map(::itemOf))
+            },
+            loading = screenState == HomeScreenState.LOADING,
+            error = if (screenState == HomeScreenState.ERROR) getString(R.string.home_error_title) else null,
+            emptyTitle = when (screenState) {
+                HomeScreenState.NO_SOURCE -> getString(R.string.home_empty_no_source_title)
+                HomeScreenState.EMPTY_SOURCE -> getString(R.string.home_empty_source_title, homeComposeState.sourceName.orEmpty())
+                else -> null
+            },
+            emptyBody = when (screenState) {
+                HomeScreenState.NO_SOURCE -> getString(R.string.home_empty_no_source_body)
+                HomeScreenState.EMPTY_SOURCE -> getString(R.string.home_empty_source_body)
+                else -> null
+            },
+            playLabel = getString(R.string.mira_play),
+            continueLabel = getString(R.string.continue_watching),
+            seeAllLabel = getString(R.string.home_layout_see_all),
+            discoverLabel = getString(R.string.title_discover),
+            trendingLabel = getString(R.string.mira_trending),
+            retryLabel = getString(R.string.home_error_retry),
+            emptyActionLabel = if (noSource) getString(R.string.home_empty_add_source) else getString(R.string.home_empty_try_source),
+        )
+    }
+
     private fun homeComposeActions() = HomeComposeActions(
         onOpen = { item ->
             binding?.homeCompose?.let { view ->
@@ -854,7 +928,26 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             homeMasterRecycler.setRecycledViewPool(ParentItemAdapter.sharedPool)
             homeMasterRecycler.adapter = homeMasterAdapter
             homeCompose.setContent {
-                HomeLayoutScreen(homeComposeState, homeComposeActions())
+                val actions = homeComposeActions()
+                MiraHomeScreen(
+                    state = miraState.value,
+                    actions = MiraHomeActions(
+                        onPlay = { item -> miraLookup[item.id]?.let { actions.onPlay(it) } },
+                        onOpen = { item -> miraLookup[item.id]?.let { actions.onOpen(it) } },
+                        onSeeAll = { name ->
+                            miraSections.firstOrNull { it.name == name }
+                                ?.let { actions.onSeeAll(it) }
+                                ?: actions.onSearch(name)
+                        },
+                        onChip = { name ->
+                            miraSections.firstOrNull { it.name == name }
+                                ?.let { actions.onSeeAll(it) }
+                                ?: actions.onSearch(name)
+                        },
+                        onRetry = { actions.onReload() },
+                        onEmptyAction = { actions.onSwitchSource() },
+                    )
+                )
             }
 
             // The red dot carries source, account and reload, so the sheet's Home has no FAB.
@@ -1052,6 +1145,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             } else {
                                 homeComposeState.sections = sections
                                 homeComposeState.screenState = screenStateFor(sections.isEmpty())
+                                publishMiraHome(sections, homeComposeState.screenState)
                             }
                         }
                         homeLoadingShimmer.stopShimmer()
@@ -1079,7 +1173,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     //Open browser directly, without a menu.
                     is Resource.Failure -> {
                         homeLoadingShimmer.stopShimmer()
-                        if (miraHome) homeComposeState.screenState = HomeScreenState.ERROR
+                        if (miraHome) {
+                            homeComposeState.screenState = HomeScreenState.ERROR
+                            publishMiraHome(emptyList(), HomeScreenState.ERROR)
+                        }
                         homeReloadConnectionerror.setOnClickListener(apiChangeClickListener)
                         homeReloadConnectionOpenInBrowser.setOnClickListener {
                             val currentApi = currentApiName?.let { getApiFromNameNull(it) }
@@ -1122,7 +1219,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     }
 
                     is Resource.Loading -> {
-                        if (miraHome) homeComposeState.screenState = HomeScreenState.LOADING
+                        if (miraHome) {
+                            homeComposeState.screenState = HomeScreenState.LOADING
+                            publishMiraHome(emptyList(), HomeScreenState.LOADING)
+                        }
                         if (!miraHome) homeLoadingShimmer.startShimmer()
                         homeLoading.isVisible = !miraHome
                         homeLoadingError.isVisible = false

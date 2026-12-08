@@ -154,8 +154,8 @@ fun MiraPosterTitle(text: String, sub: String? = null) {
 }
 
 /**
- * The one button shape in the app. Filled is the single action a screen offers;
- * outlined is a secondary one. Nothing else is allowed to be red.
+ * The one button shape in the app. Filled is the single action a screen offers: Ivory with
+ * Obsidian text, never red. Outlined is a secondary action on the strong border.
  */
 @Composable
 fun MiraPillButton(
@@ -168,10 +168,10 @@ fun MiraPillButton(
         modifier = modifier
             .height(44.dp)
             .clip(MiraShape.Pill)
-            .background(if (filled) MiraColors.Red else Color.Transparent)
+            .background(if (filled) MiraToken.interactivePrimary else Color.Transparent)
             .border(
                 width = 1.dp,
-                color = if (filled) Color.Transparent else MiraColors.Line,
+                color = if (filled) Color.Transparent else MiraToken.borderStrong,
                 shape = MiraShape.Pill
             )
             .clickable(onClick = onClick)
@@ -181,7 +181,7 @@ fun MiraPillButton(
         MiraText(
             text = text,
             style = MiraType.RowTitle,
-            color = if (filled) MiraColors.Obsidian else MiraColors.Ivory
+            color = if (filled) MiraToken.textOnIvory else MiraToken.textPrimary
         )
     }
 }
