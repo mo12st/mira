@@ -33,9 +33,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+
+/** Values longer than this are a sentence and get their own line under the label. */
+private const val ValueInlineLimit = 18
 
 /** One settings row: a label, an optional current value, and where it goes. */
 data class MiraPrefRow(
@@ -124,9 +128,11 @@ fun MiraSettingsPage(
                     Spacer(Modifier.size(MiraScale.s3))
                     Column(modifier = Modifier.weight(1f)) {
                         MiraText(
-                            text = state.profileName,
+                            text = state.profileName
+                                ?.takeIf { it.isNotBlank() && !it.equals("Default", true) }
+                                ?: stringResource(R.string.mira_account_default),
                             style = MiraTypeTokens.List,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         state.profileHint?.let { hint ->
@@ -172,25 +178,41 @@ fun MiraSettingsPage(
                             .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s3),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MiraText(
-                            text = row.label,
-                            style = MiraTypeTokens.List,
-                            modifier = Modifier.weight(1f, fill = false),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        row.value?.let { value ->
-                            Spacer(Modifier.width(MiraScale.s3))
-                            // The value keeps its whole width in both directions: it is measured
-                            // for what it is, and the label is what gives way.
+                        // A long value is a sentence, not a badge: it goes on its own line under
+                        // the label. A short one keeps the opposite edge. The label always owns the
+                        // flexible width and wraps instead of being cut to three characters.
+                        val longValue = (row.value?.length ?: 0) > ValueInlineLimit
+                        Column(modifier = Modifier.weight(1f)) {
                             MiraText(
-                                text = value,
-                                style = MiraTypeTokens.Caption,
-                                color = MiraToken.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Visible,
+                                text = row.label,
+                                style = MiraTypeTokens.List,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
                             )
+                            row.value?.let { value ->
+                                if (longValue) {
+                                    MiraText(
+                                        text = value,
+                                        style = MiraTypeTokens.Caption,
+                                        color = MiraToken.textSecondary,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = MiraScale.s1),
+                                    )
+                                }
+                            }
+                        }
+                        if (!longValue) {
+                            row.value?.let { value ->
+                                Spacer(Modifier.width(MiraScale.s3))
+                                MiraText(
+                                    text = value,
+                                    style = MiraTypeTokens.Caption,
+                                    color = MiraToken.textSecondary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                         Spacer(Modifier.width(MiraScale.s2))
                         Chevron()
