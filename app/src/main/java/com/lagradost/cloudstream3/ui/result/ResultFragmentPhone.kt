@@ -639,6 +639,33 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 }
                 context?.let { openBatteryOptimizationSettings(it) }
             }
+            // The two actions that have a real job on this screen. The reference's Rate, Share and
+            // Download are already elsewhere on it, and an Info button would open the page he is on.
+            resultMiraMyList.setOnClickListener {
+                val ctx = context ?: return@setOnClickListener
+                val current = viewModel.watchStatus.value ?: WatchType.NONE
+                val next =
+                    if (current == WatchType.NONE) WatchType.PLANTOWATCH else WatchType.NONE
+                viewModel.updateWatchStatus(next, ctx)
+            }
+            resultMiraPlay.setOnClickListener {
+                val movie = (viewModel.movie.value as? Resource.Success)?.value
+                if (movie != null) {
+                    viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, movie.second))
+                } else {
+                    val first = (viewModel.episodes.value as? Resource.Success)?.value?.firstOrNull()
+                    if (first != null) {
+                        viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, first))
+                    }
+                }
+            }
+            observe(viewModel.watchStatus) { status ->
+                resultMiraMyList.text = if (status == WatchType.NONE) {
+                    getString(R.string.home_layout_my_list)
+                } else {
+                    getString(R.string.home_layout_in_list)
+                }
+            }
             resultFavorite.setOnClickListener {
                 viewModel.toggleFavoriteStatus(context) { newStatus: Boolean? ->
                     if (newStatus == null) return@toggleFavoriteStatus

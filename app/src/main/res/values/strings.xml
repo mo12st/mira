@@ -848,6 +848,7 @@
     <string name="home_layout_discover">Discover</string>
     <string name="home_layout_time_left">%d min left</string>
     <string name="home_layout_play">Play</string>
+    <string name="home_layout_in_list">In My List</string>
     <string name="home_layout_my_list">My List</string>
     <string name="home_layout_info">Info</string>
     <string name="home_layout_kind_movie">Movie</string>

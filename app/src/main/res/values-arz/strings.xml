@@ -55,6 +55,7 @@
     <string name="home_layout_kind_anime">أنيمي</string>
     <string name="home_layout_kind_movie">فيلم</string>
     <string name="home_layout_kind_series">مسلسل</string>
+    <string name="home_layout_in_list">في قائمتي</string>
     <string name="home_layout_my_list">قائمتي</string>
     <string name="home_layout_play">تشغيل</string>
     <string name="home_layout_search_hint">دوّر على عنوان</string>
