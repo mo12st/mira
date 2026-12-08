@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -479,11 +480,23 @@ private fun DownloadMark(tint: Color) = IconCanvas(tint, 20) {
     mark("M5.4,19.6 H18.6", tint)
 }
 
+/** The concept's grid mark: four squares, not three lines. Three lines read as a menu. */
 @Composable
 private fun GridMark(tint: Color) = IconCanvas(tint, 20) {
-    mark("M4.4,6.4 H19.6", tint, 1.6f)
-    mark("M4.4,12 H19.6", tint, 1.6f)
-    mark("M4.4,17.6 H19.6", tint, 1.6f)
+    val side = 7f
+    val gap = 2f
+    val start = 4f
+    listOf(0f, 1f).forEach { row ->
+        listOf(0f, 1f).forEach { col ->
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(start + col * (side + gap), start + row * (side + gap)),
+                size = Size(side, side),
+                cornerRadius = CornerRadius(1.5f, 1.5f),
+                style = Stroke(width = 1.6f)
+            )
+        }
+    }
 }
 
 @Composable
