@@ -41,6 +41,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.chip.Chip
 import com.lagradost.api.Log
 import com.lagradost.cloudstream3.APIHolder
+import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
@@ -62,7 +63,9 @@ import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.mira.app.databinding.FragmentHomeBinding
 import com.mira.app.databinding.HomeEpisodesExpandedBinding
 import com.mira.app.databinding.HomeSelectMainpageBinding
@@ -72,6 +75,7 @@ import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable
 import com.lagradost.cloudstream3.plugins.Plugin
+import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.noneApi
 import com.lagradost.cloudstream3.ui.APIRepository.Companion.randomApi
 import com.lagradost.cloudstream3.ui.BaseFragment
@@ -683,6 +687,77 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     private val miraState = mutableStateOf(MiraHomeState(loading = true))
     private var miraSections: List<HomeSection> = emptyList()
 
+    /**
+     * Every other enabled source's front page, as sections. One slow or broken provider must not
+     * hold up the page or empty it, so each is read on its own and a failure costs only that
+     * provider's rows.
+     */
+    private suspend fun otherSourceSections(current: String?): List<HomeSection> =
+        withContext(Dispatchers.IO) {
+            val others = apis
+                .filter { it.name != current && it.supportedTypes.isNotEmpty() }
+                .take(8)
+            others.flatMap { api ->
+                runCatching {
+                    when (val res = APIRepository(api).getMainPage(1)) {
+                        is Resource.Success -> res.value.filterNotNull().flatMap { home ->
+                            home.items.orEmpty().mapNotNull { list ->
+                                val items = list.list.filter { !isHiddenItem(it) }
+                                if (items.isEmpty()) {
+                                    null
+                                } else {
+                                    val name = api.name + " · " + list.name
+                                    HomeSection(
+                                        name = name,
+                                        items = items,
+                                        hasNext = false,
+                                        source = HomeViewModel.ExpandableHomepageList(
+                                            HomePageList(name, items),
+                                            1,
+                                            false,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                        else -> emptyList()
+                    }
+                }.getOrDefault(emptyList())
+            }
+        }
+
+    /**
+     * Films and series first, then everything else, then anime, with a title that two sources
+     * both have kept once. Sections keep their provider's own order within a rank.
+     */
+    private fun orderSections(sections: List<HomeSection>): List<HomeSection> {
+        val seen = HashSet<String>()
+        return sections
+            .sortedBy { sectionRank(it.name) }
+            .map { section ->
+                section.copy(
+                    items = section.items.filter { item ->
+                        seen.add(item.name.trim().lowercase())
+                    }
+                )
+            }
+            .filter { it.items.isNotEmpty() }
+    }
+
+    private fun sectionRank(name: String): Int {
+        val lower = name.lowercase()
+        val anime = listOf("anime", "أنمي", "انمي", "ova", "cartoon")
+        val main = listOf(
+            "film", "movie", "movies", "series", "tv", "drama", "فيلم", "أفلام", "افلام",
+            "مسلسل", "مسلسلات", "دراما",
+        )
+        return when {
+            anime.any { lower.contains(it) } -> 2
+            main.any { lower.contains(it) } -> 0
+            else -> 1
+        }
+    }
+
     private fun publishMiraHome(sections: List<HomeSection>, screenState: HomeScreenState) {
         miraSections = sections
         miraLookup.clear()
@@ -1140,22 +1215,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                     source = expandable,
                                 )
                             }
-                            homeComposeState.sourceName = homeViewModel.apiName.value
-                            if (hideWeakTitles()) {
-                                // The filter is suspend (ratings may come from a network source), so it runs in a coroutine.
-                                viewLifecycleOwner.lifecycleScope.launch {
-                                    val filtered =
-                                        QualityFilter.filterSections(sections, ratingSource)
-                                    homeComposeState.sections = filtered
-                                    homeComposeState.screenState = screenStateFor(filtered.isEmpty())
-                                    // Without this the page sat on its skeleton forever whenever
-                                    // the quality filter was on.
-                                    publishMiraHome(filtered, homeComposeState.screenState)
+                            val selectedSource = homeViewModel.apiName.value
+                            homeComposeState.sourceName = selectedSource
+                            // The selected source leads, and every other source he has enabled
+                            // follows it, so the page is not whatever one provider happens to
+                            // lead with. Both reads happen off the main thread, then the page is
+                            // ordered and published once.
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                val everySource = orderSections(
+                                    sections + otherSourceSections(selectedSource)
+                                )
+                                val shown = if (hideWeakTitles()) {
+                                    // Ratings may come from a network source, so this is suspend.
+                                    QualityFilter.filterSections(everySource, ratingSource)
+                                } else {
+                                    everySource
                                 }
-                            } else {
-                                homeComposeState.sections = sections
-                                homeComposeState.screenState = screenStateFor(sections.isEmpty())
-                                publishMiraHome(sections, homeComposeState.screenState)
+                                homeComposeState.sections = shown
+                                homeComposeState.screenState = screenStateFor(shown.isEmpty())
+                                publishMiraHome(shown, homeComposeState.screenState)
                             }
                         }
                         homeLoadingShimmer.stopShimmer()
