@@ -844,6 +844,8 @@
     <string name="settings_group_downloads_desc">جودة التنزيل، المكان، المساحة</string>
     <string name="settings_group_accounts">الحسابات والنسخ الاحتياطي</string>
     <string name="settings_group_accounts_desc">المزامنة، النسخة، الاستعادة</string>
+    <string name="settings_group_updates">التحديثات</string>
+    <string name="settings_group_updates_desc">الإصدار %1$s · الإصدارات الجديدة على صفحة المشروع</string>
     <string name="settings_group_about">التراخيص وحول التطبيق</string>
     <string name="settings_group_about_desc">GPL v3، إشعار المشروع، الإصدار</string>
     <string name="setup_language_title">لغة التطبيق</string>

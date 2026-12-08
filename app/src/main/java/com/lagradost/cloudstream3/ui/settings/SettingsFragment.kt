@@ -23,6 +23,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.mira.app.BuildConfig
 import com.mira.app.R
 import com.mira.app.databinding.MainSettingsBinding
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
@@ -240,6 +241,11 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                 getString(R.string.settings_group_accounts_desc),
                 R.drawable.ic_set_accounts,
             ) { open(R.id.action_navigation_global_to_navigation_settings_account) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_updates),
+                getString(R.string.settings_group_updates_desc, BuildConfig.VERSION_NAME),
+                R.drawable.ic_set_check,
+            ) { CloudStreamApp.openBrowser("https://github.com/mo12st/mira/releases") },
             MiraSettingGroup(
                 getString(R.string.settings_group_about),
                 getString(R.string.settings_group_about_desc),
