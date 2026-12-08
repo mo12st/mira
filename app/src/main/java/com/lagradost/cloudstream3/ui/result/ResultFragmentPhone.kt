@@ -25,6 +25,8 @@ import androidx.core.widget.NestedScrollView
 import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.setContent
 import com.discord.panels.OverlappingPanelsLayout
 import com.discord.panels.PanelState
 import com.discord.panels.PanelsChildGestureRegionObserver
@@ -57,6 +59,12 @@ import com.lagradost.cloudstream3.services.SubscriptionWorkManager
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
+import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
+import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
+import com.lagradost.cloudstream3.ui.mira.MiraDetailsHandlers
+import com.lagradost.cloudstream3.ui.mira.MiraDetailsScreen
+import com.lagradost.cloudstream3.ui.mira.MiraDetailsState
+import com.lagradost.cloudstream3.ui.mira.MiraHomeItem
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_LONG_CLICK
 import com.lagradost.cloudstream3.ui.download.DownloadButtonSetup
 import com.lagradost.cloudstream3.ui.player.CS3IPlayer
@@ -76,6 +84,7 @@ import com.lagradost.cloudstream3.ui.settings.utils.getChooseFolderLauncher
 import com.lagradost.cloudstream3.utils.AppContextUtils.getNameFull
 import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadCache
+import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.AppContextUtils.openBrowser
 import com.lagradost.cloudstream3.utils.AppContextUtils.updateHasTrailers
 import com.lagradost.cloudstream3.utils.BackPressedCallbackHelper.attachBackPressedCallback
@@ -85,6 +94,7 @@ import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialog
+import com.lagradost.cloudstream3.utils.UiText
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showBottomDialogInstant
 import com.lagradost.cloudstream3.utils.SingleSelectionHelper.showDialog
 import com.lagradost.cloudstream3.utils.UIHelper.clipboardHelper
@@ -471,6 +481,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         setUrl(storedData.url)
         syncModel.addFromUrl(storedData.url)
         val api = APIHolder.getApiFromNameNull(storedData.apiName)
+
+        setupMiraDetails(binding)
 
         // This may not be 100% reliable, and may delay for small period
         // before resultCastItems will be scrollable again, but this does work
@@ -1455,6 +1467,218 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- MIRA details page
+    // The page is drawn in Compose from the same view model the stock views read. The stock
+    // views stay in the tree because their click handlers are the tested paths for download,
+    // share and the trailer player; they are never shown.
+    private val miraDetails = mutableStateOf(MiraDetailsState(loading = true))
+    private val miraEpisodeLookup = HashMap<Int, ResultEpisode>()
+    private val miraSimilarLookup = HashMap<String, SearchResponse>()
+    private var miraSeasonList: List<Pair<UiText?, Int>> = emptyList()
+
+    private fun setupMiraDetails(binding: FragmentResultSwipeBinding) {
+        val compose = resultBinding?.resultCompose ?: return
+
+        binding.resultTopBar.isGone = true
+        resultBinding?.resultScroll?.isVisible = false
+        resultBinding?.resultLoading?.isVisible = false
+        resultBinding?.resultLoadingError?.isVisible = false
+
+        compose.setContent {
+            MiraDetailsScreen(
+                state = miraDetails.value,
+                handlers = MiraDetailsHandlers(
+                    onPlay = { playMiraPrimary() },
+                    onBack = { activity?.onBackPressedDispatcher?.onBackPressed() },
+                    onEpisode = { episode ->
+                        miraEpisodeLookup[episode.id]?.let { real ->
+                            viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, real))
+                        }
+                    },
+                    onSeason = { index ->
+                        miraSeasonList.getOrNull(index)?.second?.let { viewModel.changeSeason(it) }
+                    },
+                    onSimilar = { item ->
+                        miraSimilarLookup[item.id]?.let { activity?.loadSearchResult(it) }
+                    },
+                    onRetry = { reloadViewModel(true) },
+                )
+            )
+        }
+
+        observe(viewModel.page) { publishMiraDetails() }
+        observe(viewModel.episodes) { publishMiraDetails() }
+        observe(viewModel.movie) { publishMiraDetails() }
+        observe(viewModel.seasonSelections) { publishMiraDetails() }
+        observe(viewModel.selectedSeasonIndex) { publishMiraDetails() }
+        observe(viewModel.recommendations) { publishMiraDetails() }
+        observe(viewModel.trailers) { publishMiraDetails() }
+        observe(viewModel.watchStatus) { publishMiraDetails() }
+        observe(viewModel.resumeWatching) { publishMiraDetails() }
+        publishMiraDetails()
+    }
+
+    private fun playMiraPrimary() {
+        val movie = (viewModel.movie.value as? Resource.Success)?.value
+        if (movie != null) {
+            viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, movie.second))
+            return
+        }
+        val episodes = (viewModel.episodes.value as? Resource.Success)?.value.orEmpty()
+        val target = episodes.firstOrNull { ep ->
+            ep.duration > 0 && ep.position > 0 && ep.position * 100 / ep.duration < 95
+        } ?: episodes.firstOrNull { it.videoWatchState != VideoWatchState.Watched }
+        ?: episodes.firstOrNull()
+        target?.let { viewModel.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, it)) }
+    }
+
+    private fun publishMiraDetails() {
+        val ctx = context ?: return
+        val pageRes = viewModel.page.value
+        val page = (pageRes as? Resource.Success)?.value
+        val episodesRes = viewModel.episodes.value
+        val episodes = (episodesRes as? Resource.Success)?.value.orEmpty()
+        val movie = (viewModel.movie.value as? Resource.Success)?.value
+        val seasons = viewModel.seasonSelections.value.orEmpty()
+        val recommendations = viewModel.recommendations.value.orEmpty()
+        val trailers = viewModel.trailers.value.orEmpty()
+        val watch = viewModel.watchStatus.value ?: WatchType.NONE
+        miraSeasonList = seasons
+
+        miraEpisodeLookup.clear()
+        val mapped = episodes.map { ep ->
+            miraEpisodeLookup[ep.id] = ep
+            val progress = if (ep.duration > 0L) ep.position.toFloat() / ep.duration.toFloat() else 0f
+            val watched = ep.videoWatchState == VideoWatchState.Watched || progress >= 0.95f
+            val caption = when {
+                progress in 0.01f..0.95f -> {
+                    val minutes = ((ep.duration - ep.position) / 60000L).coerceAtLeast(0L)
+                    ctx.getString(R.string.mira_min_left, minutes)
+                }
+                watched -> ctx.getString(R.string.mira_watched)
+                ep.runTime != null -> ctx.getString(R.string.mira_min, ep.runTime)
+                else -> null
+            }
+            MiraDetailsEpisode(
+                id = ep.id,
+                number = ep.episode.toString(),
+                title = ep.name ?: ctx.getString(R.string.mira_episode_n, ep.episode),
+                caption = caption,
+                progress = if (progress in 0.01f..0.95f) progress else null,
+                watched = watched,
+                current = false,
+                poster = ep.poster,
+            )
+        }
+        val currentIndex = mapped.indexOfFirst { it.progress != null }
+            .let { if (it >= 0) it else mapped.indexOfFirst { !it.watched } }
+        val episodesMarked = mapped.mapIndexed { index, ep ->
+            if (index == currentIndex) ep.copy(current = true) else ep
+        }
+
+        miraSimilarLookup.clear()
+        val similar = recommendations.map { rec ->
+            val key = rec.url + "|" + rec.apiName
+            miraSimilarLookup[key] = rec
+            MiraHomeItem(
+                id = key,
+                title = rec.name,
+                poster = rec.posterUrl,
+                backdrop = rec.posterUrl,
+                meta = rec.apiName,
+            )
+        }
+
+        val resumeEpisode = episodesMarked.firstOrNull { it.current }
+        val primaryLabel = when {
+            movie != null -> ctx.getString(R.string.mira_play)
+            resumeEpisode != null -> ctx.getString(
+                R.string.mira_continue_ep,
+                "S" + (episodes.firstOrNull { it.id == resumeEpisode.id }?.season ?: 1),
+                "E" + resumeEpisode.number
+            )
+            episodesMarked.isNotEmpty() -> ctx.getString(R.string.mira_play)
+            else -> ctx.getString(R.string.mira_play)
+        }
+
+        val secondary = buildList {
+            val downloadButton = if (episodes.isNotEmpty()) {
+                resultBinding?.resultBatchDownloadButton
+            } else {
+                resultBinding?.resultDownloadMovie
+            }
+            if (downloadButton != null) {
+                add(
+                    MiraDetailsAction(
+                        label = ctx.getString(R.string.download),
+                        icon = R.drawable.arrow_circle_down_24px,
+                    ) { downloadButton.performClick() }
+                )
+            }
+            add(
+                MiraDetailsAction(
+                    label = ctx.getString(
+                        if (watch == WatchType.NONE) R.string.home_layout_my_list
+                        else R.string.home_layout_in_list
+                    ),
+                    icon = R.drawable.ic_baseline_bookmark_24,
+                ) {
+                    val next = if (watch == WatchType.NONE) WatchType.PLANTOWATCH else WatchType.NONE
+                    viewModel.updateWatchStatus(next, ctx)
+                }
+            )
+            if (trailers.isNotEmpty()) {
+                add(
+                    MiraDetailsAction(
+                        label = ctx.getString(R.string.trailer),
+                        icon = R.drawable.ic_baseline_play_arrow_24,
+                    ) { loadTrailer() }
+                )
+            }
+            resultBinding?.resultShare?.let { share ->
+                add(
+                    MiraDetailsAction(
+                        label = ctx.getString(R.string.mira_share_action),
+                        icon = R.drawable.ic_outline_share_24,
+                    ) { share.performClick() }
+                )
+            }
+        }
+
+        val kind = listOfNotNull(
+            page?.typeText?.asStringNull(ctx),
+            page?.apiName?.asStringNull(ctx),
+        )
+        val meta = listOfNotNull(
+            page?.metaText?.asStringNull(ctx),
+            page?.yearText?.asStringNull(ctx),
+            page?.durationText?.asStringNull(ctx),
+            page?.contentRatingText?.asStringNull(ctx),
+        ).distinct()
+
+        miraDetails.value = MiraDetailsState(
+            title = page?.title ?: "",
+            poster = page?.posterImage,
+            backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
+            kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+            meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+            plot = page?.plotText?.asStringNull(ctx),
+            primaryLabel = primaryLabel,
+            secondary = secondary,
+            seasons = seasons.mapIndexed { index, pair ->
+                pair.first?.asStringNull(ctx) ?: ctx.getString(R.string.mira_season_n, index + 1)
+            },
+            selectedSeason = viewModel.selectedSeasonIndex.value ?: 0,
+            episodes = episodesMarked,
+            episodesLabel = if (episodesMarked.isNotEmpty()) ctx.getString(R.string.episode) else null,
+            similar = similar,
+            similarLabel = ctx.getString(R.string.mira_more_like_this),
+            loading = page == null && episodesRes == null && movie == null,
+            error = if (pageRes is Resource.Failure) ctx.getString(R.string.mira_details_error) else null,
+            retryLabel = ctx.getString(R.string.action_reload),
+        )
     }
 
     private fun resumeAction(

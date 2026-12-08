@@ -1019,4 +1019,11 @@
                 android:contentDescription="@string/search_poster_descript"/>
     </androidx.cardview.widget.CardView>-->
 
+    <!-- The details page itself. Drawn over the stock views, which stay in place for their
+         click handlers but are never shown. -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/result_compose"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
 </FrameLayout>
