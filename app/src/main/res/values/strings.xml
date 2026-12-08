@@ -1041,4 +1041,7 @@
     <string name="mira_library_empty_title">Nothing saved yet</string>
     <string name="mira_library_empty_body">Save a title to keep it here. Your saved titles stay on this device and sync when you sign in.</string>
     <string name="mira_library_empty_action">Find something</string>
+    <string name="mira_downloads_section_active">Downloading</string>
+    <string name="mira_downloads_section_done">Done</string>
+    <string name="mira_downloads_ready">Ready to play</string>
 </resources>

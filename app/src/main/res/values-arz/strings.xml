@@ -210,4 +210,7 @@
     <string name="mira_library_empty_title">لسه مفيش حاجة محفوظة</string>
     <string name="mira_library_empty_body">احفظ عنوان يفضل هنا. المحفوظ بيفضل على جهازك وبيتزامن لما تسجّل دخول.</string>
     <string name="mira_library_empty_action">دوّر على حاجة</string>
+    <string name="mira_downloads_section_active">قيد التنزيل</string>
+    <string name="mira_downloads_section_done">خلصت</string>
+    <string name="mira_downloads_ready">جاهز للتشغيل</string>
 </resources>

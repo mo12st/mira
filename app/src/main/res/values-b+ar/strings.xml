@@ -935,4 +935,7 @@
     <string name="mira_library_empty_title">لا شيء محفوظ بعد</string>
     <string name="mira_library_empty_body">احفظ عنوانًا ليبقى هنا. تبقى عناوينك المحفوظة على هذا الجهاز وتتزامن عند تسجيل الدخول.</string>
     <string name="mira_library_empty_action">ابحث عن شيء</string>
+    <string name="mira_downloads_section_active">قيد التنزيل</string>
+    <string name="mira_downloads_section_done">اكتملت</string>
+    <string name="mira_downloads_ready">جاهز للتشغيل</string>
 </resources>
