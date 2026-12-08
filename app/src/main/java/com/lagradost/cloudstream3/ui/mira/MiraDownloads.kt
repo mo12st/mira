@@ -7,6 +7,7 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
+import com.mira.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
