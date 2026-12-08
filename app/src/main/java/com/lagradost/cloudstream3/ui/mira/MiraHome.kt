@@ -206,6 +206,7 @@ private fun LandscapeCard(item: MiraHomeItem, onClick: () -> Unit) {
                 style = MiraTypeTokens.Caption,
                 color = MiraToken.textSecondary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -260,7 +261,7 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = MiraScale.ScreenMargin, end = MiraScale.ScreenMargin),
-                verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+                verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
             ) {
                 if (label != null) {
                     MiraText(
