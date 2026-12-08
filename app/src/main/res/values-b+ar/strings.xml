@@ -939,4 +939,10 @@
     <string name="mira_downloads_section_done">اكتملت</string>
     <string name="mira_downloads_ready">جاهز للتشغيل</string>
     <string name="mira_downloads_empty_action">ابحث عن شيء لتنزيله</string>
+    <string name="mira_you_stat_watched">شوهدت</string>
+    <string name="mira_you_stat_progress">قيد المشاهدة</string>
+    <string name="mira_you_stat_saved">محفوظة</string>
+    <string name="mira_you_continue">قيد المشاهدة</string>
+    <string name="mira_you_logout">تسجيل الخروج</string>
+    <string name="mira_you_initial">أنت</string>
 </resources>

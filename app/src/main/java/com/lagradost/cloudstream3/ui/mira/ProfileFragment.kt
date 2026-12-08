@@ -12,11 +12,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.ui.WatchType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
@@ -56,6 +61,36 @@ class ProfileFragment : Fragment() {
                 var name by remember {
                     mutableStateOf(prefs().getString(nameKey, null) ?: accountName().orEmpty())
                 }
+                var stats by remember { mutableStateOf<List<MiraProfileStat>>(emptyList()) }
+                var watching by remember { mutableStateOf<List<SearchResponse>>(emptyList()) }
+                LaunchedEffect(Unit) {
+                    // Real counts off the same watch state the history screen reads: what is
+                    // finished, what is part-watched, and everything saved.
+                    withContext(Dispatchers.IO) {
+                        val all = runCatching { DataStoreHelper.getAllBookmarkedData() }
+                            .getOrDefault(emptyList())
+                        fun stateOf(id: Int?) =
+                            id?.let { runCatching { DataStoreHelper.getResultWatchState(it) }.getOrNull() }
+                        val completed = all.count { stateOf(it.id) == WatchType.COMPLETED }
+                        val inProgress = all.filter { stateOf(it.id) == WatchType.WATCHING }
+                            .sortedByDescending { it.latestUpdatedTime }
+                        stats = listOf(
+                            MiraProfileStat(
+                                completed.toString(),
+                                ctx.getString(R.string.mira_you_stat_watched)
+                            ),
+                            MiraProfileStat(
+                                inProgress.size.toString(),
+                                ctx.getString(R.string.mira_you_stat_progress)
+                            ),
+                            MiraProfileStat(
+                                all.size.toString(),
+                                ctx.getString(R.string.mira_you_stat_saved)
+                            ),
+                        )
+                        watching = inProgress.take(12)
+                    }
+                }
                 MiraProfile(
                     name = name,
                     onNameChange = { value ->
@@ -63,6 +98,8 @@ class ProfileFragment : Fragment() {
                         prefs().edit().putString(nameKey, value).apply()
                     },
                     hint = stringResource(R.string.mira_profile_name_hint),
+                    stats = stats,
+                    continueWatching = watching,
                     rows = buildList {
                         add(MiraProfileRow(stringResource(R.string.mira_profile_row_library)) {
                             activity?.navigate(R.id.navigation_library, Bundle())

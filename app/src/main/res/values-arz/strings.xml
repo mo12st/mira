@@ -214,4 +214,10 @@
     <string name="mira_downloads_section_done">خلصت</string>
     <string name="mira_downloads_ready">جاهز للتشغيل</string>
     <string name="mira_downloads_empty_action">اختار حاجة تنزّلها</string>
+    <string name="mira_you_stat_watched">شوهدت</string>
+    <string name="mira_you_stat_progress">قيد المشاهدة</string>
+    <string name="mira_you_stat_saved">محفوظة</string>
+    <string name="mira_you_continue">قيد المشاهدة</string>
+    <string name="mira_you_logout">تسجيل الخروج</string>
+    <string name="mira_you_initial">أنت</string>
 </resources>

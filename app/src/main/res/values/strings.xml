@@ -1045,4 +1045,10 @@
     <string name="mira_downloads_section_done">Done</string>
     <string name="mira_downloads_ready">Ready to play</string>
     <string name="mira_downloads_empty_action">Find something to download</string>
+    <string name="mira_you_stat_watched">Watched</string>
+    <string name="mira_you_stat_progress">In progress</string>
+    <string name="mira_you_stat_saved">Saved</string>
+    <string name="mira_you_continue">Continue watching</string>
+    <string name="mira_you_logout">Log out</string>
+    <string name="mira_you_initial">You</string>
 </resources>
