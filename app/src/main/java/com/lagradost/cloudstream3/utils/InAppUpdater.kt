@@ -36,11 +36,15 @@ import java.io.BufferedReader
 import java.io.File
 import java.io.IOException
 import java.io.InputStreamReader
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 object InAppUpdater {
     private const val GITHUB_USER_NAME = "mo12st"
     private const val GITHUB_REPO = "mira"
-    private const val MIRA_DISABLE_UPSTREAM_UPDATES = true
+    /** MIRA publishes every test build as a release here; the newest published one is the update. */
+    private const val MIRA_RELEASES_URL = "https://api.github.com/repos/mo12st/mira/releases"
 
     private const val PRERELEASE_PACKAGE_NAME = "com.lagradost.cloudstream3.prerelease"
     private const val LOG_TAG = "InAppUpdater"
@@ -61,6 +65,7 @@ object InAppUpdater {
         @JsonProperty("target_commitish") @SerialName("target_commitish") val targetCommitish: String, // Branch
         @JsonProperty("prerelease") @SerialName("prerelease") val prerelease: Boolean,
         @JsonProperty("node_id") @SerialName("node_id") val nodeId: String,
+        @JsonProperty("published_at") @SerialName("published_at") val publishedAt: String? = null,
     )
 
     @Serializable
@@ -84,21 +89,62 @@ object InAppUpdater {
         @JsonProperty("updateNodeId") @SerialName("updateNodeId") val updateNodeId: String?,
     )
 
-    // MIRA: upstream update checks are disabled. This app is not published from the upstream
-    // release channel, so the update check never reaches the upstream repository.
+    // MIRA: the app is published from its own repository, so the update check reads that
+    // repository's releases and never the upstream one. Every build there is a prerelease, so
+    // the newest published release is the update, not a version number.
     private suspend fun Activity.getAppUpdate(installPrerelease: Boolean): Update {
-        if (MIRA_DISABLE_UPSTREAM_UPDATES) return Update(false, null, null, null, null)
         return try {
-            when {
-                // No updates on debug version
-                BuildConfig.DEBUG -> Update(false, null, null, null, null)
-                BuildConfig.FLAVOR == "prerelease" || installPrerelease -> getPreReleaseUpdate()
-                else -> getReleaseUpdate()
-            }
+            getMiraUpdate()
         } catch (e: Exception) {
             Log.e(LOG_TAG, Log.getStackTraceString(e))
             Update(false, null, null, null, null)
         }
+    }
+
+    private suspend fun getMiraUpdate(): Update {
+        val headers = mapOf("Accept" to "application/vnd.github.v3+json")
+        val releases = parseJson<Array<GithubRelease>>(
+            app.get(MIRA_RELEASES_URL, headers = headers).text
+        ).toList()
+
+        val latest = releases.maxByOrNull { parsePublishedAt(it.publishedAt) ?: 0L }
+            ?: return Update(false, null, null, null, null)
+
+        val asset = latest.assets.firstOrNull {
+            it.contentType == "application/vnd.android.package-archive" &&
+                it.browserDownloadUrl.isNotBlank()
+        } ?: return Update(false, null, null, null, null)
+
+        val published = parsePublishedAt(latest.publishedAt) ?: 0L
+        return Update(
+            published > BuildConfig.BUILD_DATE,
+            asset.browserDownloadUrl,
+            latest.tagName,
+            latest.body,
+            latest.nodeId,
+        )
+    }
+
+    /** GitHub sends 2026-12-08T18:50:58Z; minSdk 23 means no java.time here. */
+    private fun parsePublishedAt(value: String?): Long? {
+        if (value.isNullOrBlank()) return null
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+            format.timeZone = TimeZone.getTimeZone("UTC")
+            format.parse(value)?.time
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** The settings row: either offers the newer build or says this is the newest one. */
+    fun Activity.checkForMiraUpdateNow() = ioSafe {
+        val update = getAppUpdate(false)
+        if (!update.shouldUpdate || update.updateURL == null) {
+            showToast(R.string.mira_update_none)
+            return@ioSafe
+        }
+        runAutoUpdate(checkAutoUpdate = false)
     }
 
     private suspend fun Activity.getReleaseUpdate(): Update {

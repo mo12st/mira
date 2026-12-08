@@ -41,6 +41,7 @@ import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.Globals.updateTv
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.utils.InAppUpdater.checkForMiraUpdateNow
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import com.lagradost.cloudstream3.utils.ImageLoader.loadImage
 import com.lagradost.cloudstream3.utils.UIHelper.clipboardHelper
@@ -245,12 +246,12 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                 getString(R.string.settings_group_updates),
                 getString(R.string.settings_group_updates_desc, BuildConfig.VERSION_NAME),
                 R.drawable.ic_set_check,
-            ) { CloudStreamApp.openBrowser("https://github.com/mo12st/mira/releases") },
+            ) { activity?.checkForMiraUpdateNow() },
             MiraSettingGroup(
                 getString(R.string.settings_group_about),
                 getString(R.string.settings_group_about_desc),
                 R.drawable.ic_set_about,
-            ) { open(R.id.action_navigation_global_to_navigation_settings_general) },
+            ) { CloudStreamApp.openBrowser("https://github.com/mo12st/mira") },
         )
 
         val compose = ComposeView(ctx).apply {
