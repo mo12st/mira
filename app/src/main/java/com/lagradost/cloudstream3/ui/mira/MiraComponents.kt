@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
@@ -253,6 +255,10 @@ fun MiraText(
     fontSize: TextUnit? = null,
     letterSpacing: TextUnit? = null,
 ) {
+    // A name that is not Arabic is still read left to right inside an Arabic screen: "Disney+"
+    // must not become "+Disney" just because the screen is RTL. Isolating it keeps it whole.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val shown = if (rtl && !text.hasArabicScript()) "\u2066" + text + "\u2069" else text
     val resolved = style.forScript(text).let { base ->
         // overrides win over the script-aware style, and an absent override keeps it
         base.copy(
@@ -263,7 +269,7 @@ fun MiraText(
         )
     }
     Text(
-        text = text,
+        text = shown,
         modifier = modifier,
         color = color,
         style = resolved,
