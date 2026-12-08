@@ -117,6 +117,13 @@ import com.lagradost.cloudstream3.utils.txt
 import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.math.roundToInt
 
+/**
+ * The details page ships in its own build, after Home. The code is complete and compiles with the
+ * rest of the app; this switch is what puts it on screen, so a build cannot surprise anyone with a
+ * details page nobody has looked at on a phone yet.
+ */
+private const val MIRA_DETAILS_SHOWN = false
+
 open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     BindingCreator.Inflate(FragmentResultSwipeBinding::inflate)
 ), PlayerView.Callbacks {
@@ -1479,6 +1486,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     private var miraSeasonList: List<Pair<UiText?, Int>> = emptyList()
 
     private fun setupMiraDetails(binding: FragmentResultSwipeBinding) {
+        if (!MIRA_DETAILS_SHOWN) return
         val compose = resultBinding?.resultCompose ?: return
 
         binding.resultTopBar.isGone = true
