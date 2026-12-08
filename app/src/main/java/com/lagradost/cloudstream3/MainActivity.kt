@@ -567,6 +567,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // planned TV mode and is never shown, whatever the device reports.
             navRailView.isVisible = false
             navView.isVisible = isNavVisible
+            // The pill is the tab bar, so it follows the same rule as the stock bar it replaced:
+            // it has no business on a pushed screen (details, player, quick search), where the
+            // content should run to the bottom edge.
+            navBarCompose.isVisible = isNavVisible && isLayout(PHONE)
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
