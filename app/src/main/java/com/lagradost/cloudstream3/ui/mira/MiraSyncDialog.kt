@@ -10,18 +10,26 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -71,11 +79,26 @@ fun MiraSyncDialog(onDismiss: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MiraColors.Obsidian)
-                .padding(24.dp),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Bottom,
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .background(MiraToken.bgSurface)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(MiraShape.Pill)
+                        .background(MiraToken.borderStrong)
+                )
+                Spacer(Modifier.height(18.dp))
             MiraText(
                 text = stringResource(R.string.mira_sync_title),
                 style = MiraType.Screen,
@@ -176,12 +199,13 @@ fun MiraSyncDialog(onDismiss: () -> Unit) {
                 MiraText(text = text, style = MiraType.Meta, color = MiraColors.Muted)
             }
 
-            Spacer(Modifier.height(20.dp))
-            MiraPillButton(
-                text = stringResource(R.string.cancel),
-                filled = false,
-                onClick = onDismiss,
-            )
+                Spacer(Modifier.height(20.dp))
+                MiraPillButton(
+                    text = stringResource(R.string.mira_sync_close),
+                    filled = false,
+                    onClick = onDismiss,
+                )
+            }
         }
     }
 }

@@ -122,6 +122,7 @@
     <string name="mira_sync_never">لسه ما اتعملتش مزامنة</string>
     <string name="mira_sync_last">آخر مزامنة %1$s</string>
     <string name="mira_sync_done">اتبعت %1$d، اتستقبل %2$d</string>
+    <string name="mira_sync_close">إغلاق</string>
     <string name="mira_sync_working">بيشتغل…</string>
     <string name="mira_sync_failed">الدخول ما كملش. جرّب تاني.</string>
     <string name="settings_group_downloads">التحميلات والمساحة</string>

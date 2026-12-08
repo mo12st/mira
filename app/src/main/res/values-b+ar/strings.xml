@@ -861,6 +861,7 @@
     <string name="mira_sync_never">لم تتم مزامنة بعد</string>
     <string name="mira_sync_last">آخر مزامنة %1$s</string>
     <string name="mira_sync_done">أُرسل %1$d، استُقبل %2$d</string>
+    <string name="mira_sync_close">إغلاق</string>
     <string name="mira_sync_working">جارٍ العمل…</string>
     <string name="mira_sync_failed">لم يكتمل الدخول. جرّب مرة أخرى.</string>
     <string name="settings_group_about">التراخيص وحول التطبيق</string>

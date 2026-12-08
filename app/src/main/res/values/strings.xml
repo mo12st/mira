@@ -972,6 +972,7 @@
     <string name="mira_sync_never">Not synced yet</string>
     <string name="mira_sync_last">Last sync %1$s</string>
     <string name="mira_sync_done">Sent %1$d, received %2$d</string>
+    <string name="mira_sync_close">Close</string>
     <string name="mira_sync_working">Working…</string>
     <string name="mira_sync_failed">Sign in did not finish. Try again.</string>
     <string name="settings_group_about">Licences and about</string>
