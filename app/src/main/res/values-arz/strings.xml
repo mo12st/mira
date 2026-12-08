@@ -174,4 +174,6 @@
     <string name="yes">أيوه</string>
     <string name="episode_play_img_des">زرار تشغيل الحلقة</string>
     <string name="episode_poster_img_des">بوستر الحلقة</string>
+    <string name="tv_mode_label">وضع التلفاز</string>
+    <string name="soon_label">قريباً</string>
 </resources>
