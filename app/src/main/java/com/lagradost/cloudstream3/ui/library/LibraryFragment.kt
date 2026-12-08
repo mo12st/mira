@@ -332,7 +332,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     context?.let { LoadingPosterAdapter(it, 6 * 3) }
                 libraryLoadingOverlay.isVisible = true
                 libraryLoadingShimmer.startShimmer()
-                emptyListTextview.isVisible = false
+                libraryEmptyState.isVisible = false
             }
         }
 
@@ -354,7 +354,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     val showNotice = pages.all { it.items.isEmpty() }
 
                     binding.apply {
-                        emptyListTextview.isVisible = showNotice
+                        libraryEmptyState.isVisible = showNotice
                         if (showNotice) {
                             if (libraryViewModel.availableApiNames.size > 1) {
                                 emptyListTextview.setText(R.string.empty_library_logged_in_message)
