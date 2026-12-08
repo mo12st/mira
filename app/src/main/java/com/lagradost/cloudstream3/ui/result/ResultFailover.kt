@@ -5,8 +5,8 @@ import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainActivity
-import com.lagradost.cloudstream3.R
-import com.lagradost.cloudstream3.Resource
+import com.mira.app.R
+import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 
