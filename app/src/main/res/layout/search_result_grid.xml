@@ -99,6 +99,20 @@
                 style="@style/EpisodeTextButton"
                 android:layout_gravity="center"/>
             <TextView
+                android:id="@+id/source_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:alpha="0.72"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
+                android:paddingStart="5dp"
+                android:paddingEnd="5dp"
+                android:textColor="@color/textColor"
+                android:textSize="10sp"
+                android:visibility="gone"
+                tools:text="Shahid · Netflix" />
+            <TextView
                 android:id="@+id/imageText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

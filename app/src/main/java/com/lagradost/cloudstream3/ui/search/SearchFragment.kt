@@ -718,25 +718,56 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 })
 
                 (binding.searchMasterRecycler.adapter as? ParentItemAdapter)?.apply {
-                    val newItems = sortedList.map { (providerName, providerData) ->
+                    // One list, one card per title, and every source that has it named on the
+                    // card. Sources are no longer separate sections.
+                    MiraSearchSources.clear()
+                    val items = ArrayList<SearchResponse>()
+                    val addedKeys = HashSet<String>()
+                    val urlByKey = HashMap<String, String>()
+                    val providersByTitle = LinkedHashMap<String, MutableList<String>>()
+                    var anyHasNext = false
+                    var maxPage = 0
+
+                    sortedList.forEach { (providerName, providerData) ->
                         val dataList = providerData.list
                         val dataListFiltered =
                             context?.filterSearchResultByFilmQuality(dataList) ?: dataList
 
-                        val homePageList = HomePageList(
-                            providerName,
-                            dataListFiltered
-                        )
+                        dataListFiltered.forEach { item ->
+                            val key = mergedTitleKey(item.name)
+                            val names = providersByTitle.getOrPut(key) { mutableListOf() }
+                            if (!names.contains(providerName)) names.add(providerName)
+                            if (addedKeys.add(key)) {
+                                items.add(item)
+                                urlByKey[key] = item.url
+                            }
+                        }
 
-                        HomeViewModel.ExpandableHomepageList(
-                            homePageList,
-                            providerData.currentPage,
-                            providerData.hasNext
-                        )
+                        if (providerData.hasNext) anyHasNext = true
+                        if (providerData.currentPage > maxPage) maxPage = providerData.currentPage
                     }
 
-                    submitList(newItems)
-                    //notifyDataSetChanged()
+                    providersByTitle.forEach { (key, names) ->
+                        MiraSearchSources.remember(urlByKey[key], names)
+                    }
+
+                    if (items.isEmpty()) {
+                        submitList(emptyList())
+                        return@apply
+                    }
+
+                    val mergedTitle = getString(R.string.mira_search_results)
+                    searchViewModel.mergedSectionTitle = mergedTitle
+
+                    submitList(
+                        listOf(
+                            HomeViewModel.ExpandableHomepageList(
+                                HomePageList(mergedTitle, items),
+                                maxPage,
+                                anyHasNext
+                            )
+                        )
+                    )
                 }
             } catch (e: Exception) {
                 logError(e)
@@ -912,4 +943,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
 
         searchViewModel.updateHistory()
     }
+
+    /** Two sources spell the same title differently by case and spaces, nothing more. */
+    private fun mergedTitleKey(name: String): String = name.trim().lowercase()
 }

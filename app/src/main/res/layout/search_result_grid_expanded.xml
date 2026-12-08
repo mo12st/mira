@@ -114,6 +114,21 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
+        android:id="@+id/source_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:alpha="0.72"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:paddingStart="5dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="5dp"
+        android:textColor="?attr/textColor"
+        android:textSize="11sp"
+        android:visibility="gone"
+        tools:text="Shahid · Netflix" />
+    <TextView
         android:id="@+id/imageText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

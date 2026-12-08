@@ -68,6 +68,7 @@ object SearchResultBuilder {
         val bar: ProgressBar? = itemView.findViewById(R.id.watchProgress)
         val playImg: ImageView? = itemView.findViewById(R.id.search_item_download_play)
         val episodeText: TextView? = itemView.findViewById(R.id.episode_text)
+        val sourceText: TextView? = itemView.findViewById(R.id.source_text)
 
         // Do logic
 
@@ -78,6 +79,7 @@ object SearchResultBuilder {
         textFlag?.isVisible = false
         rating?.isVisible = false
         episodeText?.isVisible = false
+        sourceText?.isVisible = false
 
         val showSub = showCache[textIsDub?.context?.getString(R.string.show_sub_key)] ?: false
         val showDub = showCache[textIsDub?.context?.getString(R.string.show_dub_key)] ?: false
@@ -130,6 +132,13 @@ object SearchResultBuilder {
         }
 
         cardText?.text = card.name
+
+        // A title several sources have names them all, so the card says where it can be played.
+        val sourceNames = MiraSearchSources.of(card.url)
+        sourceText?.apply {
+            isVisible = sourceNames.size > 1
+            text = sourceNames.joinToString(" · ")
+        }
         cardText?.isVisible = showTitle
         cardView.isVisible = true
         if (!card.posterUrl.isNullOrEmpty()) {

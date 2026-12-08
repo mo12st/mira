@@ -108,6 +108,7 @@
     <string name="settings_group_updates">التحديثات</string>
     <string name="settings_group_updates_desc">الإصدار %1$s · الإصدارات الجديدة على صفحة المشروع</string>
     <string name="mira_update_none">إنت على آخر إصدار</string>
+    <string name="mira_search_results">النتائج</string>
     <string name="settings_group_downloads">التحميلات والمساحة</string>
     <string name="settings_group_downloads_desc">جودة التحميل، المكان، المساحة</string>
     <string name="settings_group_playback">المشاهدة والتشغيل</string>

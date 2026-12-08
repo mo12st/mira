@@ -68,6 +68,9 @@ class SearchViewModel : ViewModel() {
 
     var lastQuery: String? = null
 
+    /** The merged section's title, set by the screen so expanding it can be recognised. */
+    var mergedSectionTitle: String? = null
+
     /** Save which providers can searched again and which search result page they are on.
      * Maps provider name to search list.
      * @see [HomeViewModel.expandable] */
@@ -136,6 +139,7 @@ class SearchViewModel : ViewModel() {
 
     // ExpandableHomepageList because the home adapter is reused in the search fragment
     suspend fun expandAndReturn(name: String): HomeViewModel.ExpandableHomepageList? {
+        if (name == mergedSectionTitle) return expandMerged()
         if (lock.contains(name)) return null
         val query = lastQuery ?: return null
         val repo = repos.find { it.name == name } ?: return null
@@ -180,6 +184,22 @@ class SearchViewModel : ViewModel() {
             HomePageList(name, item.list),
             item.currentPage,
             item.hasNext
+        )
+    }
+
+    /** The merged list has no single source behind it, so it asks every source for its next page. */
+    private suspend fun expandMerged(): HomeViewModel.ExpandableHomepageList? {
+        val names = synchronized(expandableSearches) { expandableSearches.keys.toList() }
+        names.forEach { provider ->
+            if (expandableSearches[provider]?.hasNext == true) expandAndReturn(provider)
+        }
+
+        val snapshot = snapshotSearches()
+        val merged = snapshot.values.flatMap { it.list }
+        return HomeViewModel.ExpandableHomepageList(
+            HomePageList(mergedSectionTitle ?: "", merged),
+            snapshot.values.maxOfOrNull { it.currentPage } ?: 0,
+            snapshot.values.any { it.hasNext }
         )
     }
 

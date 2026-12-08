@@ -915,7 +915,7 @@
     <string name="mira_discover_recent">Recent searches</string>
     <string name="mira_discover_remove">Remove</string>
     <string name="mira_discover_empty_title">Search every source at once</string>
-    <string name="mira_discover_empty_body">Type a title. MIRA asks every source you have installed and shows one result list per source, so you can see which one has it.</string>
+    <string name="mira_discover_empty_body">Type a title. MIRA asks every source you have installed and shows one list, with the sources that have each title named on its card.</string>
     <string name="mira_discover_empty_action">Choose sources</string>
     <string name="mira_discover_searching">Searching your sources</string>
     <string name="mira_discover_no_results_title">Nothing for \"%1$s\"</string>
@@ -958,6 +958,7 @@
     <string name="settings_group_updates">Updates</string>
     <string name="settings_group_updates_desc">Version %1$s · new builds on the project page</string>
     <string name="mira_update_none">You are on the newest build</string>
+    <string name="mira_search_results">Results</string>
     <string name="settings_group_about">Licences and about</string>
     <string name="settings_group_about_desc">GPL v3, project notice, version</string>
     <string name="setup_language_title">App language</string>
