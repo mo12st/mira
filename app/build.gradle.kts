@@ -13,6 +13,13 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+// Firebase switches on only when the project file is present. Without it the plugin would fail
+// the build, and the sync screen stays in its "not connected yet" state.
+val firebaseConfigured = file("google-services.json").exists()
+if (firebaseConfigured) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val javaTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())
 
 abstract class GenerateGitHashTask : DefaultTask() {
@@ -222,6 +229,13 @@ android {
 }
 
 dependencies {
+    // Sync: Firebase is present in every build, but does nothing until google-services.json
+    // is added and the app is signed in.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.play.services.auth)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.json)

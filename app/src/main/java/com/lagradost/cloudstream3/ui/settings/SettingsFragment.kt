@@ -34,6 +34,7 @@ import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.errorProfilePic
 import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.mira.MiraSettingGroup
 import com.lagradost.cloudstream3.ui.mira.MiraSettings
+import com.lagradost.cloudstream3.ui.mira.MiraSyncDialog
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
@@ -213,6 +214,7 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
             posterChoices.indexOf(prefs.getInt(posterKey, 0)).let { if (it < 0) 0 else it }
         )
         var hideWeak by mutableStateOf(prefs.getBoolean(weakKey, true))
+        var showSync by mutableStateOf(false)
         var languageTag by mutableStateOf(getCurrentLocale(ctx))
         var filterOn by mutableStateOf(MiraContentFilter.isEnabled(ctx))
         var filterWords by mutableStateOf(MiraContentFilter.words(ctx))
@@ -242,6 +244,11 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                 getString(R.string.settings_group_accounts_desc),
                 R.drawable.ic_set_accounts,
             ) { open(R.id.action_navigation_global_to_navigation_settings_account) },
+            MiraSettingGroup(
+                getString(R.string.settings_group_sync),
+                getString(R.string.settings_group_sync_desc),
+                R.drawable.ic_set_accounts,
+            ) { showSync = true },
             MiraSettingGroup(
                 getString(R.string.settings_group_updates),
                 getString(R.string.settings_group_updates_desc, BuildConfig.VERSION_NAME),
@@ -301,6 +308,9 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                     },
                     groups = groups,
                 )
+                if (showSync) {
+                    MiraSyncDialog(onDismiss = { showSync = false })
+                }
             }
         }
 
