@@ -1,9 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MIRA line icon: 24dp on a 2dp grid, one stroke weight, round caps. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M6,2.8 L18,2.8 L18,21.2 L12,17.2 L6,21.2 Z" />
+        android:pathData="M3.5,7.5 H20.5 M3.5,12.5 H20.5 M3.5,17.5 H13"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
 </vector>
