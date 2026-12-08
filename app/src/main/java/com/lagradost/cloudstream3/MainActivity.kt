@@ -563,8 +563,14 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            navRailView.isVisible = isNavVisible && isLandscape()
-            navView.isVisible = isNavVisible && !isLandscape()
+            // A phone always gets the bottom bar. The rail is only for the TV and emulator
+            // layouts, or for a window genuinely wide enough to hold it, and that is read from
+            // this activity's own configuration. Resources.getSystem() is process-wide and lags
+            // behind the window, so a phone could be given a rail it has no room for.
+            val useRail = isNavVisible && (isLayout(TV or EMULATOR) ||
+                resources.configuration.screenWidthDp >= 600)
+            navRailView.isVisible = useRail
+            navView.isVisible = isNavVisible && !useRail
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
@@ -1294,13 +1300,13 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }
 
         binding?.apply {
+            // The bar sizes itself and the system inset is added as padding, so the labels
+            // keep their room whether or not edge-to-edge is in effect and whatever the
+            // device reports for the navigation bar.
             fixSystemBarsPadding(
                 navView,
-                heightResId = R.dimen.nav_view_height,
                 padTop = false,
-                overlayCutout = false,
-                // Room under the tab labels so they never sit on the gesture bar.
-                bottomExtraResId = R.dimen.nav_label_room
+                overlayCutout = false
             )
 
             fixSystemBarsPadding(
