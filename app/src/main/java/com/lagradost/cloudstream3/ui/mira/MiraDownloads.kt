@@ -227,8 +227,11 @@ private fun DownloadRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(3.dp))
+            // The size line mixes an Arabic state word with Latin and digits, so the detail is
+            // isolated: without it the bidi run reorders "1080p", the number and the unit.
+            val detail = "\u2066" + row.detail + "\u2069"
             MiraText(
-                text = if (stateWord == null) row.detail else stateWord + " · " + row.detail,
+                text = if (stateWord == null) detail else stateWord + " · " + detail,
                 style = MiraType.Meta,
                 maxLines = 1,
             )
