@@ -73,7 +73,9 @@ import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.mira.app.R
 import com.lagradost.cloudstream3.mvvm.logError
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.utils.InAppUpdater.checkForMiraUpdateNow
 import com.lagradost.cloudstream3.utils.DataStoreHelper.profileImages
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import com.lagradost.cloudstream3.utils.UIHelper.clipboardHelper
@@ -82,6 +84,7 @@ import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.ui.mira.MiraPrefGroup
 import com.lagradost.cloudstream3.ui.mira.MiraPrefRow
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPage
+import com.lagradost.cloudstream3.ui.mira.MiraSyncDialog
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPageState
 import com.mira.shared.compose.PHONE
 import com.mira.shared.compose.Screen
@@ -466,7 +469,17 @@ object SettingsFragmentScreen : Screen {
         val account = remember(flow) {
             DataStoreHelper.getCurrentAccount() ?: DataStoreHelper.getDefaultAccount(context)
         }
-        val navByRow = remember { screens.associate { it.title.toString() to it.navigation } }
+        var showSync by remember { mutableStateOf(false) }
+        // The account has a stored name, and the one the app creates for a new install is the
+        // English word "Default". A person should read their account, not a variable.
+        val accountLabel = remember(account.name) {
+            val stored = account.name
+            if (stored.isNullOrBlank() || stored == "Default") {
+                context.getString(R.string.mira_account_default)
+            } else {
+                stored
+            }
+        }
         val commit = remember { activity?.currentCommitHash() ?: "" }
 
         val state = MiraSettingsPageState(
@@ -477,12 +490,46 @@ object SettingsFragmentScreen : Screen {
             groups = listOf(
                 MiraPrefGroup(
                     title = stringResource(R.string.title_settings),
-                    rows = screens.map { section ->
+                    rows = listOf(
                         MiraPrefRow(
-                            id = section.title.toString(),
-                            label = stringResource(section.title),
-                        )
-                    },
+                            id = "playback",
+                            label = stringResource(R.string.settings_group_playback),
+                            value = stringResource(R.string.settings_group_playback_desc),
+                        ),
+                        MiraPrefRow(
+                            id = "sources",
+                            label = stringResource(R.string.settings_group_sources),
+                            value = stringResource(R.string.settings_group_sources_desc),
+                        ),
+                        MiraPrefRow(
+                            id = "downloads",
+                            label = stringResource(R.string.settings_group_downloads),
+                            value = stringResource(R.string.settings_group_downloads_desc),
+                        ),
+                        MiraPrefRow(
+                            id = "accounts",
+                            label = stringResource(R.string.settings_group_accounts),
+                            value = stringResource(R.string.settings_group_accounts_desc),
+                        ),
+                        MiraPrefRow(
+                            id = "sync",
+                            label = stringResource(R.string.settings_group_sync),
+                            value = stringResource(R.string.settings_group_sync_desc),
+                        ),
+                        MiraPrefRow(
+                            id = "updates",
+                            label = stringResource(R.string.settings_group_updates),
+                            value = stringResource(
+                                R.string.settings_group_updates_desc,
+                                BuildConfig.VERSION_NAME
+                            ),
+                        ),
+                        MiraPrefRow(
+                            id = "about",
+                            label = stringResource(R.string.settings_group_about),
+                            value = stringResource(R.string.settings_group_about_desc),
+                        ),
+                    ),
                 ),
                 MiraPrefGroup(
                     title = null,
@@ -490,7 +537,7 @@ object SettingsFragmentScreen : Screen {
                         MiraPrefRow(
                             id = "profile",
                             label = stringResource(R.string.pref_category_accounts),
-                            value = account.name,
+                            value = accountLabel,
                         ),
                     ),
                 ),
@@ -502,13 +549,26 @@ object SettingsFragmentScreen : Screen {
         MiraSettingsPage(
             state = state,
             onRow = { id ->
-                if (id == "profile") {
-                    activity?.navigate(
+                when (id) {
+                    "profile" -> activity?.navigate(
                         R.id.accountSelectActivity,
                         Bundle().apply { putBoolean("isFromMainActivity", true) },
                     )
-                } else {
-                    navByRow[id]?.let { activity?.navigate(it) }
+                    "playback" -> activity?.navigate(
+                        R.id.action_navigation_global_to_navigation_settings_player
+                    )
+                    "sources" -> activity?.navigate(
+                        R.id.action_navigation_global_to_navigation_settings_providers
+                    )
+                    "downloads" -> activity?.navigate(
+                        R.id.action_navigation_global_to_navigation_settings_general
+                    )
+                    "accounts" -> activity?.navigate(
+                        R.id.action_navigation_global_to_navigation_settings_account
+                    )
+                    "sync" -> showSync = true
+                    "updates" -> activity?.checkForMiraUpdateNow()
+                    "about" -> CloudStreamApp.openBrowser("https://github.com/mo12st/mira")
                 }
             },
             onProfile = {
@@ -518,6 +578,10 @@ object SettingsFragmentScreen : Screen {
                 )
             },
         )
+
+        if (showSync) {
+            MiraSyncDialog(onDismiss = { showSync = false })
+        }
     }
 
     @Composable

@@ -962,6 +962,7 @@
     <string name="mira_accounts_subtitle">Each account keeps its own list, history and taste</string>
     <string name="mira_account_current">Current account</string>
     <string name="settings_group_sync">Sync</string>
+    <string name="mira_account_default">Main account</string>
     <string name="mira_search_empty">Nothing found for "%1$s". Try another word, or turn on a source that has it.</string>
     <string name="mira_search_failed">The sources did not answer just now. Try again.</string>
     <string name="settings_group_sync_desc">Your library and history on every device</string>
