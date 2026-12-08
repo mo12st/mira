@@ -857,6 +857,10 @@
     <string name="home_layout_list_removed">Removed from My List</string>
     <string name="home_layout_list_failed">Could not add that title, try again</string>
     <string name="home_menu_source">Switch source</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_desc">Every word the app writes, in one of the two. Titles and sources stay as their provider wrote them.</string>
+    <string name="settings_language_arabic">Egyptian Arabic</string>
+    <string name="settings_language_english">English</string>
     <string name="mira_downloads_title">Downloads</string>
     <string name="mira_downloads_selected">%1$d selected</string>
     <string name="mira_downloads_delete">Delete</string>

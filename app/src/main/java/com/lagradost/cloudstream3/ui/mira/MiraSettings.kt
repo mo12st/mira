@@ -59,11 +59,13 @@ fun MiraSettings(
     layoutIndex: Int,
     posterStep: Int,
     hideWeakTitles: Boolean,
+    languageTag: String,
     contentFilterOn: Boolean,
     contentFilterWords: List<String>,
     onLayout: (Int) -> Unit,
     onPosterStep: (Int) -> Unit,
     onHideWeakTitles: (Boolean) -> Unit,
+    onLanguage: (String) -> Unit,
     onContentFilter: (Boolean) -> Unit,
     onAddFilterWord: (String) -> Unit,
     onRemoveFilterWord: (String) -> Unit,
@@ -99,6 +101,8 @@ fun MiraSettings(
             onPosterStep = onPosterStep,
             onHideWeakTitles = onHideWeakTitles,
         )
+
+        LanguageCard(languageTag = languageTag, onLanguage = onLanguage)
 
         ContentFilterCard(
             enabled = contentFilterOn,
@@ -172,6 +176,31 @@ private fun AppearanceCard(
                     uncheckedTrackColor = MiraColors.Line,
                     uncheckedBorderColor = Color.Transparent,
                 ),
+            )
+        }
+    }
+}
+
+/** The two complete languages the app speaks. Egyptian Arabic is the default. */
+@Composable
+private fun LanguageCard(languageTag: String, onLanguage: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MiraColors.Graphite, MiraShape.Card)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        SettingRow(
+            title = stringResource(R.string.settings_language_title),
+            description = stringResource(R.string.settings_language_desc),
+        ) {
+            Segmented(
+                options = listOf(
+                    stringResource(R.string.settings_language_arabic),
+                    stringResource(R.string.settings_language_english),
+                ),
+                selected = if (languageTag.startsWith("ar")) 0 else 1,
+                onSelect = { index -> onLanguage(if (index == 0) "arz" else "en") },
             )
         }
     }

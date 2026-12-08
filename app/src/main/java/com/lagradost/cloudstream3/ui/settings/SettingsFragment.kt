@@ -23,6 +23,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.mira.app.BuildConfig
 import com.mira.app.R
 import com.mira.app.databinding.MainSettingsBinding
+import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.syncproviders.AccountManager
@@ -210,6 +211,7 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
             posterChoices.indexOf(prefs.getInt(posterKey, 0)).let { if (it < 0) 0 else it }
         )
         var hideWeak by mutableStateOf(prefs.getBoolean(weakKey, true))
+        var languageTag by mutableStateOf(getCurrentLocale(ctx))
         var filterOn by mutableStateOf(MiraContentFilter.isEnabled(ctx))
         var filterWords by mutableStateOf(MiraContentFilter.words(ctx))
 
@@ -255,6 +257,13 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                     layoutIndex = layoutIndex,
                     posterStep = posterIndex,
                     hideWeakTitles = hideWeak,
+                    languageTag = languageTag,
+                    onLanguage = { tag ->
+                        languageTag = tag
+                        prefs.edit { putString(getString(R.string.locale_key), tag) }
+                        CommonActivity.setLocale(activity, tag)
+                        activity?.recreate()
+                    },
                     contentFilterOn = filterOn,
                     contentFilterWords = filterWords,
                     onContentFilter = { value ->

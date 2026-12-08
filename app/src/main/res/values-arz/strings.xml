@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_desc">كل كلمة بيكتبها التطبيق، بواحدة من الاتنين. أسماء الأفلام والمصادر بتفضل زي ما المصدر كتبها.</string>
+    <string name="settings_language_arabic">مصري</string>
+    <string name="settings_language_english">إنجليزي</string>
     <string name="mira_downloads_title">التحميلات</string>
     <string name="mira_downloads_selected">%1$d محدد</string>
     <string name="mira_downloads_delete">حذف</string>
