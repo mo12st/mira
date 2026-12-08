@@ -62,6 +62,8 @@ fun MiraProfile(
     continueWatching: List<SearchResponse> = emptyList(),
     onOpenContinue: ((SearchResponse) -> Unit)? = null,
     onLogOut: (() -> Unit)? = null,
+    /** Quiet, not invisible, when there is no session to end. */
+    logOutEnabled: Boolean = true,
 ) {
     Column(
         modifier = Modifier
@@ -225,13 +227,20 @@ fun MiraProfile(
                         .fillMaxWidth()
                         .height(44.dp)
                         .clip(MiraShape.Pill)
-                        .border(1.dp, MiraToken.borderStrong, MiraShape.Pill)
-                        .clickable(onClick = onLogOut),
+                        .border(
+                            1.dp,
+                            if (logOutEnabled) MiraToken.borderStrong else MiraColors.Line,
+                            MiraShape.Pill
+                        )
+                        .then(
+                            if (logOutEnabled) Modifier.clickable(onClick = onLogOut) else Modifier
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     MiraText(
                         text = stringResource(R.string.mira_you_logout),
                         style = MiraType.Button,
+                        color = if (logOutEnabled) MiraColors.Ivory else MiraColors.Muted,
                     )
                 }
             }

@@ -1053,4 +1053,5 @@
     <string name="mira_you_initial">You</string>
     <string name="mira_downloads_failed">Download failed</string>
     <string name="mira_you_continue_meta">Episode in progress</string>
+    <string name="mira_downloads_section_failed">Failed</string>
 </resources>

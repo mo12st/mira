@@ -222,4 +222,5 @@
     <string name="mira_you_initial">أنت</string>
     <string name="mira_downloads_failed">فشل التنزيل</string>
     <string name="mira_you_continue_meta">حلقة لسه مخلصة</string>
+    <string name="mira_downloads_section_failed">فشل</string>
 </resources>

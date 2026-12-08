@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.utils.MiraSync
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.mira.app.R
 
@@ -63,6 +64,7 @@ class ProfileFragment : Fragment() {
                 }
                 var stats by remember { mutableStateOf<List<MiraProfileStat>>(emptyList()) }
                 var watching by remember { mutableStateOf<List<SearchResponse>>(emptyList()) }
+                var signedIn by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     // Real counts off the same watch state the history screen reads: what is
                     // finished, what is part-watched, and everything saved.
@@ -89,6 +91,7 @@ class ProfileFragment : Fragment() {
                             ),
                         )
                         watching = inProgress.take(12)
+                        signedIn = runCatching { MiraSync.signedInAs() != null }.getOrDefault(false)
                     }
                 }
                 MiraProfile(
@@ -100,6 +103,13 @@ class ProfileFragment : Fragment() {
                     hint = stringResource(R.string.mira_profile_name_hint),
                     stats = stats,
                     continueWatching = watching,
+                    // Page 25: the way out of the account, last and quiet. It ends the Google
+                    // session only; the library, history and profiles on the phone stay put.
+                    onLogOut = {
+                        runCatching { MiraSync.signOut() }
+                        signedIn = false
+                    },
+                    logOutEnabled = signedIn,
                     rows = buildList {
                         add(MiraProfileRow(stringResource(R.string.mira_profile_row_library)) {
                             activity?.navigate(R.id.navigation_library, Bundle())

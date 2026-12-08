@@ -82,8 +82,10 @@ fun MiraDownloads(
     failedWord: String = "",
 ) {
     val selecting = selectedCount > 0
-    val active = remember(rows) { rows.filter { it.progress != null } }
-    val done = remember(rows) { rows.filter { it.progress == null } }
+    val active = remember(rows) { rows.filter { it.progress != null && !it.failed } }
+    // A failed download is not done, so it never sits under Done.
+    val failed = remember(rows) { rows.filter { it.failed } }
+    val done = remember(rows) { rows.filter { it.progress == null && !it.failed } }
 
     Column(
         modifier = Modifier
@@ -168,11 +170,32 @@ fun MiraDownloads(
                         )
                     }
                 }
+                if (failed.isNotEmpty()) {
+                    item(key = "failed-head") {
+                        MiraSectionHeader(
+                            title = stringResource(R.string.mira_downloads_section_failed),
+                            trailing = failed.size.toString(),
+                            modifier = Modifier.padding(top = if (active.isEmpty()) 0.dp else 14.dp),
+                        )
+                    }
+                    items(failed, key = { it.id }) { row ->
+                        DownloadRow(
+                            row = row,
+                            stateWord = null,
+                            failedWord = failedWord,
+                            selecting = selecting,
+                            onOpen = { onOpen(row.id) },
+                            onToggle = { onToggleSelect(row.id) },
+                        )
+                    }
+                }
                 if (done.isNotEmpty()) {
                     item(key = "done-head") {
                         MiraSectionHeader(
                             title = stringResource(R.string.mira_downloads_section_done),
-                            modifier = Modifier.padding(top = if (active.isEmpty()) 0.dp else 14.dp),
+                            modifier = Modifier.padding(
+                                top = if (active.isEmpty() && failed.isEmpty()) 0.dp else 14.dp
+                            ),
                         )
                     }
                     items(done, key = { it.id }) { row ->
