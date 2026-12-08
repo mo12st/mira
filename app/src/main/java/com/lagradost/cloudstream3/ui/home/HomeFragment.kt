@@ -706,7 +706,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 if (items.isEmpty()) {
                                     null
                                 } else {
-                                    val name = api.name + " · " + list.name
+                                    // No provider name in a band title: the page reads as one server.
+                                    val name = list.name
                                     HomeSection(
                                         name = name,
                                         items = items,
@@ -732,19 +733,35 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
      */
     private fun orderSections(sections: List<HomeSection>): List<HomeSection> {
         val seen = HashSet<String>()
-        return sections
+        val merged = LinkedHashMap<String, HomeSection>()
+        sections
             .sortedBy { sectionRank(it.name) }
-            .map { section ->
-                HomeSection(
-                    name = section.name,
-                    items = section.items.filter { item ->
-                        seen.add(item.name.trim().lowercase())
-                    },
-                    hasNext = section.hasNext,
-                    source = section.source,
-                )
+            .forEach { section ->
+                val fresh = section.items.filter { item ->
+                    seen.add(item.name.trim().lowercase())
+                }
+                if (fresh.isEmpty()) return@forEach
+                // Bands with the same name from different providers become one band, so the page
+                // never splits itself by provider.
+                val key = section.name.trim().lowercase()
+                val existing = merged[key]
+                merged[key] = if (existing == null) {
+                    HomeSection(
+                        name = section.name,
+                        items = fresh,
+                        hasNext = section.hasNext,
+                        source = section.source,
+                    )
+                } else {
+                    HomeSection(
+                        name = existing.name,
+                        items = existing.items + fresh,
+                        hasNext = existing.hasNext,
+                        source = existing.source,
+                    )
+                }
             }
-            .filter { it.items.isNotEmpty() }
+        return merged.values.toList()
     }
 
     private fun sectionRank(name: String): Int {

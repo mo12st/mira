@@ -133,12 +133,8 @@ object SearchResultBuilder {
 
         cardText?.text = card.name
 
-        // A title several sources have names them all, so the card says where it can be played.
-        val sourceNames = MiraSearchSources.of(card.url)
-        sourceText?.apply {
-            isVisible = sourceNames.size > 1
-            text = sourceNames.joinToString(" · ")
-        }
+        // MIRA reads as one server, so a card never says which provider a title came from.
+        sourceText?.isVisible = false
         cardText?.isVisible = showTitle
         cardView.isVisible = true
         if (!card.posterUrl.isNullOrEmpty()) {
