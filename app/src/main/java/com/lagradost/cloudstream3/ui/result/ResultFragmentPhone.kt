@@ -389,49 +389,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
     }
 
-    /**
-     * When the chosen source cannot load a title, look for the same title on the
-     * other installed sources and open the first one that can serve it. Says so
-     * in a toast instead of switching silently, and never chains on the same title.
-     */
-    private fun failoverToAnotherSource(title: String, fromApi: String) {
-        val cleanTitle = title.trim()
-        if (cleanTitle.isBlank()) return
-        if (!failoverAttempts.add(fromApi + "|" + cleanTitle.lowercase())) return
-        ioSafe {
-            val wanted = cleanTitle.lowercase()
-            for (api in APIHolder.allProviders) {
-                if (api.name == fromApi) continue
-                val results = try {
-                    api.search(cleanTitle)
-                } catch (t: Throwable) {
-                    logError(t)
-                    null
-                } ?: continue
-                val match = results.firstOrNull {
-                    it.name.trim().lowercase() == wanted && it.url.isNotBlank()
-                } ?: continue
-                val loaded = try {
-                    api.load(match.url)
-                } catch (t: Throwable) {
-                    logError(t)
-                    null
-                }
-                val response = (loaded as? Resource.Success<*>)?.value as? LoadResponse ?: continue
-                if (response.comingSoon) continue
-                val ctx = activity ?: return@ioSafe
-                ctx.runOnUiThread {
-                    Toast.makeText(
-                        ctx,
-                        ctx.getString(R.string.mira_failover_message, fromApi, api.name),
-                        Toast.LENGTH_LONG
-                    ).show()
-                    (ctx as? MainActivity)?.loadPopup(match)
-                }
-                return@ioSafe
-            }
-        }
-    }
+    private fun failoverToAnotherSource(title: String, fromApi: String) =
+        ResultFailover.tryAnotherSource(this, title, fromApi)
 
     private fun reloadViewModel(forceReload: Boolean) {
         if (!viewModel.hasLoaded() || forceReload) {
@@ -1570,7 +1529,4 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         }
     }
 
-    companion object {
-        private val failoverAttempts = mutableSetOf<String>()
-    }
 }

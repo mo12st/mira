@@ -950,6 +950,11 @@ class ResultFragmentTv : BaseFragment<FragmentResultTvBinding>(
                     is Resource.Failure -> {
                         resultErrorText.text =
                             storedData.url.plus("\n") + data.errorString
+                        ResultFailover.tryAnotherSource(
+                            this@ResultFragmentTv,
+                            storedData.name,
+                            storedData.apiName
+                        )
                     }
                 }
 
