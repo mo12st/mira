@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,7 +52,10 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.text.SimpleDateFormat
+import java.util.Locale
 import com.mira.app.R
 import com.lagradost.cloudstream3.syncproviders.SyncAPI
 
@@ -99,7 +104,9 @@ fun MiraLibrary(
 ) {
     var tab by remember { mutableStateOf(LibraryTab.SAVED) }
     var sort by remember { mutableStateOf(LibrarySort.RECENT) }
-    var grid by remember { mutableStateOf(true) }
+    // The quiet row's toggle: three-column posters, or one full-width card per title. The choice
+    // is kept across rotation and process death.
+    var cards by rememberSaveable { mutableStateOf(false) }
 
     val all = remember(state.sections) {
         val seen = HashSet<String>()
@@ -188,10 +195,10 @@ fun MiraLibrary(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .clickable { grid = !grid }
+                        .clickable { cards = !cards }
                         .padding(4.dp)
                 ) {
-                    GridMark(MiraToken.textSecondary)
+                    if (cards) RowsMark(MiraToken.textSecondary) else GridMark(MiraToken.textSecondary)
                 }
             }
         }
@@ -210,9 +217,10 @@ fun MiraLibrary(
                 stringResource(R.string.mira_library_empty_body),
                 onFindSomething,
             )
+            cards -> CardList(items = shown, onOpen = onOpen, onLongPress = onLongPress)
             else -> Grid(
                 items = shown,
-                columns = if (grid) Columns else 1,
+                columns = Columns,
                 onOpen = onOpen,
                 onLongPress = onLongPress,
             )
@@ -328,6 +336,88 @@ private fun LibraryCard(
         }
         MiraPosterTitle(text = item.name)
     }
+}
+
+/** Cards mode: one title per full-width row, the artwork at 2:3 on the leading edge. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CardList(
+    items: List<SyncAPI.LibraryItem>,
+    onOpen: (SyncAPI.LibraryItem) -> Unit,
+    onLongPress: (SyncAPI.LibraryItem) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 4.dp, bottom = MiraSpace.Bottom),
+    ) {
+        items(items, key = { it.syncId }) { item ->
+            val total = item.episodesTotal ?: 0
+            val done = item.episodesCompleted ?: 0
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = { onOpen(item) },
+                        onLongClick = { onLongPress(item) },
+                    )
+                    .padding(horizontal = MiraSpace.Screen, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 96.dp, height = 144.dp)
+                        .clip(MiraShape.Poster)
+                ) {
+                    MiraPoster(
+                        item = item,
+                        modifier = Modifier
+                            .width(96.dp)
+                            .height(144.dp)
+                    )
+                    if (total > 0 && done in 1 until total) {
+                        MiraProgressBar(
+                            fraction = done.toFloat() / total.toFloat(),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = 8.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    MiraText(
+                        text = item.name,
+                        style = MiraType.CardTitle,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val meta = remember(item) { libraryMeta(item) }
+                    if (meta.isNotBlank()) {
+                        MiraText(
+                            text = meta,
+                            style = MiraType.Meta,
+                            color = MiraToken.textSecondary,
+                            modifier = Modifier.padding(top = 5.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Year and episode progress, nothing about where the title came from. */
+private fun libraryMeta(item: SyncAPI.LibraryItem): String {
+    val parts = ArrayList<String>(2)
+    item.releaseDate?.let { date ->
+        runCatching { SimpleDateFormat("yyyy", Locale.US).format(date) }
+            .getOrNull()
+            ?.let { parts.add(it) }
+    }
+    val total = item.episodesTotal ?: 0
+    val done = item.episodesCompleted ?: 0
+    if (total > 0) parts.add("$done / $total")
+    return parts.joinToString(" · ")
 }
 
 /** The user's own lists, still under the same grid language. */
@@ -497,6 +587,14 @@ private fun GridMark(tint: Color) = IconCanvas(tint, 20) {
             )
         }
     }
+}
+
+/** The inverse of the grid mark: three rows, for the full-width card mode. */
+@Composable
+private fun RowsMark(tint: Color) = IconCanvas(tint, 20) {
+    mark("M5,6.6 H19", tint, 1.6f)
+    mark("M5,12 H19", tint, 1.6f)
+    mark("M5,17.4 H19", tint, 1.6f)
 }
 
 @Composable
