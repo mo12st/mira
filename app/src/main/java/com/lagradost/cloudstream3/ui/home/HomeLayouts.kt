@@ -338,8 +338,6 @@ private fun WideRail(section: HomeSection, actions: HomeComposeActions) {
     }
 }
 
-/** Nothing real to show: one line of explanation and one red action. */
-@Composable
 /** The Home skeleton: the page's own shapes in Graphite, no shimmer and no stock placeholder. */
 @Composable
 private fun HomeSkeleton() {
@@ -407,6 +405,7 @@ private fun HomeError(actions: HomeComposeActions) {
     }
 }
 
+@Composable
 private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
     val noSource = state.screenState == HomeScreenState.NO_SOURCE
     Column(
