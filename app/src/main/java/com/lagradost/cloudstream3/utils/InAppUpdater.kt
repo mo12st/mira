@@ -46,6 +46,9 @@ object InAppUpdater {
     /** MIRA publishes every test build as a release here; the newest published one is the update. */
     private const val MIRA_RELEASES_URL = "https://api.github.com/repos/mo12st/mira/releases"
 
+    /** Minutes between compiling an APK and publishing its release, with room to spare. */
+    private const val MIRA_RELEASE_GRACE_MS = 20 * 60 * 1000L
+
     private const val PRERELEASE_PACKAGE_NAME = "com.lagradost.cloudstream3.prerelease"
     private const val LOG_TAG = "InAppUpdater"
 
@@ -115,9 +118,11 @@ object InAppUpdater {
                 it.browserDownloadUrl.isNotBlank()
         } ?: return Update(false, null, null, null, null)
 
+        // A build's own release is published minutes after the APK is compiled, so anything
+        // published within this grace window is this build talking about itself.
         val published = parsePublishedAt(latest.publishedAt) ?: 0L
         return Update(
-            published > BuildConfig.BUILD_DATE,
+            published > BuildConfig.BUILD_DATE + MIRA_RELEASE_GRACE_MS,
             asset.browserDownloadUrl,
             latest.tagName,
             latest.body,
