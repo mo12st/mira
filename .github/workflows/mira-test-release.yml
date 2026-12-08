@@ -118,4 +118,12 @@ jobs:
             echo "- signing certificate SHA-256: $CERT"
             echo "- Signed with the pinned MIRA key, so every later build installs over this one."
           } > notes.md
-          gh release create "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
+          # One stable tag carries every test build, so the download link never changes and the
+          # release list stays a single entry. Re-running with the same tag replaces the APK and
+          # the checksum in place.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --clobber
+            gh release edit "$TAG" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
+          else
+            gh release create "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
+          fi
