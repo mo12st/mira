@@ -220,4 +220,5 @@
     <string name="mira_you_continue">قيد المشاهدة</string>
     <string name="mira_you_logout">تسجيل الخروج</string>
     <string name="mira_you_initial">أنت</string>
+    <string name="mira_downloads_failed">فشل التنزيل</string>
 </resources>

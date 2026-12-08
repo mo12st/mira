@@ -1051,4 +1051,5 @@
     <string name="mira_you_continue">Continue watching</string>
     <string name="mira_you_logout">Log out</string>
     <string name="mira_you_initial">You</string>
+    <string name="mira_downloads_failed">Download failed</string>
 </resources>

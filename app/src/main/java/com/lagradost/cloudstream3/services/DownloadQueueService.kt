@@ -26,6 +26,7 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.createNotificationChanne
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.UIHelper.colorFromAttribute
 import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
+import com.lagradost.cloudstream3.utils.downloader.MiraDownloadFailures
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.KEY_RESUME_IN_QUEUE
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.KEY_RESUME_PACKAGES
@@ -206,6 +207,19 @@ class DownloadQueueService : Service() {
                             && lastError == null
                 }
                 .collect { (_, queue, currentDownloads) ->
+                    // MIRA: write down which titles had an episode fail, before the failed
+                    // instance is dropped from the live list below.
+                    _downloadInstances.value.forEach { instance ->
+                        if (instance.isFailed) {
+                            runCatching {
+                                MiraDownloadFailures.record(
+                                    context,
+                                    instance.downloadQueueWrapper.parentId
+                                )
+                            }
+                        }
+                    }
+
                     // Remove completed or failed
                     val newInstances = _downloadInstances.updateAndGet { currentInstances ->
                         currentInstances.filterNot { it.isCompleted || it.isFailed || it.isCancelled }

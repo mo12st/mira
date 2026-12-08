@@ -321,6 +321,7 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
                             null
                         },
                         selected = selected?.contains(header.data.id) == true,
+                        failed = header.failed,
                     )
                 }
                 MiraDownloads(
@@ -352,6 +353,7 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
                     },
                     onDeleteSelected = { downloadViewModel.handleMultiDelete(ctx) },
                     onFindSomething = { activity?.navigate(R.id.navigation_search, Bundle()) },
+                    failedWord = getString(R.string.mira_downloads_failed),
                     onCancelSelection = { downloadViewModel.cancelSelection() },
                     onToggleAll = {
                         if (headers.isNotEmpty() && selected?.size == headers.size) {

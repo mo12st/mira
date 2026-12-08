@@ -36,6 +36,7 @@ import com.lagradost.cloudstream3.utils.DataStoreHelper.getLastWatched
 import com.lagradost.cloudstream3.utils.ResourceLiveData
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
 import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
+import com.lagradost.cloudstream3.utils.downloader.MiraDownloadFailures
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.deleteFilesAndUpdateSettings
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.downloadDeleteEvent
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.getDownloadFileInfo
@@ -330,6 +331,8 @@ class DownloadViewModel : ViewModel() {
         currentBytesUsedByChild: Map<Int, Long>,
         totalDownloads: Map<Int, Int>
     ): List<VisualDownloadCached.Header> {
+        val failedParents = runCatching { MiraDownloadFailures.failedParents(context) }
+            .getOrDefault(emptySet())
         return cached.mapNotNull {
             val downloads = totalDownloads[it.id] ?: 0
             val bytes = totalBytesUsedByChild[it.id] ?: 0
@@ -354,6 +357,7 @@ class DownloadViewModel : ViewModel() {
                 currentOngoingDownloads = 0,
                 totalDownloads = downloads,
                 isSelected = isSelected,
+                failed = failedParents.contains(it.id),
             )
             // Prevent order being almost completely random,
             // making things difficult to find.
@@ -406,6 +410,10 @@ class DownloadViewModel : ViewModel() {
      * Refreshes the Downloads screen in real time when a download is deleted/cancelled.
      */
     private fun onDownloadDeleted(id: Int) {
+        // A deleted title is no longer a title with a hole in it.
+        CloudStreamApp.context?.let { ctx ->
+            runCatching { MiraDownloadFailures.clear(ctx, id) }
+        }
         // Keep multi-select state consistent: forget the removed id if it was selected.
         updateSelectedItems { it?.minus(id) }
 

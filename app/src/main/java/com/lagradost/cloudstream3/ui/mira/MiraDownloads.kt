@@ -55,6 +55,8 @@ data class MiraDownloadRow(
     val detail: String,
     val progress: Float?,
     val selected: Boolean,
+    /** At least one episode of this title never arrived. */
+    val failed: Boolean = false,
 )
 
 /**
@@ -76,6 +78,8 @@ fun MiraDownloads(
     onToggleAll: () -> Unit,
     /** The empty state's one action: find something to download. */
     onFindSomething: (() -> Unit)? = null,
+    /** The word a row carries when the title did not come down whole. */
+    failedWord: String = "",
 ) {
     val selecting = selectedCount > 0
     val active = remember(rows) { rows.filter { it.progress != null } }
@@ -157,6 +161,7 @@ fun MiraDownloads(
                         DownloadRow(
                             row = row,
                             stateWord = null,
+                            failedWord = failedWord,
                             selecting = selecting,
                             onOpen = { onOpen(row.id) },
                             onToggle = { onToggleSelect(row.id) },
@@ -174,6 +179,7 @@ fun MiraDownloads(
                         DownloadRow(
                             row = row,
                             stateWord = stringResource(R.string.mira_downloads_ready),
+                            failedWord = failedWord,
                             selecting = selecting,
                             onOpen = { onOpen(row.id) },
                             onToggle = { onToggleSelect(row.id) },
@@ -189,10 +195,13 @@ fun MiraDownloads(
 private fun DownloadRow(
     row: MiraDownloadRow,
     stateWord: String?,
+    failedWord: String,
     selecting: Boolean,
     onOpen: () -> Unit,
     onToggle: () -> Unit,
 ) {
+    // A title with a hole in it says so in red, on the row itself, and never pretends to be done.
+    val word = if (row.failed && failedWord.isNotBlank()) failedWord else stateWord
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -203,6 +212,16 @@ private fun DownloadRow(
             .padding(horizontal = MiraSpace.Screen, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (row.failed) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(72.dp)
+                    .clip(MiraShape.Pill)
+                    .background(MiraColors.Crimson)
+            )
+            Spacer(Modifier.width(10.dp))
+        }
         Box(
             modifier = Modifier
                 .size(width = 48.dp, height = 72.dp)
@@ -231,8 +250,9 @@ private fun DownloadRow(
             // isolated: without it the bidi run reorders "1080p", the number and the unit.
             val detail = "\u2066" + row.detail + "\u2069"
             MiraText(
-                text = if (stateWord == null) detail else stateWord + " · " + detail,
+                text = if (word == null) detail else word + " · " + detail,
                 style = MiraType.Meta,
+                color = if (row.failed) MiraColors.Crimson else MiraToken.textSecondary,
                 maxLines = 1,
             )
             if (row.progress != null) {
