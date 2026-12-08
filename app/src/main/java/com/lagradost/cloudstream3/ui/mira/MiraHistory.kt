@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 
 /** One line of watch history, as the screen needs it. */
@@ -55,14 +56,14 @@ fun MiraHistory(
             .padding(horizontal = MiraSpace.Screen)
     ) {
         Spacer(Modifier.height(MiraSpace.Block))
-        MiraText(text = "سجل المشاهدة", style = MiraType.Screen)
+        MiraText(text = stringResource(R.string.mira_history_title), style = MiraType.Screen)
         Spacer(Modifier.height(12.dp))
 
         if (rows.isEmpty()) {
-            MiraText(text = "مفيش حاجة اتفرجت عليها لسه", style = MiraType.Section)
+            MiraText(text = stringResource(R.string.mira_history_empty_title), style = MiraType.Section)
             Spacer(Modifier.height(8.dp))
             MiraText(
-                text = "أي فيلم أو حلقة تفتحها هتظهر هنا بآخر وقت شفتها فيه.",
+                text = stringResource(R.string.mira_history_empty_body),
                 style = MiraType.Body,
                 color = MiraColors.Muted,
             )

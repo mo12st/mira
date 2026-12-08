@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
 import com.lagradost.cloudstream3.utils.DataStoreHelper
@@ -61,18 +62,18 @@ class ProfileFragment : Fragment() {
                         name = value
                         prefs().edit().putString(nameKey, value).apply()
                     },
-                    hint = "اكتب اسمك",
+                    hint = stringResource(R.string.mira_profile_name_hint),
                     rows = buildList {
-                        add(MiraProfileRow("مكتبتي") {
+                        add(MiraProfileRow(stringResource(R.string.mira_profile_row_library)) {
                             activity?.navigate(R.id.navigation_library, Bundle())
                         })
-                        add(MiraProfileRow("سجل المشاهدة") {
+                        add(MiraProfileRow(stringResource(R.string.mira_profile_row_history)) {
                             activity?.navigate(R.id.navigation_history, Bundle())
                         })
-                        add(MiraProfileRow("الإعدادات") {
+                        add(MiraProfileRow(stringResource(R.string.mira_profile_row_settings)) {
                             activity?.navigate(R.id.navigation_settings, Bundle())
                         })
-                        add(MiraProfileRow("الحسابات") {
+                        add(MiraProfileRow(stringResource(R.string.mira_profile_row_accounts)) {
                             startActivity(
                                 Intent(ctx, AccountSelectActivity2::class.java).apply {
                                     putExtra(

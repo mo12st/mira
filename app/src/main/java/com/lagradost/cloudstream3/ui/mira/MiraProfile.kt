@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.mira.app.R
 
 /** One destination on the profile, exactly as the identity draws it: a word and a chevron. */
@@ -60,7 +61,7 @@ fun MiraProfile(
     ) {
         Spacer(Modifier.height(MiraSpace.Block))
 
-        MiraText(text = "الملف الشخصي", style = MiraType.Screen)
+        MiraText(text = stringResource(R.string.mira_profile_title), style = MiraType.Screen)
 
         Spacer(Modifier.height(MiraSpace.Block))
 

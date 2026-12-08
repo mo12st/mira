@@ -332,8 +332,8 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
                     } else {
                         0f
                     },
-                    emptyTitle = "مفيش تحميلات لسه",
-                    emptyBody = "أي فيلم أو حلقة تحمّلها هتلاقيها هنا وتشتغل من غير نت.",
+                    emptyTitle = getString(R.string.mira_downloads_empty_title),
+                    emptyBody = getString(R.string.mira_downloads_empty_body),
                     selectedCount = selected?.size ?: 0,
                     allSelected = headers.isNotEmpty() && selected?.size == headers.size,
                     onOpen = { id ->

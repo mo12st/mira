@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadResult
@@ -74,11 +75,11 @@ class HistoryFragment : Fragment() {
                 detail = listOfNotNull(entry.year?.toString(), entry.type?.name)
                     .joinToString(" · "),
                 state = when (state) {
-                    WatchType.WATCHING -> "بشاهدها"
-                    WatchType.COMPLETED -> "خلّصتها"
-                    WatchType.ONHOLD -> "موقّفها"
-                    WatchType.DROPPED -> "سيبتها"
-                    WatchType.PLANTOWATCH -> "في القائمة"
+                    WatchType.WATCHING -> stringResource(R.string.mira_watch_watching)
+                    WatchType.COMPLETED -> stringResource(R.string.mira_watch_completed)
+                    WatchType.ONHOLD -> stringResource(R.string.mira_watch_onhold)
+                    WatchType.DROPPED -> stringResource(R.string.mira_watch_dropped)
+                    WatchType.PLANTOWATCH -> stringResource(R.string.mira_watch_planned)
                     WatchType.NONE -> ""
                 },
             )

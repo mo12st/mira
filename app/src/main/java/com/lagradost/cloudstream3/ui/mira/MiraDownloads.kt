@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 
 /**
@@ -83,10 +84,10 @@ fun MiraDownloads(
                     bottom = 8.dp
                 )
         ) {
-            MiraText(text = "التحميلات", style = MiraType.Screen)
+            MiraText(text = stringResource(R.string.mira_downloads_title), style = MiraType.Screen)
             Spacer(Modifier.height(6.dp))
             MiraText(
-                text = if (selecting) "$selectedCount محدد" else usedText,
+                text = if (selecting) stringResource(R.string.mira_downloads_selected, selectedCount) else usedText,
                 style = MiraType.Meta,
             )
         }
@@ -99,15 +100,15 @@ fun MiraDownloads(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MiraPillButton(text = "حذف", onClick = onDeleteSelected)
+                MiraPillButton(text = stringResource(R.string.mira_downloads_delete), onClick = onDeleteSelected)
                 MiraPillButton(
-                    text = if (allSelected) "إلغاء تحديد الكل" else "تحديد الكل",
+                    text = if (allSelected) stringResource(R.string.mira_downloads_deselect_all) else stringResource(R.string.mira_downloads_select_all),
                     onClick = onToggleAll,
                     filled = false,
                 )
                 Spacer(Modifier.weight(1f))
                 MiraText(
-                    text = "إلغاء",
+                    text = stringResource(R.string.mira_downloads_cancel),
                     style = MiraType.Button,
                     color = MiraColors.Muted,
                     modifier = Modifier

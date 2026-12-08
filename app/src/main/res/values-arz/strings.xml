@@ -1,3 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="mira_downloads_title">التحميلات</string>
+    <string name="mira_downloads_selected">%1$d محدد</string>
+    <string name="mira_downloads_delete">حذف</string>
+    <string name="mira_downloads_select_all">تحديد الكل</string>
+    <string name="mira_downloads_deselect_all">إلغاء تحديد الكل</string>
+    <string name="mira_downloads_cancel">إلغاء</string>
+    <string name="mira_downloads_empty_title">مفيش تحميلات لسه</string>
+    <string name="mira_downloads_empty_body">أي فيلم أو حلقة تحمّلها هتلاقيها هنا وتشتغل من غير نت.</string>
+    <string name="mira_profile_title">الملف الشخصي</string>
+    <string name="mira_profile_name_hint">اكتب اسمك</string>
+    <string name="mira_profile_row_library">مكتبتي</string>
+    <string name="mira_profile_row_history">سجل المشاهدة</string>
+    <string name="mira_profile_row_settings">الإعدادات</string>
+    <string name="mira_profile_row_accounts">الحسابات</string>
+    <string name="mira_history_title">سجل المشاهدة</string>
+    <string name="mira_history_empty_title">مفيش حاجة اتفرجت عليها لسه</string>
+    <string name="mira_history_empty_body">أي فيلم أو حلقة تفتحها هتظهر هنا بآخر وقت شفتها فيه.</string>
+    <string name="mira_watch_watching">بشاهدها</string>
+    <string name="mira_watch_completed">خلّصتها</string>
+    <string name="mira_watch_onhold">موقّفها</string>
+    <string name="mira_watch_dropped">سيبتها</string>
+    <string name="mira_watch_planned">في القائمة</string>
+</resources>
