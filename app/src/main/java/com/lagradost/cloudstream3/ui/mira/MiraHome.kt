@@ -102,10 +102,14 @@ class MiraHomeActions(
 fun MiraPosterCard(
     item: MiraHomeItem,
     modifier: Modifier = Modifier,
-    width: Int = 132,
+    width: Int? = 132,
     onClick: () -> Unit = {},
 ) {
-    Column(modifier = modifier.width(width.dp).clickable(onClick = onClick)) {
+    Column(
+        modifier = modifier
+            .let { if (width != null) it.width(width.dp) else it.fillMaxWidth() }
+            .clickable(onClick = onClick)
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -490,12 +494,28 @@ fun MiraHomeScreen(
                             if (state.chips.isNotEmpty()) {
                                 Chips(state.chips, state.selectedChip, actions.onChip)
                             }
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                            // The concept's discovery is a grid led by the chips, not a rail:
+                            // three posters to the row, each one as wide as the column allows.
+                            Column(
+                                modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin),
+                                verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
                             ) {
-                                items(state.discovery) { item ->
-                                    MiraPosterCard(item, onClick = { actions.onOpen(item) })
+                                state.discovery.chunked(3).forEach { row ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                    ) {
+                                        row.forEach { item ->
+                                            Box(Modifier.weight(1f)) {
+                                                MiraPosterCard(
+                                                    item,
+                                                    width = null,
+                                                    onClick = { actions.onOpen(item) }
+                                                )
+                                            }
+                                        }
+                                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                    }
                                 }
                             }
                         }
