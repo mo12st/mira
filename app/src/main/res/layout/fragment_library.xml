@@ -156,13 +156,21 @@
         android:background="?attr/primaryBlackBackground"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <!-- The shelf screen draws the titles now; the pager stays attached but unseen so the
+             sync, sorting and random wiring keeps working exactly as it did. -->
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/viewpager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingBottom="40dp"
+            android:visibility="gone"
             tools:listitem="@layout/library_viewpager_page" />
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/library_compose"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
         <LinearLayout
             android:id="@+id/library_loading_overlay"
@@ -233,6 +241,7 @@
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/library_tab_layout"
+        android:visibility="gone"
         style="@style/Theme.Widget.Tabs"
         android:layout_width="match_parent"
         android:layout_height="40dp"

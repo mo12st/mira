@@ -57,6 +57,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
+import com.lagradost.cloudstream3.ui.mira.MiraLibrarySection
+import com.lagradost.cloudstream3.ui.mira.MiraLibrary
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.runtime.mutableStateOf
 
 const val LIBRARY_FOLDER = "library_folder"
 
@@ -95,6 +100,9 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
     private val libraryViewModel: LibraryViewModel by activityViewModels()
 
     private var toggleRandomButton = false
+
+    /** The shelf screen's content, rebuilt whenever the sync pages change. */
+    private val miraSections = mutableStateOf<List<MiraLibrarySection>>(emptyList())
 
     override fun pickLayout(): Int? =
         if (isLayout(PHONE)) R.layout.fragment_library else R.layout.fragment_library_tv
@@ -136,6 +144,26 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
     ) {
         binding.sortFab.setOnClickListener(sortChangeClickListener)
         binding.librarySort.setOnClickListener(sortChangeClickListener)
+
+        // The shelf screen itself. The TV layout has no ComposeView, so it keeps the grid.
+        binding.root.findViewById<ComposeView>(R.id.library_compose)?.apply {
+            setViewCompositionStrategy(
+                ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent {
+                MiraLibrary(
+                    sections = miraSections.value,
+                    onOpen = { item ->
+                        libraryViewModel.currentSyncApi?.syncIdName?.let { syncName ->
+                            loadLibraryItem(syncName, item.syncId, item)
+                        }
+                    },
+                    onLongPress = { item ->
+                        (activity as? MainActivity)?.loadPopup(item, load = false)
+                    },
+                )
+            }
+        }
 
         binding.libraryRoot.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)
             ?.apply {
@@ -352,6 +380,15 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     handler.removeCallbacks(startLoading)
                     val pages = resource.value
                     val showNotice = pages.all { it.items.isEmpty() }
+
+                    miraSections.value = pages.map { page ->
+                        MiraLibrarySection(
+                            title = page.title.asString(requireContext()),
+                            count = java.text.NumberFormat.getInstance()
+                                .format(page.items.size),
+                            items = page.items,
+                        )
+                    }
 
                     binding.apply {
                         libraryEmptyState.isVisible = showNotice
