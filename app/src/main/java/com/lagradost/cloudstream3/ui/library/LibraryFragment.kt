@@ -381,6 +381,11 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     val pages = resource.value
                     val showNotice = pages.all { it.items.isEmpty() }
 
+                    // The shelf screen paints an opaque background, so it has to step aside
+                    // when the designed empty state is the thing to show.
+                    binding.root.findViewById<ComposeView>(R.id.library_compose)?.isVisible =
+                        !showNotice
+
                     miraSections.value = pages.map { page ->
                         MiraLibrarySection(
                             title = page.title.asString(requireContext()),
