@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.download
 
+import android.os.Bundle
 import android.app.Activity
 import android.app.Dialog
 import android.content.ClipboardManager
@@ -324,14 +325,6 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
                 }
                 MiraDownloads(
                     rows = rows,
-                    usedText = getString(R.string.used_storage) + " " + formatShortFileSize(ctx, usedBytes),
-                    freeText = getString(R.string.free_storage) + " " + formatShortFileSize(ctx, freeBytes),
-                    appText = getString(R.string.app_storage) + " " + formatShortFileSize(ctx, appBytes),
-                    usedFraction = if (usedBytes + freeBytes > 0L) {
-                        usedBytes.toFloat() / (usedBytes + freeBytes).toFloat()
-                    } else {
-                        0f
-                    },
                     emptyTitle = getString(R.string.mira_downloads_empty_title),
                     emptyBody = getString(R.string.mira_downloads_empty_body),
                     selectedCount = selected?.size ?: 0,
@@ -358,6 +351,7 @@ class DownloadFragment : BaseFragment<FragmentDownloadsBinding>(
                         }
                     },
                     onDeleteSelected = { downloadViewModel.handleMultiDelete(ctx) },
+                    onFindSomething = { activity?.navigate(R.id.navigation_search, Bundle()) },
                     onCancelSelection = { downloadViewModel.cancelSelection() },
                     onToggleAll = {
                         if (headers.isNotEmpty() && selected?.size == headers.size) {

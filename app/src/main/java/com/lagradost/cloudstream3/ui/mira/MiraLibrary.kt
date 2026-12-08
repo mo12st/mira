@@ -360,19 +360,19 @@ private fun CardList(
                         onClick = { onOpen(item) },
                         onLongClick = { onLongPress(item) },
                     )
-                    .padding(horizontal = MiraSpace.Screen, vertical = 9.dp),
+                    .padding(horizontal = MiraSpace.Screen, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 96.dp, height = 144.dp)
+                        .size(width = 72.dp, height = 108.dp)
                         .clip(MiraShape.Poster)
                 ) {
                     MiraPoster(
                         item = item,
                         modifier = Modifier
-                            .width(96.dp)
-                            .height(144.dp)
+                            .width(72.dp)
+                            .height(108.dp)
                     )
                     if (total > 0 && done in 1 until total) {
                         MiraProgressBar(
@@ -384,7 +384,10 @@ private fun CardList(
                     }
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.Start,
+                ) {
                     MiraText(
                         text = item.name,
                         style = MiraType.CardTitle,
@@ -397,7 +400,7 @@ private fun CardList(
                             text = meta,
                             style = MiraType.Meta,
                             color = MiraToken.textSecondary,
-                            modifier = Modifier.padding(top = 5.dp),
+                            modifier = Modifier.padding(top = 4.dp),
                         )
                     }
                 }

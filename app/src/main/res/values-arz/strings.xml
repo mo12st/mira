@@ -213,4 +213,5 @@
     <string name="mira_downloads_section_active">قيد التنزيل</string>
     <string name="mira_downloads_section_done">خلصت</string>
     <string name="mira_downloads_ready">جاهز للتشغيل</string>
+    <string name="mira_downloads_empty_action">اختار حاجة تنزّلها</string>
 </resources>

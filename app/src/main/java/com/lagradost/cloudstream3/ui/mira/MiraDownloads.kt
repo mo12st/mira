@@ -65,10 +65,6 @@ data class MiraDownloadRow(
 @Composable
 fun MiraDownloads(
     rows: List<MiraDownloadRow>,
-    usedText: String,
-    freeText: String,
-    appText: String,
-    usedFraction: Float,
     emptyTitle: String,
     emptyBody: String,
     selectedCount: Int,
@@ -78,6 +74,8 @@ fun MiraDownloads(
     onDeleteSelected: () -> Unit,
     onCancelSelection: () -> Unit,
     onToggleAll: () -> Unit,
+    /** The empty state's one action: find something to download. */
+    onFindSomething: (() -> Unit)? = null,
 ) {
     val selecting = selectedCount > 0
     val active = remember(rows) { rows.filter { it.progress != null } }
@@ -139,17 +137,10 @@ fun MiraDownloads(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
-        } else {
-            StorageBlock(
-                usedText = usedText,
-                appText = appText,
-                freeText = freeText,
-                fraction = usedFraction,
-            )
         }
 
         if (rows.isEmpty()) {
-            Empty(emptyTitle = emptyTitle, emptyBody = emptyBody)
+            Empty(emptyTitle = emptyTitle, emptyBody = emptyBody, action = onFindSomething)
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -190,43 +181,6 @@ fun MiraDownloads(
                     }
                 }
             }
-        }
-    }
-}
-
-/** One full-width bar and its three figures, the way page 26 draws the phone's storage. */
-@Composable
-private fun StorageBlock(usedText: String, appText: String, freeText: String, fraction: Float) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 2.dp, bottom = 10.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(MiraColors.Graphite)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                    .background(MiraColors.Ivory)
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MiraText(text = usedText, style = MiraType.Meta, color = MiraToken.textSecondary)
-            Spacer(Modifier.width(14.dp))
-            MiraText(text = appText, style = MiraType.Meta, color = MiraToken.textSecondary)
-            Spacer(Modifier.weight(1f))
-            MiraText(text = freeText, style = MiraType.Meta, color = MiraToken.textSecondary)
         }
     }
 }
@@ -298,7 +252,7 @@ private fun DownloadRow(
 
 /** Page 27's empty state: the dashed mark and the line, nothing that pretends to be an action. */
 @Composable
-private fun Empty(emptyTitle: String, emptyBody: String) {
+private fun Empty(emptyTitle: String, emptyBody: String, action: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -354,5 +308,12 @@ private fun Empty(emptyTitle: String, emptyBody: String) {
             color = MiraToken.textSecondary,
             modifier = Modifier.padding(top = 10.dp)
         )
+        if (action != null) {
+            MiraPillButton(
+                text = stringResource(R.string.mira_downloads_empty_action),
+                onClick = action,
+                modifier = Modifier.padding(top = 18.dp),
+            )
+        }
     }
 }
