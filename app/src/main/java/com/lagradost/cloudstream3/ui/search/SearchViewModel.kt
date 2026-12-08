@@ -81,6 +81,9 @@ class SearchViewModel : ViewModel() {
     private fun snapshotSearches(): Map<String, ExpandableSearchList> =
         synchronized(expandableSearches) { LinkedHashMap(expandableSearches) }
 
+    /** The words the merged list is ranked against. */
+    private var activeQuery = ""
+
     private var currentSearchIndex = 0
     private var onGoingSearch: Job? = null
 
@@ -203,16 +206,60 @@ class SearchViewModel : ViewModel() {
         )
     }
 
+    /**
+     * One list across every source, ordered by how close each title is to what was asked for: the
+     * exact title first, then titles that start with it, then titles that contain it. A result
+     * that only matched because a source tagged it loosely is dropped rather than ranked low, and
+     * a title two sources both have is kept once.
+     */
     private fun bundleSearch(lists: MutableMap<String, ExpandableSearchList>): ExpandableSearchList {
-        if (lists.size == 1) {
-            return lists.values.first()
+        val query = activeQuery
+        val ranked = ArrayList<Pair<SearchResponse, Int>>()
+        if (query.isNotBlank()) {
+            lists.values.forEach { list ->
+                list.list.forEach { item ->
+                    titleScore(item.name, query)?.let { ranked.add(item to it) }
+                }
+            }
         }
 
-        val list = ArrayList<SearchResponse>()
-        val nestedList =
-            lists.map { it.value.list }
+        var merged = dedupe(ranked.sortedBy { it.second }.map { it.first })
 
-        // I do it this way to move the relevant search results to the top
+        if (merged.isEmpty() && query.isNotBlank()) {
+            // Nothing carries the whole query in its title. Rather than an empty page for a
+            // title spelled differently, take the ones that share a real word with it.
+            val words = query.lowercase()
+                .split(Regex("[^\\p{L}\\p{N}]+"))
+                .filter { it.length > 2 }
+            if (words.isNotEmpty()) {
+                val byWord = ArrayList<SearchResponse>()
+                lists.values.forEach { list ->
+                    list.list.forEach { item ->
+                        val name = item.name.lowercase()
+                        if (words.any { name.contains(it) }) byWord.add(item)
+                    }
+                }
+                merged = dedupe(byWord)
+            }
+        }
+
+        if (merged.isEmpty() && query.isBlank()) {
+            // No query to rank against (a source's own paging), so keep the old round robin.
+            return if (lists.size == 1) lists.values.first()
+            else ExpandableSearchList(interleave(lists), 1, false)
+        }
+
+        return ExpandableSearchList(merged, 1, false)
+    }
+
+    private fun dedupe(items: List<SearchResponse>): List<SearchResponse> {
+        val seen = HashSet<String>()
+        return items.filter { seen.add(normalizeTitle(it.name)) }
+    }
+
+    private fun interleave(lists: MutableMap<String, ExpandableSearchList>): List<SearchResponse> {
+        val list = ArrayList<SearchResponse>()
+        val nestedList = lists.map { it.value.list }
         var index = 0
         while (true) {
             var added = 0
@@ -225,8 +272,24 @@ class SearchViewModel : ViewModel() {
             if (added == 0) break
             index++
         }
+        return list
+    }
 
-        return ExpandableSearchList(list, 1, false)
+    /** Letters and digits only, so "Spider-Man" and "spiderman" are the same title. */
+    private fun normalizeTitle(value: String): String =
+        value.lowercase().filter { it.isLetterOrDigit() }
+
+    /** 0 exact, 1 starts with, 2 contains, null when the title does not carry the query at all. */
+    private fun titleScore(title: String, query: String): Int? {
+        val t = normalizeTitle(title)
+        val q = normalizeTitle(query)
+        if (t.isEmpty() || q.isEmpty()) return null
+        return when {
+            t == q -> 0
+            t.startsWith(q) -> 1
+            t.contains(q) -> 2
+            else -> null
+        }
     }
 
     private fun search(
@@ -239,6 +302,7 @@ class SearchViewModel : ViewModel() {
             val currentIndex = currentSearchIndex
             // Providers are asked for words, so stray and doubled spaces are not part of the query.
             val cleanQuery = query.trim().replace(Regex("\\s+"), " ")
+            activeQuery = cleanQuery
             if (cleanQuery.length <= 1) {
                 clearSearch()
                 return@launchSafe
