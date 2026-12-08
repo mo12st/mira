@@ -1137,4 +1137,12 @@
         <item name="android:layout_height">@dimen/download_header_progress_size</item>
         <item name="android:background">@color/playIconBackground</item>
     </style>
+
+    <!-- The selected tab's pill. Material3 would otherwise draw its own baseline container
+         colour, which is a purple-grey that has nothing to do with MIRA. -->
+    <style name="MiraNavIndicator">
+        <item name="android:color">#2EF04452</item>
+        <item name="android:width">56dp</item>
+        <item name="android:height">30dp</item>
+    </style>
 </resources>
