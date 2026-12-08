@@ -965,7 +965,7 @@
     <string name="settings_group_sync_desc">Your library and history on every device</string>
     <string name="mira_sync_title">Sync</string>
     <string name="mira_sync_body">Sign in with the same Google account on every device and MIRA keeps one library and one history between them. Only the library and watch state are sent; accounts, PINs and settings never leave the device.</string>
-    <string name="mira_sync_not_configured">This build has no Firebase project in it yet, so sync cannot connect. Nothing is lost: it switches on in the build that carries google-services.json.</string>
+    <string name="mira_sync_not_configured">Sync is not switched on in this build yet. It turns on by itself in the next one, and nothing on your device changes.</string>
     <string name="mira_sync_sign_in">Sign in with Google</string>
     <string name="mira_sync_sign_out">Sign out</string>
     <string name="mira_sync_now">Sync now</string>

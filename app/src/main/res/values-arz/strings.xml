@@ -114,8 +114,8 @@
     <string name="settings_group_sync">المزامنة</string>
     <string name="settings_group_sync_desc">مكتبتك وسجل مشاهدتك على كل الأجهزة</string>
     <string name="mira_sync_title">المزامنة</string>
-    <string name="mira_sync_body">سجّل دخول بنفس حساب جوجل على كل جهاز، وMIRA يخلي مكتبتك وسجلك واحد فيهم كلهم. اللي بيتبعت المكتبة وحالة المشاهدة بس؛ الحسابات والأرقام السريّة والإعدادات مش بتسيب الجهاز.</string>
-    <string name="mira_sync_not_configured">النسخة دي لسه مفيهاش مشروع Firebase، فالمزامنة مش هتوصل. مفيش حاجة ضايعة: بتشتغل في النسخة اللي فيها ملف google-services.json.</string>
+    <string name="mira_sync_body">سجّل دخول بنفس حساب جوجل على كل جهاز، ومكتبتك وسجل مشاهدتك يفضلوا واحد فيهم كلهم. المكتبة وحالة المشاهدة بس اللي بتتبعت؛ الحسابات والأرقام السريّة والإعدادات مش بتسيب الجهاز.</string>
+    <string name="mira_sync_not_configured">المزامنة مش متفعّلة في النسخة دي لسه. بتشتغل لوحدها في النسخة اللي بعدها، ومفيش حاجة بتتغير على جهازك.</string>
     <string name="mira_sync_sign_in">دخول بحساب جوجل</string>
     <string name="mira_sync_sign_out">خروج</string>
     <string name="mira_sync_now">زامن دلوقتي</string>

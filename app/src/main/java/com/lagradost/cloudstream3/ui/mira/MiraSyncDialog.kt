@@ -10,6 +10,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -199,11 +200,16 @@ fun MiraSyncDialog(onDismiss: () -> Unit) {
                 MiraText(text = text, style = MiraType.Meta, color = MiraColors.Muted)
             }
 
-                Spacer(Modifier.height(20.dp))
-                MiraPillButton(
+                Spacer(Modifier.height(16.dp))
+                MiraText(
                     text = stringResource(R.string.mira_sync_close),
-                    filled = false,
-                    onClick = onDismiss,
+                    style = MiraType.Button,
+                    color = MiraColors.Muted,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clip(MiraShape.Pill)
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                 )
             }
         }
