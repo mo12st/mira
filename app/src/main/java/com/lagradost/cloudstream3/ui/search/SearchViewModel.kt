@@ -249,7 +249,31 @@ class SearchViewModel : ViewModel() {
             else ExpandableSearchList(interleave(lists), 1, false)
         }
 
+        rememberSources(lists)
         return ExpandableSearchList(merged, 1, false)
+    }
+
+    /**
+     * The card names every source that has the title. The list is keyed by the url the card
+     * opens, which belongs to one source, so the names are gathered per title and filed under
+     * the first url that carries it.
+     */
+    private fun rememberSources(lists: MutableMap<String, ExpandableSearchList>) {
+        MiraSearchSources.clear()
+        val urlByTitle = HashMap<String, String>()
+        val namesByTitle = HashMap<String, MutableList<String>>()
+        lists.forEach { (provider, expandable) ->
+            expandable.list.forEach { item ->
+                val key = normalizeTitle(item.name)
+                if (key.isEmpty()) return@forEach
+                urlByTitle.getOrPut(key) { item.url }
+                val names = namesByTitle.getOrPut(key) { mutableListOf() }
+                if (!names.contains(provider)) names.add(provider)
+            }
+        }
+        namesByTitle.forEach { (key, names) ->
+            MiraSearchSources.remember(urlByTitle[key], names)
+        }
     }
 
     private fun dedupe(items: List<SearchResponse>): List<SearchResponse> {
