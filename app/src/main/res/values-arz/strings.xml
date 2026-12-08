@@ -112,6 +112,8 @@
     <string name="mira_accounts_subtitle">كل حساب له قائمته وسجل مشاهدته ومساره</string>
     <string name="mira_account_current">الحساب الحالي</string>
     <string name="settings_group_sync">المزامنة</string>
+    <string name="mira_search_empty">مفيش نتائج لـ "%1$s". جرّب كلمة تانية، أو فعّل مصدر عنده اللي بتدور عليه.</string>
+    <string name="mira_search_failed">المصادر ما ردّتش دلوقتي. جرّب تاني.</string>
     <string name="settings_group_sync_desc">مكتبتك وسجل مشاهدتك على كل الأجهزة</string>
     <string name="mira_sync_title">المزامنة</string>
     <string name="mira_sync_body">سجّل دخول بنفس حساب جوجل على كل جهاز، ومكتبتك وسجل مشاهدتك يفضلوا واحد فيهم كلهم. المكتبة وحالة المشاهدة بس اللي بتتبعت؛ الحسابات والأرقام السريّة والإعدادات مش بتسيب الجهاز.</string>

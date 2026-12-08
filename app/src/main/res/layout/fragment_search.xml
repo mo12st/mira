@@ -148,6 +148,21 @@
         android:visibility="gone"
         tools:listitem="@layout/homepage_parent" />
 
+    <TextView
+        android:id="@+id/search_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:fontFamily="@font/cairo"
+        android:gravity="center"
+        android:lineSpacingExtra="6dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:textColor="#B3F2EEEE"
+        android:textSize="16sp"
+        android:visibility="gone"
+        tools:text="Nothing found for that word" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/search_history_recycler"
         android:layout_width="match_parent"

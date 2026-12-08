@@ -664,6 +664,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                         searchViewModel.fetchSuggestions(newText)
                     }
                 }
+                showSearchMessage(null)
                 binding.apply {
                     searchHistoryRecycler.isVisible = showHistory
                     searchMasterRecycler.isVisible = !showHistory && isAdvancedSearch
@@ -681,25 +682,36 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 is Resource.Success -> {
                     it.value.let { data ->
                         val list = data.list
-                        if (list.isNotEmpty()) {
-                            (binding.searchAutofitResults.adapter as? SearchAdapter)?.submitList(
-                                list
-                            )
-                        }
+                        (binding.searchAutofitResults.adapter as? SearchAdapter)?.submitList(
+                            list
+                        )
+                        // An answer that carries nothing is still an answer: say so instead of
+                        // leaving the page black with no words on it.
+                        showSearchMessage(
+                            if (list.isEmpty()) {
+                                getString(
+                                    R.string.mira_search_empty,
+                                    binding.mainSearch.query.toString().trim()
+                                )
+                            } else {
+                                null
+                            }
+                        )
                     }
                     searchExitIcon?.alpha = 1f
                     binding.searchLoadingBar.alpha = 0f
                 }
 
                 is Resource.Failure -> {
-                    // Toast.makeText(activity, "Server error", Toast.LENGTH_LONG).show()
                     searchExitIcon?.alpha = 1f
                     binding.searchLoadingBar.alpha = 0f
+                    showSearchMessage(getString(R.string.mira_search_failed))
                 }
 
                 is Resource.Loading -> {
                     searchExitIcon?.alpha = 0f
                     binding.searchLoadingBar.alpha = 1f
+                    showSearchMessage(null)
                 }
             }
         }
@@ -942,6 +954,14 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         }
 
         searchViewModel.updateHistory()
+    }
+
+    /** The page always says something: an empty answer is not a black screen. */
+    private fun showSearchMessage(message: String?) {
+        binding?.searchEmptyState?.apply {
+            isVisible = message != null
+            text = message ?: ""
+        }
     }
 
     /** Two sources spell the same title differently by case and spaces, nothing more. */
