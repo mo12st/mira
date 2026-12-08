@@ -14,25 +14,26 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lagradost.cloudstream3.syncproviders.SyncAPI
 
-/**
- * One library list as the shelf screen needs it: the list's own name, how many titles it holds,
- * and the titles. The fragment builds these from the sync pages so the screen never reaches into
- * the sync providers itself.
- */
+/** One library list as the shelf screen needs it. */
 data class MiraLibrarySection(
     val title: String,
     val count: String,
@@ -40,38 +41,70 @@ data class MiraLibrarySection(
 )
 
 /**
+ * Everything the screen needs, so it draws its own loading, failure and empty states instead of
+ * leaving a blank page behind an overlay.
+ */
+data class MiraLibraryState(
+    val loading: Boolean = false,
+    val error: String? = null,
+    val sections: List<MiraLibrarySection> = emptyList(),
+    val emptyTitle: String = "",
+    val emptyBody: String = "",
+)
+
+/**
  * مكتبتي: the saved titles as shelves, one shelf per library list, which is how the identity
- * document draws every list of titles (page 16, الرئيسية: رفوف). Every card carries the source
- * name under the title, because the document repeats that requirement on every screen that shows
- * a title. Red stays out of here: nothing on this screen is an action.
+ * document draws every list of titles. Every card carries the source name under the title.
+ * Red stays out of here: nothing on this screen is an action.
  */
 @Composable
 fun MiraLibrary(
-    sections: List<MiraLibrarySection>,
+    state: MiraLibraryState,
+    title: String,
     onOpen: (SyncAPI.LibraryItem) -> Unit,
     onLongPress: (SyncAPI.LibraryItem) -> Unit,
 ) {
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MiraColors.Obsidian),
-        contentPadding = PaddingValues(bottom = MiraSpace.Bottom),
+            .background(MiraColors.Obsidian)
     ) {
-        items(sections) { section ->
-            MiraSectionHeader(title = section.title, trailing = section.count)
-            LazyRow(
-                contentPadding = PaddingValues(
-                    start = MiraSpace.Screen,
-                    end = MiraSpace.Screen
-                ),
-                horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
+        MiraText(
+            text = title,
+            style = MiraType.Screen,
+            modifier = Modifier.padding(
+                start = MiraSpace.Screen,
+                end = MiraSpace.Screen,
+                top = 18.dp,
+                bottom = 4.dp
+            )
+        )
+
+        when {
+            state.error != null -> Message(state.emptyTitle, state.error)
+            state.sections.isEmpty() && state.loading -> Loading()
+            state.sections.isEmpty() -> Message(state.emptyTitle, state.emptyBody)
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = MiraSpace.Bottom),
             ) {
-                items(section.items, key = { it.syncId }) { item ->
-                    MiraLibraryCard(
-                        item = item,
-                        onOpen = { onOpen(item) },
-                        onLongPress = { onLongPress(item) },
-                    )
+                items(state.sections) { section ->
+                    MiraSectionHeader(title = section.title, trailing = section.count)
+                    LazyRow(
+                        contentPadding = PaddingValues(
+                            start = MiraSpace.Screen,
+                            end = MiraSpace.Screen
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
+                    ) {
+                        items(section.items, key = { it.syncId }) { item ->
+                            MiraLibraryCard(
+                                item = item,
+                                onOpen = { onOpen(item) },
+                                onLongPress = { onLongPress(item) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -113,5 +146,93 @@ private fun MiraLibraryCard(
             }
         }
         MiraPosterTitle(text = item.name, sub = item.apiName)
+    }
+}
+
+/**
+ * The shelf while the library is still coming in: the same bones as a real shelf, quiet blocks,
+ * never a spinner and never a grey grid. It scrolls like the shelf does, so the last block peeks
+ * at the edge exactly the way a real card does.
+ */
+@Composable
+private fun Loading() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .padding(start = MiraSpace.Screen, top = MiraSpace.Block)
+                .width(96.dp)
+                .height(16.dp)
+                .clip(MiraShape.Pill)
+                .background(MiraColors.Graphite)
+        )
+        LazyRow(
+            modifier = Modifier.padding(top = 12.dp),
+            contentPadding = PaddingValues(horizontal = MiraSpace.Screen),
+            horizontalArrangement = Arrangement.spacedBy(MiraSpace.RailGap),
+            userScrollEnabled = false,
+        ) {
+            items(3) {
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .width(CardWidth)
+                            .height(CardHeight)
+                            .clip(MiraShape.Poster)
+                            .background(MiraColors.Graphite)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 10.dp)
+                            .width(88.dp)
+                            .height(12.dp)
+                            .clip(MiraShape.Pill)
+                            .background(MiraColors.Graphite)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .width(52.dp)
+                            .height(10.dp)
+                            .clip(MiraShape.Pill)
+                            .background(MiraColors.Graphite)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The designed empty state and the failure state, both on the same bones. */
+@Composable
+private fun Message(title: String?, body: String?) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MiraColors.Graphite)
+        )
+        if (!title.isNullOrBlank()) {
+            MiraText(
+                text = title,
+                style = MiraType.HeroSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 20.dp)
+            )
+        }
+        if (!body.isNullOrBlank()) {
+            MiraText(
+                text = body,
+                style = MiraType.Body,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+        }
     }
 }

@@ -59,6 +59,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import com.lagradost.cloudstream3.ui.mira.MiraLibrarySection
 import com.lagradost.cloudstream3.ui.mira.MiraLibrary
+import com.lagradost.cloudstream3.ui.mira.MiraLibraryState
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.runtime.mutableStateOf
@@ -101,8 +102,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
     private var toggleRandomButton = false
 
-    /** The shelf screen's content, rebuilt whenever the sync pages change. */
-    private val miraSections = mutableStateOf<List<MiraLibrarySection>>(emptyList())
+    /** The shelf screen's whole state, so the page never shows a blank behind an overlay. */
+    private val miraLibraryState = mutableStateOf(MiraLibraryState(loading = true))
 
     override fun pickLayout(): Int? =
         if (isLayout(PHONE)) R.layout.fragment_library else R.layout.fragment_library_tv
@@ -146,13 +147,15 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         binding.librarySort.setOnClickListener(sortChangeClickListener)
 
         // The shelf screen itself. The TV layout has no ComposeView, so it keeps the grid.
-        binding.root.findViewById<ComposeView>(R.id.library_compose)?.apply {
+        val shelf = binding.root.findViewById<ComposeView>(R.id.library_compose)
+        shelf?.apply {
             setViewCompositionStrategy(
                 ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
             )
             setContent {
                 MiraLibrary(
-                    sections = miraSections.value,
+                    state = miraLibraryState.value,
+                    title = getString(R.string.library_title),
                     onOpen = { item ->
                         libraryViewModel.currentSyncApi?.syncIdName?.let { syncName ->
                             loadLibraryItem(syncName, item.syncId, item)
@@ -353,14 +356,15 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             searchBar.setExpanded(true)
         }
 
+        // The phone layout draws its own loading state inside the shelf, so the legacy grid
+        // overlay must never come up over it. The TV layout has no shelf and keeps it.
         val startLoading = Runnable {
-            binding.apply {
+            if (shelf == null) binding.apply {
                 gridview.numColumns = root.context.getSpanCount()
                 gridview.adapter =
                     context?.let { LoadingPosterAdapter(it, 6 * 3) }
                 libraryLoadingOverlay.isVisible = true
                 libraryLoadingShimmer.startShimmer()
-                libraryEmptyState.isVisible = false
             }
         }
 
@@ -381,29 +385,29 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     val pages = resource.value
                     val showNotice = pages.all { it.items.isEmpty() }
 
-                    // The shelf screen paints an opaque background, so it has to step aside
-                    // when the designed empty state is the thing to show.
-                    binding.root.findViewById<ComposeView>(R.id.library_compose)?.isVisible =
-                        !showNotice
-
-                    miraSections.value = pages.map { page ->
-                        MiraLibrarySection(
-                            title = page.title.asString(requireContext()),
-                            count = java.text.NumberFormat.getInstance()
-                                .format(page.items.size),
-                            items = page.items,
-                        )
-                    }
+                    miraLibraryState.value = MiraLibraryState(
+                        loading = false,
+                        // An empty library gets the designed empty state, not shelf headers
+                        // counting zero.
+                        sections = if (showNotice) emptyList() else pages
+                            .filter { it.items.isNotEmpty() }
+                            .map { page ->
+                                MiraLibrarySection(
+                                    title = page.title.asString(requireContext()),
+                                    count = java.text.NumberFormat.getInstance()
+                                        .format(page.items.size),
+                                    items = page.items,
+                                )
+                            },
+                        emptyTitle = getString(R.string.library_empty_title),
+                        emptyBody = getString(
+                            if (libraryViewModel.availableApiNames.size > 1)
+                                R.string.empty_library_logged_in_message
+                            else R.string.empty_library_no_accounts_message
+                        ),
+                    )
 
                     binding.apply {
-                        libraryEmptyState.isVisible = showNotice
-                        if (showNotice) {
-                            if (libraryViewModel.availableApiNames.size > 1) {
-                                emptyListTextview.setText(R.string.empty_library_logged_in_message)
-                            } else {
-                                emptyListTextview.setText(R.string.empty_library_no_accounts_message)
-                            }
-                        }
 
                         (viewpager.adapter as? ViewpagerAdapter)?.submitList(pages.map {
                             it.copy(
@@ -411,7 +415,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                             )
                         })
                         //fix focus on the viewpager itself
-                        (viewpager.getChildAt(0) as RecyclerView).apply {
+                        (viewpager.getChildAt(0) as? RecyclerView)?.apply {
                             tag = "tv_no_focus_tag"
                             //isFocusable = false
                         }
@@ -505,11 +509,17 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                 }
 
                 is Resource.Loading -> {
+                    miraLibraryState.value = miraLibraryState.value.copy(loading = true)
                     // Only start loading after 200ms to prevent loading cached lists
                     handler.postDelayed(startLoading, 200)
                 }
 
                 is Resource.Failure -> {
+                    miraLibraryState.value = MiraLibraryState(
+                        loading = false,
+                        error = resource.errorString,
+                        emptyTitle = getString(R.string.library_error_title),
+                    )
                     stopLoading.run()
                     // No user indication it failed :(
                     // TODO
