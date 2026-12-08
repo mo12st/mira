@@ -158,11 +158,9 @@ private val BottomSpace = MiraSpace.Bottom
 
 @Composable
 fun HomeLayoutScreen(state: HomeComposeState, actions: HomeComposeActions) {
-    when (state.layout) {
-        HomeLayout.SPOTLIGHT -> MiraHome(state, actions)
-        HomeLayout.GRID -> GridHome(state, actions)
-        HomeLayout.SHELVES -> ShelvesHome(state, actions)
-    }
+    // MIRA has one Home screen. The grid and shelves variants stay in this file, unreachable,
+    // so nothing can swap the Home screen's form.
+    MiraHome(state, actions)
 }
 
 // ---------- shared pieces ----------

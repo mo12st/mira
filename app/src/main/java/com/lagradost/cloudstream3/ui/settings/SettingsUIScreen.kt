@@ -138,32 +138,6 @@ object SettingsUIScreen : SearchableSettings {
                             }
                             return@ListPreference false
                         }),
-                    Preference.PreferenceItem.ListPreference(
-                        preference = settings.ui.layout,
-                        icon = painterResource(R.drawable.responsive_layout_24px),
-                        title = stringResource(R.string.app_layout),
-                        entries = integerArrayResource(R.array.app_layout_values).zip(
-                            stringArrayResource(R.array.app_layout)
-                        ).toMap().toPersistentMap(),
-                        onValueChanged = { newValue ->
-                            settings.ui.layout.set(newValue) // We need to set before we recreate
-                            safe {
-                                activity?.updateTv()
-                                activity?.recreate()
-                            }
-                            return@ListPreference false
-                        }),
-                    Preference.PreferenceItem.ListPreference(
-                        preference = settings.ui.homeLayout,
-                        icon = painterResource(R.drawable.home_icon_outline_24),
-                        title = stringResource(R.string.home_layout_settings),
-                        subtitle = stringResource(R.string.home_layout_settings_des),
-                        entries = mapOf(
-                            0 to stringResource(R.string.home_layout_spotlight),
-                            1 to stringResource(R.string.home_layout_grid),
-                            2 to stringResource(R.string.home_layout_shelves),
-                        ).toPersistentMap(),
-                    ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = settings.ui.hideWeakTitles,
                         title = stringResource(R.string.hide_weak_titles_settings),
