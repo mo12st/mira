@@ -897,7 +897,7 @@
     <string name="mira_episode_short">حلقة %1$d</string>
     <string name="mira_watched">تمت المشاهدة</string>
     <string name="mira_min">%1$d دقيقة</string>
-    <string name="mira_continue_ep">متابعة %1$s · %2$s</string>
+    <string name="mira_continue_ep">متابعة %1$s</string>
     <string name="mira_more_like_this">أعمال مشابهة</string>
     <string name="mira_share_action">مشاركة</string>
     <string name="mira_season_n">الموسم %1$d</string>

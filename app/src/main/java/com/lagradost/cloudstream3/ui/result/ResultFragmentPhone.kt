@@ -1602,11 +1602,13 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         val resumeEpisode = episodesMarked.firstOrNull { it.current }
         val primaryLabel = when {
             movie != null -> ctx.getString(R.string.mira_play)
-            resumeEpisode != null -> ctx.getString(
-                R.string.mira_continue_ep,
-                "S" + (episodes.firstOrNull { it.id == resumeEpisode.id }?.season ?: 1),
-                "E" + resumeEpisode.number
-            )
+            resumeEpisode != null -> {
+                // The episode mark stays left to right inside an Arabic label, or bidi moves it
+                // to the wrong end of the sentence.
+                val seasonNo = episodes.firstOrNull { it.id == resumeEpisode.id }?.season ?: 1
+                val mark = "\u2066S" + seasonNo + " · E" + resumeEpisode.number + "\u2069"
+                ctx.getString(R.string.mira_continue_ep, mark)
+            }
             episodesMarked.isNotEmpty() -> ctx.getString(R.string.mira_play)
             else -> ctx.getString(R.string.mira_play)
         }
@@ -1680,7 +1682,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             },
             selectedSeason = viewModel.selectedSeasonIndex.value ?: 0,
             episodes = episodesMarked,
-            episodesLabel = if (episodesMarked.isNotEmpty()) ctx.getString(R.string.episode) else null,
+            episodesLabel = null,
             similar = similar,
             similarLabel = ctx.getString(R.string.mira_more_like_this),
             loading = page == null && episodesRes == null && movie == null,
