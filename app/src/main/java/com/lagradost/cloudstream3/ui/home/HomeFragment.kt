@@ -28,6 +28,7 @@ import androidx.core.net.toUri
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -45,6 +46,11 @@ import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
+import com.lagradost.cloudstream3.ui.mira.MiraHomeActions
+import com.lagradost.cloudstream3.ui.mira.MiraHomeItem
+import com.lagradost.cloudstream3.ui.mira.MiraHomeRail
+import com.lagradost.cloudstream3.ui.mira.MiraHomeScreen
+import com.lagradost.cloudstream3.ui.mira.MiraHomeState
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
 import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
@@ -693,7 +699,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             )
         }
 
-        val resume = homeComposeState.resume.map { r ->
+        val resume = homeComposeState.resume.mapNotNull { source ->
+            val r = source as? DataStoreHelper.ResumeWatchingResult ?: return@mapNotNull null
             val key = keyOf(r)
             miraLookup[key] = r
             val left = r.watchPos?.let { p ->
