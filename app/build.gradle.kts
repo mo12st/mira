@@ -22,11 +22,6 @@ configurations.configureEach {
     exclude(group = "com.google.firebase", module = "protolite-well-known-types")
 }
 
-val firebaseConfigured = file("google-services.json").exists()
-if (firebaseConfigured) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 val javaTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())
 
 abstract class GenerateGitHashTask : DefaultTask() {
@@ -236,8 +231,8 @@ android {
 }
 
 dependencies {
-    // Sync: Firebase is present in every build, but does nothing until google-services.json
-    // is added and the app is signed in.
+    // Sync: the libraries are always in the tree, and they only do anything once the project's
+    // values are present (CI writes them from a secret) and someone signs in.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)

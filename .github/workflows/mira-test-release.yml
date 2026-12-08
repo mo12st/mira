@@ -37,7 +37,30 @@ jobs:
             echo "GOOGLE_SERVICES_JSON_B64 is not set, so this build would have sync switched off"
             exit 1
           fi
-          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > "$RUNNER_TEMP/google-services.json"
+          J="$RUNNER_TEMP/google-services.json"
+          APP_ID=$(jq -r '.client[0].client_info.mobilesdk_app_id' "$J")
+          API_KEY=$(jq -r '.client[0].api_key[0].current_key' "$J")
+          PROJECT=$(jq -r '.project_info.project_id' "$J")
+          SENDER=$(jq -r '.project_info.project_number' "$J")
+          BUCKET=$(jq -r '.project_info.storage_bucket' "$J")
+          WEB=$(jq -r '[.client[0].oauth_client[] | select(.client_type == 3)][0].client_id' "$J")
+          if [ -z "$APP_ID" ] || [ -z "$API_KEY" ] || [ -z "$WEB" ]; then
+            echo "the Firebase config is missing the app id, the API key or the web client"
+            exit 1
+          fi
+          {
+            echo '<?xml version="1.0" encoding="utf-8"?>'
+            echo '<resources>'
+            echo "  <string name=\"google_app_id\" translatable=\"false\">$APP_ID</string>"
+            echo "  <string name=\"google_api_key\" translatable=\"false\">$API_KEY</string>"
+            echo "  <string name=\"project_id\" translatable=\"false\">$PROJECT</string>"
+            echo "  <string name=\"gcm_defaultSenderId\" translatable=\"false\">$SENDER</string>"
+            echo "  <string name=\"google_storage_bucket\" translatable=\"false\">$BUCKET</string>"
+            echo "  <string name=\"default_web_client_id\" translatable=\"false\">$WEB</string>"
+            echo '</resources>'
+          } > app/src/main/res/values/mira_firebase.xml
+          echo "Firebase values written for $PROJECT"
 
       - name: Restore the pinned signing key
         env:

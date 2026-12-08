@@ -226,3 +226,6 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 # End of https://www.toptal.com/developers/gitignore/api/kotlin,java,android,androidstudio,visualstudiocode
+
+# generated at build time from GOOGLE_SERVICES_JSON_B64
+app/src/main/res/values/mira_firebase.xml
