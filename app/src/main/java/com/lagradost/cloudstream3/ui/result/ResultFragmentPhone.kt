@@ -1616,7 +1616,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             val downloadButton = if (episodes.isNotEmpty()) {
                 resultBinding?.resultBatchDownloadButton
             } else {
-                binding.root.findViewById<View?>(R.id.result_download_movie)
+                view?.findViewById<View?>(R.id.result_download_movie)
             }
             if (downloadButton != null) {
                 add(
@@ -1646,7 +1646,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     ) { loadTrailer() }
                 )
             }
-            binding.root.findViewById<View?>(R.id.result_share)?.let { share ->
+            view?.findViewById<View?>(R.id.result_share)?.let { share ->
                 add(
                     MiraDetailsAction(
                         label = ctx.getString(R.string.mira_share_action),
