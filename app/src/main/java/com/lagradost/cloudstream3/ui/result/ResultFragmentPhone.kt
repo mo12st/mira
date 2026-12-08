@@ -121,7 +121,7 @@ import kotlin.math.roundToInt
  * rest of the app; this switch is what puts it on screen, so a build cannot surprise anyone with a
  * details page nobody has looked at on a phone yet.
  */
-private const val MIRA_DETAILS_SHOWN = false
+private const val MIRA_DETAILS_SHOWN = true
 
 open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     BindingCreator.Inflate(FragmentResultSwipeBinding::inflate)
