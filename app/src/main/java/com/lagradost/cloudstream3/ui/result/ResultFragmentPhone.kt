@@ -36,6 +36,7 @@ import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.LoadResponse
+import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.MainActivity.Companion.afterPluginsLoadedEvent
 import com.mira.app.R
 import com.lagradost.cloudstream3.Score
@@ -385,6 +386,50 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
         resultBinding?.resultMetaSite?.setOnClickListener {
             view?.context?.openBrowser(url)
+        }
+    }
+
+    /**
+     * When the chosen source cannot load a title, look for the same title on the
+     * other installed sources and open the first one that can serve it. Says so
+     * in a toast instead of switching silently, and never chains on the same title.
+     */
+    private fun failoverToAnotherSource(title: String, fromApi: String) {
+        val cleanTitle = title.trim()
+        if (cleanTitle.isBlank()) return
+        if (!failoverAttempts.add(fromApi + "|" + cleanTitle.lowercase())) return
+        ioSafe {
+            val wanted = cleanTitle.lowercase()
+            for (api in APIHolder.allProviders) {
+                if (api.name == fromApi) continue
+                val results = try {
+                    api.search(cleanTitle)
+                } catch (t: Throwable) {
+                    logError(t)
+                    null
+                } ?: continue
+                val match = results.firstOrNull {
+                    it.name.trim().lowercase() == wanted && it.url.isNotBlank()
+                } ?: continue
+                val loaded = try {
+                    api.load(match.url)
+                } catch (t: Throwable) {
+                    logError(t)
+                    null
+                }
+                val response = (loaded as? Resource.Success<*>)?.value as? LoadResponse ?: continue
+                if (response.comingSoon) continue
+                val ctx = activity ?: return@ioSafe
+                ctx.runOnUiThread {
+                    Toast.makeText(
+                        ctx,
+                        ctx.getString(R.string.mira_failover_message, fromApi, api.name),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    (ctx as? MainActivity)?.loadPopup(match)
+                }
+                return@ioSafe
+            }
         }
     }
 
@@ -1071,6 +1116,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 (data as? Resource.Failure)?.let { data ->
                     @SuppressLint("SetTextI18n")
                     resultErrorText.text = storedData.url.plus("\n") + data.errorString
+                    failoverToAnotherSource(storedData.name, storedData.apiName)
                 }
 
                 binding.resultBookmarkFab.isVisible = data is Resource.Success
@@ -1519,5 +1565,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 recommendationBinding?.resultRecommendationsFilterButton?.isVisible = false
             }
         }
+    }
+
+    companion object {
+        private val failoverAttempts = mutableSetOf<String>()
     }
 }

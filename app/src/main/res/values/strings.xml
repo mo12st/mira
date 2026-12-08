@@ -988,4 +988,5 @@
     <string name="setup_media_music_desc">Concerts and songs</string>
     <string name="library_title">My library</string>
     <string name="library_empty_title">Nothing saved yet</string>
+    <string name="mira_failover_message">%1$s could not load this title, so it was opened from %2$s.</string>
 </resources>

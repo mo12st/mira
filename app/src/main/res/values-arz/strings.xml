@@ -142,4 +142,5 @@
     <string name="library_empty_title">مفيش حاجة محفوظة لسه</string>
     <string name="empty_library_no_accounts_message">التطبيق بيجمع لك الأفلام والمسلسلات والأنمي في مكان واحد، والإضافات بتوصلك للمحتوى من المصادر اللي بتختارها.\n\nادخل على حساب مكتبة، أو ضيف حاجة لمكتبتك المحلية.</string>
     <string name="empty_library_logged_in_message">اللستة دي فاضية. جرّب واحدة تانية.</string>
+    <string name="mira_failover_message">المصدر %1$s مش عارف يفتح العنوان ده، ففتحناه من %2$s.</string>
 </resources>
