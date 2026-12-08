@@ -1148,6 +1148,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                         QualityFilter.filterSections(sections, ratingSource)
                                     homeComposeState.sections = filtered
                                     homeComposeState.screenState = screenStateFor(filtered.isEmpty())
+                                    // Without this the page sat on its skeleton forever whenever
+                                    // the quality filter was on.
+                                    publishMiraHome(filtered, homeComposeState.screenState)
                                 }
                             } else {
                                 homeComposeState.sections = sections
