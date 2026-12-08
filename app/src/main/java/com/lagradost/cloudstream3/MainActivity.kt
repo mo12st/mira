@@ -566,7 +566,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // The bottom bar is the only navigation form. The rail stays in the layout for the
             // planned TV mode and is never shown, whatever the device reports.
             navRailView.isVisible = false
-            navView.isVisible = isNavVisible
+            // nav_view is only the wiring for the menu and the selection; on a phone the pill
+            // is the bar, and showing the stock one as well drew its icons and indicator
+            // underneath the pill.
+            navView.isVisible = if (isLayout(PHONE)) false else isNavVisible
             // The pill is the tab bar, so it follows the same rule as the stock bar it replaced:
             // it has no business on a pushed screen (details, player, quick search), where the
             // content should run to the bottom edge.
@@ -591,8 +594,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_download_child,
                     R.id.navigation_download_queue
                 ) -> {
-                    navRailView.menu.findItem(R.id.navigation_downloads).isChecked = true
-                    navView.menu.findItem(R.id.navigation_downloads).isChecked = true
+                    // Downloads is a tab inside Library, so Library is the tab that stays lit.
+                    navRailView.menu.findItem(R.id.navigation_library)?.isChecked = true
+                    navView.menu.findItem(R.id.navigation_library)?.isChecked = true
                 }
 
                 in listOf(
@@ -609,9 +613,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                     R.id.navigation_settings_plugins,
                     R.id.navigation_test_providers
                 ) -> {
-                    // Settings is not in the bar any more; it is reached from the profile row.
-                    navRailView.menu.findItem(R.id.navigation_settings)?.isChecked = true
-                    navView.menu.findItem(R.id.navigation_settings)?.isChecked = true
+                    // Settings lives under You, so You is the tab that stays lit.
+                    navRailView.menu.findItem(R.id.navigation_profile)?.isChecked = true
+                    navView.menu.findItem(R.id.navigation_profile)?.isChecked = true
                 }
             }
         }
@@ -1746,6 +1750,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 b.navBarCompose.visibility = android.view.View.GONE
                 b.navView.visibility = android.view.View.VISIBLE
                 return@let
+            }
+            // The inset comes from the window at the view level: the stock bar proves it arrives
+            // here, while Compose's own navigationBars inset resolves to zero in this view.
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
+                val reported = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                ).bottom
+                // Never inside the system navigation area, even when the window reports zero:
+                // 24dp is the smallest safe floor on a gesture phone.
+                val floor = (24 * view.resources.displayMetrics.density).toInt()
+                view.updatePadding(bottom = maxOf(reported, floor))
+                androidx.core.view.WindowInsetsCompat.CONSUMED
             }
             val barMenu = b.navView.menu
             val barItems = (0 until barMenu.size()).map { index ->

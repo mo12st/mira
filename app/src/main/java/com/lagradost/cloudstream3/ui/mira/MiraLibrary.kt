@@ -25,6 +25,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
+import com.lagradost.cloudstream3.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,22 +66,39 @@ fun MiraLibrary(
     title: String,
     onOpen: (SyncAPI.LibraryItem) -> Unit,
     onLongPress: (SyncAPI.LibraryItem) -> Unit,
+    /** Downloads is a tab inside Library, so the shelf carries the way in. */
+    onDownloads: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MiraColors.Obsidian)
     ) {
-        MiraText(
-            text = title,
-            style = MiraType.Screen,
-            modifier = Modifier.padding(
-                start = MiraSpace.Screen,
-                end = MiraSpace.Screen,
-                top = 18.dp,
-                bottom = 4.dp
-            )
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = MiraSpace.Screen,
+                    end = MiraSpace.Screen,
+                    top = 18.dp,
+                    bottom = 4.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            MiraText(text = title, style = MiraType.Screen)
+            if (onDownloads != null) {
+                MiraText(
+                    text = stringResource(R.string.title_downloads),
+                    style = MiraTypeTokens.Tab,
+                    color = MiraToken.textSecondary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onDownloads)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
 
         when {
             state.error != null -> Message(state.emptyTitle, state.error)

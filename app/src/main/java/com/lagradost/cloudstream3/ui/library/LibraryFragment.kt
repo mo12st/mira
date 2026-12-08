@@ -164,6 +164,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     onLongPress = { item ->
                         (activity as? MainActivity)?.loadPopup(item, load = false)
                     },
+                    onDownloads = { activity?.navigate(R.id.navigation_downloads, Bundle()) },
                 )
             }
         }

@@ -891,6 +891,9 @@
     <string name="home_menu_reload">Reload</string>
     <string name="home_continue">Continue</string>
     <string name="home_continue_episode">Continue \u00b7 Episode %1$d</string>
+    <string name="home_error_title">Home did not load</string>
+    <string name="home_error_body">The source did not answer. Check the connection and try again.</string>
+    <string name="home_error_retry">Try again</string>
     <string name="home_empty_no_source_title">No source yet</string>
     <string name="home_empty_no_source_body">MIRA shows what your sources publish. Add one to start.</string>
     <string name="home_empty_add_source">Add a source</string>
@@ -992,4 +995,6 @@
     <string name="library_empty_title">Nothing saved yet</string>
     <string name="library_error_title">Could not load your library</string>
     <string name="mira_failover_message">%1$s could not load this title, so it was opened from %2$s.</string>
+    <string name="title_you">You</string>
+    <string name="title_library_tab">Library</string>
 </resources>

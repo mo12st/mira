@@ -113,7 +113,7 @@ class HomeSection(
 )
 
 /** What the screen knows before it can draw any rows. */
-enum class HomeScreenState { READY, NO_SOURCE, EMPTY_SOURCE }
+enum class HomeScreenState { READY, LOADING, ERROR, NO_SOURCE, EMPTY_SOURCE }
 
 /** State the fragment writes to. The Compose screen reads it and recomposes. */
 class HomeComposeState {
@@ -340,6 +340,73 @@ private fun WideRail(section: HomeSection, actions: HomeComposeActions) {
 
 /** Nothing real to show: one line of explanation and one red action. */
 @Composable
+/** The Home skeleton: the page's own shapes in Graphite, no shimmer and no stock placeholder. */
+@Composable
+private fun HomeSkeleton() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp)
+                .clip(MiraShape.Card)
+                .background(Graphite)
+        )
+        repeat(2) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .width(120.dp)
+                        .height(14.dp)
+                        .clip(MiraShape.Card)
+                        .background(Graphite)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    repeat(3) {
+                        Box(
+                            modifier = Modifier
+                                .width(104.dp)
+                                .height(156.dp)
+                                .clip(MiraShape.Poster)
+                                .background(Graphite)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A source that did not answer, with the one action that can help. */
+@Composable
+private fun HomeError(actions: HomeComposeActions) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 48.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        MiraText(
+            text = stringResource(R.string.home_error_title),
+            style = MiraType.Section
+        )
+        MiraText(
+            text = stringResource(R.string.home_error_body),
+            style = MiraType.Body
+        )
+        Box(modifier = Modifier.padding(top = 10.dp)) {
+            MiraPillButton(
+                text = stringResource(R.string.home_error_retry),
+                onClick = actions.onReload
+            )
+        }
+    }
+}
+
 private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
     val noSource = state.screenState == HomeScreenState.NO_SOURCE
     Column(
@@ -544,6 +611,16 @@ private fun MiraHome(state: HomeComposeState, actions: HomeComposeActions) {
         item { HomeHeader(actions) }
 
         when {
+            // Loading and failure are the Home screen's own states: the stock shimmer and the
+            // stock error card are never shown on a phone.
+            state.screenState == HomeScreenState.LOADING -> {
+                item { HomeSkeleton() }
+            }
+
+            state.screenState == HomeScreenState.ERROR -> {
+                item { HomeError(actions) }
+            }
+
             state.screenState == HomeScreenState.NO_SOURCE -> {
                 item { HomeEmpty(state, actions) }
             }

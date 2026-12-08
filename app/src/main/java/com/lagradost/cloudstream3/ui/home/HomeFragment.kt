@@ -995,8 +995,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
 
         observe(homeViewModel.page) { data ->
-            binding.homeCompose.isVisible = false
+            // On a phone the MIRA Home draws every state itself, so the stock shimmer, spinner and
+            // error card never appear there; the Compose view is the whole screen.
+            val miraHome = isLayout(PHONE)
+            binding.homeCompose.isVisible = miraHome
             binding.apply {
+                if (miraHome) {
+                    homeLoading.isVisible = false
+                    homeLoadingError.isVisible = false
+                    homeLoadingShimmer.stopShimmer()
+                    homeMasterRecycler.isInvisible = true
+                }
                 if (isLayout(TV or EMULATOR)) {
                     val plugin = APIHolder.getApiFromNameNull(homeViewModel.apiName.value)
                         ?.sourcePlugin?.let { PluginManager.plugins[it] } as? Plugin
@@ -1070,6 +1079,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     //Open browser directly, without a menu.
                     is Resource.Failure -> {
                         homeLoadingShimmer.stopShimmer()
+                        if (miraHome) homeComposeState.screenState = HomeScreenState.ERROR
                         homeReloadConnectionerror.setOnClickListener(apiChangeClickListener)
                         homeReloadConnectionOpenInBrowser.setOnClickListener {
                             val currentApi = currentApiName?.let { getApiFromNameNull(it) }
@@ -1081,7 +1091,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         }
 
                         homeLoading.isVisible = false
-                        homeLoadingError.isVisible = true
+                        homeLoadingError.isVisible = !miraHome
                         homeMasterRecycler.isInvisible = true
 
                         // Based on https://github.com/recloudstream/cloudstream/pull/1438
@@ -1112,8 +1122,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     }
 
                     is Resource.Loading -> {
-                        homeLoadingShimmer.startShimmer()
-                        homeLoading.isVisible = true
+                        if (miraHome) homeComposeState.screenState = HomeScreenState.LOADING
+                        if (!miraHome) homeLoadingShimmer.startShimmer()
+                        homeLoading.isVisible = !miraHome
                         homeLoadingError.isVisible = false
                         homeMasterRecycler.isInvisible = true
                         (homeMasterRecycler.adapter as? ParentItemAdapter)?.apply {
