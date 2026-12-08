@@ -8,7 +8,6 @@ package com.lagradost.cloudstream3.utils
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import androidx.core.content.edit
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.tasks.Task
@@ -16,7 +15,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
-import com.lagradost.cloudstream3.utils.DataStoreHelper.getSharedPrefs
+import com.lagradost.cloudstream3.utils.DataStore.getSharedPrefs
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -139,7 +138,7 @@ object MiraSync {
                 }
 
                 !localChanged && remoteChanged -> {
-                    apply(editor, key, remoteValue)
+                    applyRemote(editor, key, remoteValue)
                     newSnapshot[key] = remoteValue
                     pulled++
                 }
@@ -147,7 +146,7 @@ object MiraSync {
                 localChanged && remoteChanged -> {
                     val remoteIsNewer = (remoteEntry?.second ?: 0L) > lastSync
                     if (remoteIsNewer) {
-                        apply(editor, key, remoteValue)
+                        applyRemote(editor, key, remoteValue)
                         newSnapshot[key] = remoteValue
                         pulled++
                     } else {
@@ -191,7 +190,7 @@ object MiraSync {
 
     private fun docId(key: String): String = key.replace("/", "~")
 
-    private fun apply(editor: SharedPreferences.Editor, key: String, encoded: String?) {
+    private fun applyRemote(editor: SharedPreferences.Editor, key: String, encoded: String?) {
         if (encoded == null) {
             editor.remove(key)
             return
