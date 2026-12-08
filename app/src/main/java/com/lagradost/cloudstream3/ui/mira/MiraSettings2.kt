@@ -47,6 +47,10 @@ data class MiraPrefRow(
     val id: String,
     val label: String,
     val value: String? = null,
+    /** A second line under the label, for the one thing the label cannot say. */
+    val sub: String? = null,
+    /** Page 23: a row is either a way in or a switch, never both. */
+    val toggle: Boolean? = null,
 )
 
 /** A titled group of rows. */
@@ -74,6 +78,7 @@ data class MiraSettingsPageState(
 fun MiraSettingsPage(
     state: MiraSettingsPageState,
     onRow: (String) -> Unit = {},
+    onToggle: (String, Boolean) -> Unit = { _, _ -> },
     onProfile: () -> Unit = {},
 ) {
     LazyColumn(
@@ -171,10 +176,13 @@ fun MiraSettingsPage(
             items(group.rows.size) { index ->
                 val row = group.rows[index]
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    val toggle = row.toggle
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onRow(row.id) }
+                            .clickable {
+                                if (toggle != null) onToggle(row.id, !toggle) else onRow(row.id)
+                            }
                             .heightIn(min = 52.dp)
                             .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s3),
                         verticalAlignment = Alignment.CenterVertically
@@ -202,6 +210,16 @@ fun MiraSettingsPage(
                                     )
                                 }
                             }
+                            row.sub?.let { sub ->
+                                MiraText(
+                                    text = sub,
+                                    style = MiraTypeTokens.Caption,
+                                    color = MiraToken.textSecondary,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = MiraScale.s1),
+                                )
+                            }
                         }
                         if (!longValue) {
                             row.value?.let { value ->
@@ -216,7 +234,12 @@ fun MiraSettingsPage(
                             }
                         }
                         Spacer(Modifier.width(MiraScale.s2))
-                        Chevron()
+                        // A switch ends the row and takes the place of the chevron.
+                        if (toggle != null) {
+                            MiraSwitch(checked = toggle)
+                        } else {
+                            Chevron()
+                        }
                     }
                     Box(
                         modifier = Modifier
@@ -256,6 +279,28 @@ fun MiraSettingsPage(
                 }
             }
         }
+    }
+}
+
+/** Page 23's switch: an ivory track with a dark knob when on, graphite and muted when off. */
+@Composable
+private fun MiraSwitch(checked: Boolean) {
+    val track = if (checked) MiraToken.interactivePrimary else MiraToken.bgSurface2
+    val knob = if (checked) MiraToken.textOnIvory else MiraToken.textTertiary
+    Box(
+        modifier = Modifier
+            .size(width = 44.dp, height = 26.dp)
+            .clip(CircleShape)
+            .background(track),
+        contentAlignment = if (checked) Alignment.CenterStart else Alignment.CenterEnd
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 3.dp)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(knob)
+        )
     }
 }
 
