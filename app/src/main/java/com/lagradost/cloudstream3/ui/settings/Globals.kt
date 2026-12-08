@@ -5,7 +5,6 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.preference.PreferenceManager
 import com.mira.app.R
-import com.mira.shared.compose.DeviceLayout.Companion.isAutoTv
 
 object Globals {
     var beneneCount = 0
@@ -22,13 +21,10 @@ object Globals {
     }
 
     fun Context.updateTv() {
-        layoutId = when (getLayoutInt()) {
-            -1 -> if (isAutoTv(this)) TV else PHONE
-            0 -> PHONE
-            1 -> TV
-            2 -> EMULATOR
-            else -> PHONE
-        }
+        // MIRA is a phone app. The TV form is planned, not selectable, so the layout is always
+        // PHONE: no stored preference, no auto-detection and no device report can turn it into
+        // a TV or emulator form.
+        layoutId = PHONE
     }
 
     /** Returns true if the current orientation is landscape. */

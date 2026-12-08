@@ -29,13 +29,9 @@ value class DeviceLayout(private val value: Int) {
             ) || model.contains("firestick") || model.contains("fire tv") || model.contains("chromecast")
         }
         internal fun layoutToFlag(context : Context, from : Int): DeviceLayout {
-            return when(from) {
-                -1 -> if (isAutoTv(context)) TV else PHONE
-                0 -> PHONE
-                1 -> TV
-                2 -> EMULATOR
-                else -> PHONE
-            }
+            // MIRA is a phone app: the TV form is planned, not selectable, so every caller gets
+            // PHONE whatever the stored preference or the device reports.
+            return PHONE
         }
     }
 }

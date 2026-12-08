@@ -563,14 +563,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            // A phone always gets the bottom bar. The rail is only for the TV and emulator
-            // layouts, or for a window genuinely wide enough to hold it, and that is read from
-            // this activity's own configuration. Resources.getSystem() is process-wide and lags
-            // behind the window, so a phone could be given a rail it has no room for.
-            val useRail = isNavVisible && (isLayout(TV or EMULATOR) ||
-                resources.configuration.screenWidthDp >= 600)
-            navRailView.isVisible = useRail
-            navView.isVisible = isNavVisible && !useRail
+            // The bottom bar is the only navigation form. The rail stays in the layout for the
+            // planned TV mode and is never shown, whatever the device reports.
+            navRailView.isVisible = false
+            navView.isVisible = isNavVisible
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
