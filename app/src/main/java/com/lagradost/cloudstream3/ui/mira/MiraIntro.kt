@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mira.app.R
 
 /**
@@ -107,11 +108,14 @@ fun MiraIntro(onStart: () -> Unit) {
                 modifier = Modifier.padding(horizontal = MiraSpace.Screen),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Ticket(widthFraction = 1f, heightFraction = 1f, alpha = 1f, height = 46.dp)
-                    Spacer(Modifier.width(16.dp))
+                    // The ticket is retired as the logo, so the intro shows the word alone. The
+                    // size and maxLines keep it one line on a narrow screen instead of splitting
+                    // it into "MI" and "RA".
                     MiraText(
                         text = stringResource(R.string.mira_intro_word),
                         style = MiraType.HeroTitle,
+                        maxLines = 1,
+                        fontSize = 56.sp,
                     )
                 }
                 Spacer(Modifier.height(24.dp))
