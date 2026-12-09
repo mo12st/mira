@@ -89,6 +89,40 @@ def bare(text):
     return "".join(c for c in text if c not in "\u2066\u2067\u2068\u2069\u202a\u202b\u202c")
 
 
+OVERLAY_MARKERS = ("not affiliated with the cloudstream", "support allforu",
+                   "monthly support goal", "premium streaming plugins")
+OVERLAYS = []
+
+
+def foreign_overlay(nodes):
+    """A window a source posted over the app is not part of the app, and it covers the bar the
+    walk is looking for. It is not a step of the walk either, so it is photographed, named in the
+    artifact, and closed before the walk carries on."""
+    for n in nodes:
+        t = bare(n["text"]).strip().lower()
+        if any(m in t for m in OVERLAY_MARKERS):
+            return n
+    return None
+
+
+def dismiss_foreign_overlay(nodes):
+    marker = foreign_overlay(nodes)
+    if marker is None:
+        return nodes
+    said = bare(marker["text"]).strip()
+    print("foreign overlay on screen:", said[:70])
+    OVERLAYS.append(said[:200])
+    shot("foreign-overlay")
+    close = next((n for n in nodes if bare(n["text"]).strip() in ("\u2715", "x", "X")), None)
+    if close is None:
+        close = next((n for n in nodes if n["cy"] < 120 and n["cx"] < 100), None)
+    if close is not None:
+        tap(close["cx"], close["cy"])
+        time.sleep(2)
+        return dump()
+    return nodes
+
+
 def find_tab(nodes, label, height):
     """A tab label is the exact word, sitting in the bar at the bottom. Anything else that
     contains the word (the search hint, a section title) is not the tab."""
@@ -154,7 +188,7 @@ def main():
     width, height = screen_size()
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
-        nodes = dump()
+        nodes = dismiss_foreign_overlay(dump())
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
         if n is None:
             # Nothing to tap: photograph where the walk actually is, and say what was on screen,
@@ -185,6 +219,12 @@ def main():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
                 print("tab", tab, "->", node["text"])
                 break
+
+    # What the sources themselves did, when the build records it (the audit build does).
+    audit = subprocess.run(["adb", "shell", "logcat", "-d", "-s", "MiraUiAudit"],
+                           capture_output=True, text=True).stdout or ""
+    (OUT / "ui-audit.txt").write_text(audit)
+    (OUT / "foreign-overlay.txt").write_text("\n".join(OVERLAYS) or "none\n")
 
 if __name__ == "__main__":
     main()
