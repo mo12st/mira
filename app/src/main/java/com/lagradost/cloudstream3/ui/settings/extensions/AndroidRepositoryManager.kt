@@ -286,7 +286,9 @@ object AndroidRepositoryManager : RepositoryManager {
      * half-written file or a retried download can never be counted twice.
      */
     override fun installedPluginBytes(): Long {
-        val context = CommonActivity.activity ?: return 0L
+        // The app's own context, never an activity: with no activity this returned 0 bytes, which
+        // reads as "nothing installed" and lets the cap be overshot.
+        val context = com.lagradost.cloudstream3.CloudStreamApp.context ?: return 0L
         return MiraPluginBudget.installedBytes(context)
     }
 

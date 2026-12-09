@@ -234,6 +234,9 @@ object MiraFirstRun {
             val repositories = RepositoryManager.getRepositories().toList()
             val done = prefs.getStringSet(PROVIDERS_DONE, emptySet()) ?: emptySet()
             val candidates = ArrayList<Pair<RepositoryData, SitePlugin>>()
+            // One entry per plugin name. The file path is salted by repository URL, so the same
+            // plugin offered by two repositories used to install twice and spend the cap twice.
+            val seenNames = HashSet<String>()
             repositories.forEach { repository ->
                 runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
                     ?.forEach { wrapper ->
@@ -243,6 +246,7 @@ object MiraFirstRun {
                         if (MiraPluginBudget.isInstalled(application, plugin.internalName, repository.url)) {
                             return@forEach
                         }
+                        if (!seenNames.add(plugin.internalName)) return@forEach
                         candidates.add(repository to plugin)
                     }
             }
@@ -284,6 +288,20 @@ object MiraFirstRun {
                 }
                 val ok = download(plugin, repository.url)
                 if (ok) {
+                    // The cap is on bytes actually written. A declared size is a claim, and a
+                    // plugin with no declared size used to skip the check entirely, so the only
+                    // honest test is the directory after the file landed.
+                    val after = MiraPluginBudget.installedBytes(application)
+                    if (after > MiraPluginBudget.MAX_BYTES) {
+                        val path = PluginManager.getPluginPath(application, plugin.internalName, repository.url)
+                        runCatching {
+                            PluginManager.unloadPlugin(path.absolutePath)
+                            path.delete()
+                        }
+                        used = MiraPluginBudget.installedBytes(application)
+                        Log.i(TAG, "${plugin.internalName}: over the cap, taken out again ($used bytes)")
+                        break
+                    }
                     installed++
                     // A plugin shows its own page from load(), and the install loads one every few
                     // hundred milliseconds: closing them only at the end leaves the advert on the
@@ -291,7 +309,7 @@ object MiraFirstRun {
                     withContext(Dispatchers.Main) {
                         MiraPluginPromoGuard.closeForeignDialogs(currentActivity())
                     }
-                    used = MiraPluginBudget.installedBytes(application)
+                    used = after
                     prefs.edit()
                         .putStringSet(
                             PROVIDERS_DONE,
