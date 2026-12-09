@@ -1,0 +1,272 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
+package com.lagradost.cloudstream3.plugins
+
+import android.app.Application
+import android.content.Context
+import android.util.Log
+import com.lagradost.cloudstream3.CommonActivity
+import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * The one place a first run happens.
+ *
+ * It is application-scoped on purpose. The install outlives any screen: rotating the phone, opening
+ * a second activity or leaving the app must not cancel it or hand a destroyed Activity to the
+ * plugin manager, and two activities starting at once must not both run it. Everything here is
+ * keyed on the application, guarded by a mutex, and every step records its own progress so a
+ * failure is retried on the next launch and a success is never repeated.
+ */
+object MiraFirstRun {
+    private const val TAG = "MiraBootstrap"
+
+    private const val PREFS = "mira_first_run"
+    private const val REPO_SEEDED = "repo_seeded"
+    private const val DEFAULT_PLUGINS_DONE = "default_plugins_done"
+    private const val PROVIDERS_DONE = "starter_providers_done"
+    private const val REPOSITORIES_SEEN = "repositories_seen"
+
+    /** The repository MIRA adds for him. */
+    const val MEGA_REPO_URL =
+        "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** One run at a time, for the whole process. */
+    private val lock = Mutex()
+
+    @Volatile
+    private var started = false
+
+    /** Start the first run once per process. Safe to call from every activity creation. */
+    fun start(application: Application) {
+        if (started) return
+        synchronized(this) {
+            if (started) return
+            started = true
+        }
+        scope.launch { run(application) }
+    }
+
+    /** The current activity, or null when none is alive. Never hold one across a suspension. */
+    private fun currentActivity() = runCatching { CommonActivity.activity }.getOrNull()
+
+    private suspend fun run(application: Application) {
+        lock.withLock {
+            val prefs = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val repository = seedRepository(application, prefs) ?: return@withLock
+            installDefaultPlugins(prefs, repository)
+            installProviders(application, prefs)
+        }
+    }
+
+    /**
+     * Add the Mega repository, once, atomically.
+     *
+     * The check and the add happen under the same lock as everything else, so two activities can
+     * never both add it, and the flag is only set after the add actually succeeded.
+     */
+    private suspend fun seedRepository(
+        application: Application,
+        prefs: android.content.SharedPreferences,
+    ): RepositoryData? {
+        val repository = RepositoryData(name = "MegaRepo", url = MEGA_REPO_URL)
+        if (prefs.getBoolean(REPO_SEEDED, false)) return repository
+        val added = runCatching {
+            if (RepositoryManager.getRepositories().none { it.url == MEGA_REPO_URL }) {
+                RepositoryManager.addRepository(repository)
+            }
+            true
+        }.getOrDefault(false)
+        if (!added) {
+            Log.i(TAG, "the repository could not be added this time")
+            return null
+        }
+        prefs.edit().putBoolean(REPO_SEEDED, true).apply()
+        return repository
+    }
+
+    /**
+     * The extensions the Mega repository itself publishes: the small one that adds the rest of the
+     * repositories. Each success is recorded by name, so a run where two of three fail leaves the
+     * two to retry instead of counting the run as done.
+     */
+    private suspend fun installDefaultPlugins(
+        prefs: android.content.SharedPreferences,
+        repository: RepositoryData,
+    ) {
+        val plugins = runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
+            ?: return
+        val done = prefs.getStringSet(DEFAULT_PLUGINS_DONE, emptySet()) ?: emptySet()
+        val wanted = plugins.filter { wrapper ->
+            val plugin = wrapper.plugin
+            val language = plugin.language?.lowercase()?.trim()
+            plugin.internalName !in done &&
+                (language.isNullOrEmpty() || language in DEFAULT_LANGUAGES)
+        }
+        if (wanted.isEmpty()) return
+
+        var installed = 0
+        wanted.forEach { wrapper ->
+            val plugin = wrapper.plugin
+            val ok = download(plugin, repository.url)
+            if (ok) {
+                installed++
+                // Recorded by name, so a run where two of three fail leaves exactly those two to
+                // retry instead of marking the whole step done.
+                prefs.edit()
+                    .putStringSet(
+                        DEFAULT_PLUGINS_DONE,
+                        (prefs.getStringSet(DEFAULT_PLUGINS_DONE, emptySet()) ?: emptySet()) +
+                            plugin.internalName
+                    )
+                    .apply()
+            }
+            Log.i(TAG, "default ${plugin.internalName}: $ok")
+        }
+        Log.i(TAG, "installed $installed of ${wanted.size} default plugins")
+    }
+
+    /**
+     * The providers, installed in the background until the cap is full.
+     *
+     * The order is his: Arabic general and streaming first, then the English general ones, then
+     * everything else by size so the budget buys the most extensions rather than one fat one. The
+     * run stops cleanly at the cap. The total is read off the device, so a retried or half-written
+     * download is never counted twice.
+     */
+    private suspend fun installProviders(
+        application: Application,
+        prefs: android.content.SharedPreferences,
+    ) {
+        val usedAlready = MiraPluginBudget.installedBytes(application)
+        if (usedAlready >= MiraPluginBudget.MAX_BYTES) {
+            Log.i(TAG, "the cap is already full: $usedAlready bytes installed")
+            return
+        }
+
+        val repositories = waitForRepositories(prefs)
+        val done = prefs.getStringSet(PROVIDERS_DONE, emptySet()) ?: emptySet()
+        val candidates = ArrayList<Pair<RepositoryData, SitePlugin>>()
+        repositories.forEach { repository ->
+            runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
+                ?.forEach { wrapper ->
+                    val plugin = wrapper.plugin
+                    if (plugin.status == 0) return@forEach
+                    if (plugin.internalName in done) return@forEach
+                    if (MiraPluginBudget.isInstalled(application, plugin.internalName, repository.url)) {
+                        return@forEach
+                    }
+                    candidates.add(repository to plugin)
+                }
+        }
+        if (candidates.isEmpty()) {
+            Log.i(TAG, "no provider is waiting to be installed")
+            return
+        }
+
+        val ordered = candidates.sortedWith(
+            compareBy({ rankOf(it.second) }, { it.second.fileSize ?: Long.MAX_VALUE })
+        )
+
+        var used = usedAlready
+        var installed = 0
+        var skipped = 0
+        MiraPluginBootstrap.publishProgress(installed, used)
+        try {
+            for ((repository, plugin) in ordered) {
+                val size = plugin.fileSize ?: 0L
+                if (size > 0 && used + size > MiraPluginBudget.MAX_BYTES) {
+                    skipped++
+                    continue
+                }
+                val ok = download(plugin, repository.url)
+                if (ok) {
+                    installed++
+                    used = MiraPluginBudget.installedBytes(application)
+                    prefs.edit()
+                        .putStringSet(
+                            PROVIDERS_DONE,
+                            (prefs.getStringSet(PROVIDERS_DONE, emptySet()) ?: emptySet()) +
+                                plugin.internalName
+                        )
+                        .apply()
+                }
+                MiraPluginBootstrap.publishProgress(installed, used)
+                Log.i(TAG, "${plugin.internalName}: $ok ($installed in, $used bytes)")
+            }
+        } finally {
+            // A cancelled run must not leave the line on screen for the rest of the process.
+            MiraPluginBootstrap.publishProgress(null)
+        }
+        Log.i(
+            TAG,
+            "installed $installed of ${ordered.size} providers, $used bytes of " +
+                "${MiraPluginBudget.MAX_BYTES}, $skipped did not fit"
+        )
+    }
+
+    /** One download, against whichever activity is alive right now. */
+    private suspend fun download(plugin: SitePlugin, repositoryUrl: String): Boolean {
+        val activity = currentActivity() ?: return false
+        return runCatching {
+            PluginManager.downloadPlugin(
+                activity = activity,
+                pluginUrl = plugin.url,
+                pluginHash = plugin.fileHash,
+                internalName = plugin.internalName,
+                repositoryUrl = repositoryUrl,
+                loadPlugin = true,
+            )
+        }.getOrDefault(false)
+    }
+
+    private fun rankOf(plugin: SitePlugin): Int {
+        val language = plugin.language?.lowercase()?.trim()
+        return when {
+            plugin.internalName in MiraPluginBootstrap.PREFERRED_ARABIC -> 0
+            language == "ar" || language == "arz" -> 1
+            plugin.internalName in MiraPluginBootstrap.PREFERRED_ENGLISH -> 2
+            language == "en" -> 3
+            else -> 4
+        }
+    }
+
+    /**
+     * The repositories appear only after the Mega extension has loaded and fetched its list.
+     *
+     * Waiting is capped, and a device that has already been seen with more than one repository does
+     * not wait the full time again: the wait is for the first time the list is built, not for every
+     * launch of an install that has not finished yet.
+     */
+    private suspend fun waitForRepositories(
+        prefs: android.content.SharedPreferences,
+    ): List<RepositoryData> {
+        val seenBefore = prefs.getBoolean(REPOSITORIES_SEEN, false)
+        val budget = if (seenBefore) 5_000L else 25_000L
+        val deadline = System.currentTimeMillis() + budget
+        while (System.currentTimeMillis() < deadline) {
+            val repositories = RepositoryManager.getRepositories().toList()
+            if (repositories.size > 1) {
+                prefs.edit().putBoolean(REPOSITORIES_SEEN, true).apply()
+                return repositories
+            }
+            delay(500)
+        }
+        return RepositoryManager.getRepositories().toList()
+    }
+
+    private val DEFAULT_LANGUAGES = setOf("ar", "arz", "en")
+}

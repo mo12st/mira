@@ -34,7 +34,11 @@ import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.uuid.Uuid
@@ -933,6 +937,8 @@ class ExtensionsViewModel2(
                 )
             }
 
+            val semaphore = Semaphore(4)
+            coroutineScope {
             for (plugin in plugins) {
                 val size = plugin.source?.size ?: 0L
                 if (cap > 0L && size > 0L && used + size > cap) {
@@ -941,32 +947,33 @@ class ExtensionsViewModel2(
                     continue
                 }
                 used += size
-                downloadDispatcher.launch(plugin.uuid) {
-                    val isSuccess = downloadPlugin(plugin)
-                    if (!isActive) {
-                        return@launch
-                    }
-
-                    updateMutex.withLock {
-                        if (isSuccess) {
-                            downloaded += 1
-                        } else {
-                            failed += 1
-                            used -= size
-                        }
-                        updateState {
-                            copy(
-                                updateAllPluginsDialog = PluginsUpdatingDialog(
-                                    total = total,
-                                    failed = failed,
-                                    downloaded = downloaded,
-                                    skipped = skipped,
-                                    skippedBytes = skippedBytes
+                // Bounded, and owned: a repository can hold hundreds of extensions, and firing one
+                // coroutine per plugin both floods the network and returns before the work is done.
+                launch {
+                    semaphore.withPermit {
+                        val isSuccess = downloadPlugin(plugin)
+                        updateMutex.withLock {
+                            if (isSuccess) {
+                                downloaded += 1
+                            } else {
+                                failed += 1
+                                used -= size
+                            }
+                            updateState {
+                                copy(
+                                    updateAllPluginsDialog = PluginsUpdatingDialog(
+                                        total = total,
+                                        failed = failed,
+                                        downloaded = downloaded,
+                                        skipped = skipped,
+                                        skippedBytes = skippedBytes
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 }
+            }
             }
             if (skipped > 0) {
                 updateState {

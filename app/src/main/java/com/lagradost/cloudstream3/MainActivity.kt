@@ -2163,46 +2163,15 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
      * as the document asks, and it only ever appears over the phone layout.
      */
     /**
-     * The one repository MIRA adds for him, once, in the background.
+     * The first run, handed to the process, not to this activity.
      *
-     * Setup never waits on it: if the network is down the flag stays unset, the app opens as usual,
-     * and the next launch tries again. The plugins it brings are installed by the extensions screen
-     * or by the first-run step that follows this, not here.
+     * It adds the repository, installs the one extension that brings the rest, and then fills the
+     * cap with providers. It is application-scoped and idempotent: rotating the phone or opening a
+     * second activity cannot cancel it, cannot run it twice, and cannot hand a destroyed activity
+     * to the plugin manager.
      */
     private fun seedMiraRepository() {
-        val prefs = getSharedPreferences("mira_first_run", MODE_PRIVATE)
-        if (prefs.getBoolean("repo_seeded", false)) return
-        lifecycleScope.launch(Dispatchers.IO) {
-            val repo = RepositoryData(name = "MegaRepo", url = MIRA_REPO_URL)
-            val added = runCatching {
-                if (RepositoryManager.getRepositories().none { it.url == MIRA_REPO_URL }) {
-                    RepositoryManager.addRepository(repo)
-                }
-                true
-            }.getOrDefault(false)
-            if (!added) return@launch
-            runCatching { prefs.edit().putBoolean("repo_seeded", true).apply() }
-
-            // Then the plugins, once, so a fresh install can search before the user opens
-            // Settings. A failed install leaves the flag unset and the next launch retries.
-            if (!prefs.getBoolean("plugins_seeded", false)) {
-                val installed = runCatching {
-                    MiraPluginBootstrap.installDefaults(this@MainActivity, repo)
-                }.getOrDefault(0)
-                Log.i("MiraBootstrap", "first run installed $installed plugins")
-                if (installed > 0) {
-                    runCatching { prefs.edit().putBoolean("plugins_seeded", true).apply() }
-                }
-            }
-
-            // Then the providers themselves, so the first search has something to search instead
-            // of an empty box and a button to press. This runs on every launch until the set is
-            // complete: a provider that failed last time is the only thing downloaded now.
-            val starters = runCatching {
-                MiraPluginBootstrap.installProviders(this@MainActivity)
-            }.getOrDefault(0)
-            Log.i("MiraBootstrap", "first run installed $starters providers")
-        }
+        MiraFirstRun.start(application)
     }
 
     private fun maybeShowMiraIntro(root: View) {
