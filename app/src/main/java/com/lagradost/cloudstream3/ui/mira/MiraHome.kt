@@ -282,7 +282,9 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
                     text = item.title,
                     style = MiraTypeTokens.Display,
                     color = MiraToken.textPrimary,
-                    maxLines = 2,
+                    // A long title at the display size needs three lines on a narrow phone; two
+                    // cut "You Can See Everything" down to "You Can See Ever...".
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (item.meta != null) {

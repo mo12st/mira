@@ -330,7 +330,12 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
 @Composable
 private fun TypeChips(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        // The padding sits inside the scroll, so the first and last chip keep the screen margin
+        // instead of one of them sitting flush against the edge and reading as clipped.
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = MiraScale.ScreenMargin),
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
     ) {
         Chip(
