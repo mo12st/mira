@@ -679,6 +679,7 @@ object PluginManager {
             @Suppress("UNCHECKED_CAST")
             val pluginClass: Class<*> =
                 loader.loadClass(manifest.pluginClassName) as Class<out BasePlugin?>
+            PluginUiAudit.register(manifest.pluginClassName, data.internalName)
             val pluginInstance: BasePlugin =
                 pluginClass.getDeclaredConstructor().newInstance() as BasePlugin
 
@@ -719,11 +720,13 @@ object PluginManager {
                 // Not the activity: the host is the app itself, so a source cannot open a screen
                 // or put a window over MIRA's chrome. See PluginHostContext.
                 PluginHostContext.loadingSource = true
+                PluginUiAudit.onLoadStart(data.internalName)
                 try {
                     pluginInstance.load(PluginHostContext(context))
                 } finally {
                     PluginHostContext.loadingSource = false
                     PluginHostContext.suppressActivityBriefly()
+                    PluginUiAudit.onLoadEnd(data.internalName)
                 }
             } else {
                 pluginInstance.load()

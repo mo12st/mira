@@ -1,6 +1,7 @@
 package com.lagradost.cloudstream3
 
 import com.lagradost.cloudstream3.plugins.PluginHostContext
+import com.lagradost.cloudstream3.plugins.PluginUiAudit
 
 import com.mira.app.R
 
@@ -79,10 +80,14 @@ enum class FocusDirection {
 object CommonActivity {
 
     private var _activity: WeakReference<Activity>? = null
-    var activity
+    var activity: Activity?
         // A source is loading: it must not be handed the app's activity, which is how one posted
         // an advert over MIRA's own screen from its load().
-        get() = if (PluginHostContext.activityIsSuppressed()) null else _activity?.get()
+        get() {
+            // Audit build only: who is asking, and when relative to their own load.
+            PluginUiAudit.onActivityRead()
+            return if (PluginHostContext.activityIsSuppressed()) null else _activity?.get()
+        }
         private set(value) {
             _activity = WeakReference(value)
         }

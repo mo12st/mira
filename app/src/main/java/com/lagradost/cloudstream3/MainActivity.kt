@@ -210,8 +210,22 @@ import kotlin.reflect.full.createInstance
 import kotlin.system.exitProcess
 import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.mira.MiraIntro
+import com.lagradost.cloudstream3.plugins.PluginUiAudit
 
 class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCallback {
+
+    /**
+     * Audit build only: the window manager is what a dialog attaches to, so recording the attach
+     * calls that come from a plugin's own class loader is what counts a source posting UI.
+     */
+    override fun getSystemService(name: String): Any? {
+        val service = super.getSystemService(name)
+        return if (name == Context.WINDOW_SERVICE && service is WindowManager) {
+            PluginUiAudit.wrapWindowManager(service)
+        } else {
+            service
+        }
+    }
 
     /** The repository MIRA ships with, so no one has to paste a URL on first run. */
     private val MIRA_REPO_URL =

@@ -107,6 +107,7 @@ object MiraFirstRun {
                 installProviders(application, prefs)
                 // The last plugin to load can leave its own page on the screen; the app's chrome
                 // has to be what the person sees when the install is over.
+                PluginUiAudit.summary("first-run-end")
                 withContext(Dispatchers.Main) {
                     val activity = currentActivity()
                     MiraPluginPromoGuard.closeForeignDialogs(activity)
