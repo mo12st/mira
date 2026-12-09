@@ -42,6 +42,9 @@ object MiraFirstRun {
     const val MEGA_REPO_URL =
         "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
 
+    /** How long the add-then-read gap may last before the run gives up and retries next launch. */
+    private const val REPOSITORY_FETCH_WAIT_MS = 30_000L
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** One run at a time, for the whole process. */
@@ -107,8 +110,15 @@ object MiraFirstRun {
         prefs: android.content.SharedPreferences,
         repository: RepositoryData,
     ) {
-        val plugins = runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
-            ?: return
+        // The repository was added a moment ago, and its list only exists once the fetch behind
+        // addRepository finishes. Reading it immediately returns null, and that null used to end
+        // the whole first run silently: no bootstrap extension, so no repositories, so no
+        // providers, and the home screen said there was no source.
+        val plugins = awaitRepoPlugins(repository)
+        if (plugins.isNullOrEmpty()) {
+            Log.i(TAG, "the repository has not published its plugins yet")
+            return
+        }
         val done = prefs.getStringSet(DEFAULT_PLUGINS_DONE, emptySet()) ?: emptySet()
         val wanted = plugins.filter { wrapper ->
             val plugin = wrapper.plugin
@@ -216,6 +226,17 @@ object MiraFirstRun {
             "installed $installed of ${ordered.size} providers, $used bytes of " +
                 "${MiraPluginBudget.MAX_BYTES}, $skipped did not fit"
         )
+    }
+
+    /** The repository's plugin list, waiting for the fetch the add started. Capped, never endless. */
+    private suspend fun awaitRepoPlugins(repository: RepositoryData): List<PluginWrapper>? {
+        val deadline = System.currentTimeMillis() + REPOSITORY_FETCH_WAIT_MS
+        while (true) {
+            val plugins = runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
+            if (!plugins.isNullOrEmpty()) return plugins
+            if (System.currentTimeMillis() >= deadline) return plugins
+            delay(500)
+        }
     }
 
     /** One download, against whichever activity is alive right now. */
