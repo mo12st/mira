@@ -835,6 +835,12 @@ object PluginManager {
             // candidates, which is why the count does not drop.
             if (MiraPluginFilter.carriesAdvert(newFile)) {
                 Log.i(TAG, "not installing $internalName: it carries the AllForU announcer")
+                // Also on disk: the log buffer rolls during a long first run, and a list that only
+                // exists in logcat is a list that disappears exactly when it is wanted.
+                runCatching {
+                    File(activity.filesDir, "refused-plugins.txt")
+                        .appendText("$internalName\n")
+                }
                 newFile.delete()
                 return false
             }
