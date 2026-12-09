@@ -41,7 +41,6 @@ import com.lagradost.cloudstream3.MainActivity.Companion.afterPluginsLoadedEvent
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
-import android.widget.FrameLayout
 import com.mira.app.databinding.FragmentSearchBinding
 import com.mira.app.databinding.HomeSelectMainpageBinding
 import com.lagradost.cloudstream3.mvvm.Resource
@@ -58,7 +57,6 @@ import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.updateChips
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.ui.home.ParentItemAdapter
 import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
-import com.lagradost.cloudstream3.ui.mira.MiraSearchScreen
 import com.lagradost.cloudstream3.ui.result.FOCUS_SELF
 import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
 import com.lagradost.cloudstream3.ui.result.START_ACTION_RESUME_LATEST
@@ -92,20 +90,11 @@ import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import com.lagradost.cloudstream3.utils.UIHelper.hideKeyboard
 import java.util.Locale
 import java.util.concurrent.locks.ReentrantLock
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.lagradost.cloudstream3.ui.mira.MiraDiscover
 import com.lagradost.cloudstream3.ui.mira.MiraDiscoverActions
 import com.lagradost.cloudstream3.ui.mira.MiraDiscoverState
 import com.lagradost.cloudstream3.ui.mira.MiraSearchSection
-
-/**
- * The MIRA search screen draws the whole page. While this is true the stock field, chips, history
- * and result list are hidden and the old layout is only a host for the compose surface.
- */
-private const val MIRA_SEARCH_SHOWN = true
 
 class SearchFragment : BaseFragment<FragmentSearchBinding>(
     BaseFragment.BindingCreator.Bind(FragmentSearchBinding::bind)
@@ -207,7 +196,6 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
      **/
     fun search(query: String?) {
         if (query == null) return
-        if (MIRA_SEARCH_SHOWN) miraQuery.value = query
         searchViewModel.clearSuggestions()
         // don't resume state from prev search
         (binding?.searchMasterRecycler?.adapter as? BaseAdapter<*, *>)?.clearState()
@@ -508,7 +496,6 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             searchAutofitResults.adapter = adapter
             searchLoadingBar.alpha = 0f
         }
-        setupMiraSearch(binding)
 
         binding.voiceSearch.setOnClickListener { searchView ->
             searchView?.context?.let { ctx ->
@@ -810,9 +797,6 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                         MiraSearchSources.remember(urlByKey[key], names)
                     }
 
-                    miraResults.clear()
-                    miraResults.addAll(items)
-
                     if (items.isEmpty()) {
                         submitList(emptyList())
                         return@apply
@@ -1007,53 +991,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     }
 
     /** The page always says something: an empty answer is not a black screen. */
-    /* The MIRA search surface. It replaces what the old layout drew, so the state the page needs
-     * lives here and is fed from the same places the old adapters were fed from. */
-    private val miraQuery = mutableStateOf("")
-    private val miraStatus = mutableStateOf<String?>(null)
-    private val miraResults = mutableStateListOf<SearchResponse>()
-
-    private fun setupMiraSearch(binding: FragmentSearchBinding) {
-        if (!MIRA_SEARCH_SHOWN) return
-        val host = ComposeView(requireContext()).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        }
-        binding.searchRoot.addView(
-            host,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-        // The old page stops drawing entirely: no field of its own, no chips, no stacked rows.
-        binding.mainSearch.isVisible = false
-        binding.voiceSearch.isVisible = false
-        binding.tvtypesChipsScroll.root.isVisible = false
-        binding.searchAutofitResults.isVisible = false
-        binding.searchMasterRecycler.isVisible = false
-        binding.searchEmptyState.isVisible = false
-        binding.searchHistoryRecycler.isVisible = false
-        binding.searchSuggestionsRecycler.isVisible = false
-
-        host.setContent {
-            MiraSearchScreen(
-                query = miraQuery.value,
-                onQueryChange = { miraQuery.value = it },
-                onSubmit = { search(miraQuery.value) },
-                onMic = { binding.voiceSearch.performClick() },
-                status = miraStatus.value,
-                results = miraResults,
-                onOpen = { item ->
-                    SearchHelper.handleSearchClickCallback(
-                        SearchClickCallback(SEARCH_ACTION_LOAD, binding.searchRoot, -1, item)
-                    )
-                }
-            )
-        }
-    }
-
     private fun showSearchMessage(message: String?) {
-        miraStatus.value = message
         binding?.searchEmptyState?.apply {
             isVisible = message != null
             text = message ?: ""
