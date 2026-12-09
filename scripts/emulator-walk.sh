@@ -39,6 +39,9 @@ python3 scripts/emulator-walk.py "$OUT" || true
 # providers. This opens one of those and lands on the player, so "playback still works" is a frame
 # and not a hope.
 python3 scripts/playback.py "$OUT" || true
+# The extensions screen, with the cap already full: does an update-all action exist, and what does
+# it do when there is no room.
+python3 scripts/extensions.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
@@ -50,4 +53,9 @@ adb logcat -d -s PluginManager > "$OUT/plugins.txt" || true
 # cannot be evicted by the walk's own noise.
 adb shell run-as com.mira.app cat files/refused-plugins.txt > "$OUT/refused-plugins.txt" 2>&1 || true
 adb shell run-as com.mira.app ls files/Extensions > "$OUT/installed-plugins.txt" 2>&1 || true
+# On disk versus actually loaded. A plugin that is on disk and never loaded is a source the app
+# silently dropped, which is what the app-context load may be doing.
+adb shell run-as com.mira.app sh -c "find files/Extensions -name '*.cs3' | wc -l" > "$OUT/on-disk.txt" 2>&1 || true
+adb logcat -d -s PluginManager | grep -c "Loaded plugin" > "$OUT/loaded-count.txt" 2>&1 || true
+adb logcat -d -s PluginManager | grep "Failed to load" > "$OUT/load-failures.txt" 2>&1 || true
 echo "installed files: $(adb shell run-as com.mira.app ls files/Extensions 2>/dev/null | wc -l)" >> "$OUT/installed-plugins.txt"
