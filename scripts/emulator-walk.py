@@ -128,6 +128,19 @@ def main():
         tap(settings["cx"], settings["cy"])
         time.sleep(5)
         shot("settings")
+        # The Keys page: it says where the key in use came from, which is the on-device half of
+        # proving the build-time default actually arrived.
+        nodes = dump()
+        keys = find(nodes, "المفاتيح", "Keys")
+        if keys is not None:
+            tap(keys["cx"], keys["cy"])
+            time.sleep(4)
+            shot("keys")
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(3)
+        else:
+            seen = [x["text"] for x in nodes if x["text"].strip()][:12]
+            print("keys row not found, screen says:", seen)
         nodes = dump()
         ext = find(nodes, "Extensions", "الإضافات")
         if ext is not None:
