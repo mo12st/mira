@@ -1007,34 +1007,34 @@ class ExtensionsViewModel2(
             )
         }
 
-        for (plugin in plugins) {
-            downloadDispatcher.launch(plugin.uuid) {
-                val isSuccess = downloadPlugin(plugin)
-                if (!isActive) {
-                    return@launch
-                }
-
-                updateMutex.withLock {
-                    if (isSuccess) {
-                        downloaded += 1
-                    } else {
-                        failed += 1
-                    }
-                    updateState {
-                        copy(
-                            updateAllPluginsDialog = PluginsUpdatingDialog(
-                                total = total,
-                                failed = failed,
-                                downloaded = downloaded
-                            )
-                        )
+        // Bounded and owned, the same shape the repository install uses: hundreds of extensions
+        // one coroutine each floods the network, and an unowned launch returns before the work is
+        // done, so nothing can cancel it and nothing can report it.
+        val semaphore = Semaphore(4)
+        coroutineScope {
+            for (plugin in plugins) {
+                launch {
+                    semaphore.withPermit {
+                        val isSuccess = downloadPlugin(plugin)
+                        updateMutex.withLock {
+                            if (isSuccess) {
+                                downloaded += 1
+                            } else {
+                                failed += 1
+                            }
+                            updateState {
+                                copy(
+                                    updateAllPluginsDialog = PluginsUpdatingDialog(
+                                        total = total,
+                                        failed = failed,
+                                        downloaded = downloaded
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
             }
-        }
-
-        if (!isActive) {
-            return@launch
         }
 
         updateMutex.withLock {
