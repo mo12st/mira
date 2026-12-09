@@ -13,9 +13,29 @@ STEP = [0]
 def adb(*args):
     return subprocess.run(["adb", *args], capture_output=True, text=True)
 
+def ui_xml():
+    """The window tree as it is right now.
+
+    uiautomator refuses to dump a window it does not consider idle, and when it refuses it leaves
+    the previous file on the device, so the next read describes an earlier screen: that is how a
+    dump of the language setup ended up filed next to a frame of the library. Delete the file
+    first, check the dump actually happened, and retry, so a stale tree is never written next to
+    a frame.
+    """
+    for _ in range(4):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        r = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        said = ((r.stdout or "") + (r.stderr or "")).lower()
+        if "dumped" in said:
+            raw = adb("shell", "cat", "/sdcard/ui.xml").stdout or ""
+            if raw.lstrip().startswith("<?xml"):
+                return raw
+        time.sleep(1.5)
+    return ""
+
+
 def dump():
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    raw = adb("shell", "cat", "/sdcard/ui.xml").stdout or ""
+    raw = ui_xml()
     nodes = []
     for m in re.finditer(r"<node[^>]*>", raw):
         t = m.group(0)
@@ -39,11 +59,9 @@ def shot(name):
     STEP[0] += 1
     png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
     (OUT / ("%02d-%s.png" % (STEP[0], name))).write_bytes(png)
-    # The dump is taken right after the frame, so the two describe the same moment.
-    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
-    xml = subprocess.run(["adb", "shell", "cat", "/sdcard/ui.xml"],
-                         capture_output=True, text=True).stdout or ""
-    (OUT / ("%02d-%s-ui.xml" % (STEP[0], name))).write_text(xml)
+    # The dump is taken right after the frame, so the two describe the same moment. An empty
+    # file means the dump failed: it is left empty on purpose instead of holding an older tree.
+    (OUT / ("%02d-%s-ui.xml" % (STEP[0], name))).write_text(ui_xml())
 
 def screen_size():
     out = subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout
