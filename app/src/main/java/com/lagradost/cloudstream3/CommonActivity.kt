@@ -80,12 +80,10 @@ object CommonActivity {
 
     private var _activity: WeakReference<Activity>? = null
     var activity
-        // A source gets nothing from here. One read this global from inside load() and posted an
-        // advert over MIRA's screen with it, and the read always comes from the source's own class,
-        // so the answer is decided by who is asking, not by when they ask: app code reads
-        // appActivity() below. Measured before it was written: 7 sources of 204 read it in one
-        // first run, and the same vendor's Announcer class was behind every one of them.
-        get() = if (PluginHostContext.callerIsPlugin()) null else _activity?.get()
+        // Read by app code and by sources alike. A source that used it to post an advert over
+        // MIRA's screen is not answered here: the plugins that carry that vendor's announcer are
+        // not installed at all (see MiraPluginFilter), so the ones that stay keep what they need.
+        get() = _activity?.get()
         private set(value) {
             _activity = WeakReference(value)
         }

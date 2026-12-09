@@ -718,12 +718,7 @@ object PluginManager {
             if (pluginInstance is Plugin) {
                 // Not the activity: the host is the app itself, so a source cannot open a screen
                 // or put a window over MIRA's chrome. See PluginHostContext.
-                PluginHostContext.loadingSource = true
-                try {
-                    pluginInstance.load(PluginHostContext(context))
-                } finally {
-                    PluginHostContext.loadingSource = false
-                }
+                pluginInstance.load(PluginHostContext(context))
             } else {
                 pluginInstance.load()
             }
@@ -834,6 +829,15 @@ object PluginManager {
             Log.d(TAG, "Downloading plugin: $pluginUrl to ${file.absolutePath}")
             // The plugin file needs to be salted with the repository url hash as to allow multiple repositories with the same internal plugin names
             val newFile = downloadPluginToFile(activity, pluginUrl, file, pluginHash) ?: return false
+
+            // A rule, not a one-time edit: this runs on every install, including a later top-up,
+            // so a repository refresh cannot put one back. The freed budget is spent on the next
+            // candidates, which is why the count does not drop.
+            if (MiraPluginFilter.carriesAdvert(newFile)) {
+                Log.i(TAG, "not installing $internalName: it carries the AllForU announcer")
+                newFile.delete()
+                return false
+            }
 
             val data = PluginData(
                 internalName,
