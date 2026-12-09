@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -90,6 +91,11 @@ object MiraFirstRun {
                 val repository = seedRepository(application, prefs) ?: return@withLock
                 installDefaultPlugins(prefs, repository)
                 installProviders(application, prefs)
+                // The last plugin to load can leave its own page on the screen; the app's chrome
+                // has to be what the person sees when the install is over.
+                withContext(Dispatchers.Main) {
+                    MiraPluginPromoGuard.closeForeignDialogs(currentActivity())
+                }
             } finally {
                 _finished.value = true
             }
