@@ -820,7 +820,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 title = src.name,
                 poster = src.posterUrl,
                 backdrop = src.posterUrl,
-                meta = src.apiName,
+                // Never the source. This printed the provider's name under the hero poster, which
+                // is a source name on the surface: the identity allows the title and nothing about
+                // where it came from.
+                meta = null,
             )
         }
 
@@ -852,12 +855,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             // literally named "None", which is what this printed as a label above the hero.
             heroLabel = null,
             continueWatching = resume,
-            chips = sections.drop(1).take(4).map { it.name },
+            // A section's name is the source's own heading, and one of them is the source itself:
+            // anything that names the source is not a chip the surface may show.
+            chips = sections.drop(1).take(4).map { it.name }
+                .filterNot { it.equals(homeComposeState.sourceName, true) },
             discovery = sections.firstOrNull()?.items.orEmpty().drop(1).map(::itemOf),
             trending = sections.getOrNull(1)?.items.orEmpty().take(5).map(::itemOf),
-            rails = sections.drop(2).map { section ->
-                MiraHomeRail(section.name, section.items.map(::itemOf))
-            },
+            rails = sections.drop(2)
+                .filterNot { it.name.equals(homeComposeState.sourceName, true) }
+                .map { section ->
+                    MiraHomeRail(section.name, section.items.map(::itemOf))
+                },
             loading = screenState == HomeScreenState.LOADING,
             error = if (screenState == HomeScreenState.ERROR) getString(R.string.home_error_title) else null,
             emptyTitle = when (screenState) {
