@@ -18,7 +18,13 @@ CI run 48201489484. Supersedes the previous note.
    only taken when the item actually has a sync id.
 4. **QualityFilter runs off the frame thread.** `HomeFragment`: the filter call is wrapped in
    `withContext(Dispatchers.Default)`; `ratingFor` is required to do its own IO.
-5. **Button and Meta keep their own styles.** `MiraTheme.kt`: `Button` is 16sp Medium (aliasing it
+5. **The page header reads the 36sp Heading token.** `MiraTheme.kt`: `MiraType.Screen` was 26sp,
+   a size of its own. It now resolves to `MiraTypeTokens.Heading` (36/40). The 26 was wrong, and
+   the measurement is repeatable: on the concept's Library screen (page 20) the header's glyph band
+   is 48px tall and the phone frame is 476px wide at 150dpi. On the same screen the body line pitch
+   is 39px, and the body is the 17sp Body token, which gives 1.5 to 1.58 dp per point. That puts
+   the header at 35 to 36sp, not 26. Nothing was guessed; the number came off the page.
+6. **Button and Meta keep their own styles.** `MiraTheme.kt`: `Button` is 16sp Medium (aliasing it
    to the list token made button labels read as body text), `Meta` stays at 12sp, the identity's
    floor, instead of the caption token's 13sp.
 
@@ -52,8 +58,9 @@ CI run 48201489484. Supersedes the previous note.
 ## Not verified
 
 No device has run any of this. Unverified: the shelf filling the space the legacy controls left,
-24dp margins at the narrowest width with Arabic copy, the open guard under a real double tap, and
-the 200ms first-frame target.
+24dp margins at the narrowest width with Arabic copy, the open guard under a real double tap, the
+200ms first-frame target, and every page header at 36sp rather than 26sp, which is the largest
+visual change in this build and the one most likely to show a wrapping problem on a long title.
 
 ---
 
