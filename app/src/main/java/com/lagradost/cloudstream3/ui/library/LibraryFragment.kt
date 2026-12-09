@@ -99,8 +99,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
          * Store which page was last seen when exiting the fragment and returning
          **/
         const val VIEWPAGER_ITEM_KEY = "viewpager_item"
-        /** How long one open stays in flight before the guard releases itself. */
-        const val OPEN_IN_FLIGHT_MS = 1500L
+        /** Backstop only: a navigation that never happens must not leave the library locked. */
+        const val OPEN_IN_FLIGHT_BACKSTOP_MS = 10_000L
     }
 
     private val libraryViewModel: LibraryViewModel by activityViewModels()
@@ -326,7 +326,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
 
         binding.viewpager.setPageTransformer(LibraryScrollTransformer())
 
-        binding.viewpager.adapter = ViewpagerAdapter(
+        // The shelf owns the phone screen, so the legacy adapter is never built there.
+        if (shelf == null) binding.viewpager.adapter = ViewpagerAdapter(
             { isScrollingDown: Boolean ->
                 if (isScrollingDown) {
                     binding.sortFab.shrink()
@@ -366,9 +367,6 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             }
         }
 
-        // The shelf owns this screen, so the legacy pager keeps no adapter: removing the view
-        // stops drawing, detaching releases the pager and everything the adapter held.
-        if (shelf != null) binding.viewpager.adapter = null
 
         binding.apply {
             viewpager.offscreenPageLimit = 2
@@ -580,7 +578,11 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         // start a second open and could stack two result screens.
         if (libraryOpenInFlight) return
         libraryOpenInFlight = true
-        view?.postDelayed({ libraryOpenInFlight = false }, OPEN_IN_FLIGHT_MS)
+        // The guard is released when this screen comes back, not by a timer: the tap it answers
+        // is the one that takes seconds, and a short window would expire before the destination
+        // arrives. The timer is only a backstop for a navigation that never happens at all, so it
+        // sits well past the slowest open seen.
+        view?.postDelayed({ libraryOpenInFlight = false }, OPEN_IN_FLIGHT_BACKSTOP_MS)
         // Invariant: the shelf renders libraryViewModel.pages, and those pages are the ones
         // currentSyncApi produced, because switchList sets the api and then replaces the pages.
         // So a non-null api names the origin of what is on screen. The only window is the moment
