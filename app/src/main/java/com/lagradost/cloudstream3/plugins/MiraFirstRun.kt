@@ -16,6 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -50,6 +53,14 @@ object MiraFirstRun {
     /** One run at a time, for the whole process. */
     private val lock = Mutex()
 
+    /**
+     * True once a first run has finished its work in this process. The home screen builds itself
+     * from whatever sources exist when it loads, and it loads before this finishes, so it has to
+     * be told when to ask again.
+     */
+    private val _finished = MutableStateFlow(false)
+    val finished: StateFlow<Boolean> = _finished.asStateFlow()
+
     @Volatile
     private var started = false
 
@@ -68,10 +79,14 @@ object MiraFirstRun {
 
     private suspend fun run(application: Application) {
         lock.withLock {
-            val prefs = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val repository = seedRepository(application, prefs) ?: return@withLock
-            installDefaultPlugins(prefs, repository)
-            installProviders(application, prefs)
+            try {
+                val prefs = application.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                val repository = seedRepository(application, prefs) ?: return@withLock
+                installDefaultPlugins(prefs, repository)
+                installProviders(application, prefs)
+            } finally {
+                _finished.value = true
+            }
         }
     }
 
@@ -276,17 +291,29 @@ object MiraFirstRun {
         prefs: android.content.SharedPreferences,
     ): List<RepositoryData> {
         val seenBefore = prefs.getBoolean(REPOSITORIES_SEEN, false)
-        val budget = if (seenBefore) 5_000L else 25_000L
+        val budget = if (seenBefore) 25_000L else 40_000L
         val deadline = System.currentTimeMillis() + budget
+        // The bootstrap extension adds its repositories one at a time, so "more than one" is not
+        // the end of the list: the run that shipped 31 providers of 745 stopped here, with two
+        // repositories in hand and thirty-eight still on their way. Wait for the count to stop
+        // growing instead, and only then take the list.
+        var last = -1
+        var stable = 0
         while (System.currentTimeMillis() < deadline) {
-            val repositories = RepositoryManager.getRepositories().toList()
-            if (repositories.size > 1) {
-                prefs.edit().putBoolean(REPOSITORIES_SEEN, true).apply()
-                return repositories
+            val count = RepositoryManager.getRepositories().size
+            if (count > 1 && count == last) {
+                stable++
+                if (stable >= 3) break
+            } else {
+                stable = 0
             }
+            last = count
             delay(500)
         }
-        return RepositoryManager.getRepositories().toList()
+        val repositories = RepositoryManager.getRepositories().toList()
+        if (repositories.size > 1) prefs.edit().putBoolean(REPOSITORIES_SEEN, true).apply()
+        Log.i(TAG, "repositories in hand: ${repositories.size}")
+        return repositories
     }
 
     private val DEFAULT_LANGUAGES = setOf("ar", "arz", "en")
