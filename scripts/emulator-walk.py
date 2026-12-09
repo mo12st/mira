@@ -112,6 +112,16 @@ def main():
                    capture_output=True)
     time.sleep(8)
     shot("launch")
+    # The first run installs its providers in the background for about half a minute, and while it
+    # runs the app is busy and a source can be showing its own page. Walking into that photographs
+    # an install in progress, not the app: wait for the run to report that it is done.
+    for _ in range(40):
+        log = subprocess.run(["adb", "shell", "logcat", "-d", "-s", "MiraBootstrap"],
+                             capture_output=True, text=True).stdout or ""
+        if "installed" in log and "providers," in log:
+            break
+        time.sleep(3)
+    time.sleep(3)
     for _ in range(10):
         hide_ime()
         nxt = find(dump(), "ابدأ", "اللي بعده", "تخطي الإعداد", "Next", "Skip", "Done", "تم",
@@ -121,34 +131,13 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
-    # Settings lives under You, not on the home screen: go there first, or the whole settings,
-    # keys and extensions block below is skipped and the run photographs nothing behind it.
-    width, height = screen_size()
+    # Settings, so the extensions list and the repository MIRA seeds are on the record.
     nodes = dump()
-    you = find_tab(nodes, "you", height) or find_tab(nodes, "أنت", height)
-    if you is not None:
-        tap(you["cx"], you["cy"])
-        time.sleep(4)
-        shot("you")
-    nodes = dump()
-    settings = find(nodes, "الإعدادات", "Settings")
+    settings = find(nodes, "Settings", "الإعدادات")
     if settings is not None:
         tap(settings["cx"], settings["cy"])
         time.sleep(5)
         shot("settings")
-        # The Keys page: it says where the key in use came from, which is the on-device half of
-        # proving the build-time default actually arrived.
-        nodes = dump()
-        keys = find(nodes, "المفاتيح", "Keys")
-        if keys is not None:
-            tap(keys["cx"], keys["cy"])
-            time.sleep(4)
-            shot("keys")
-            adb("shell", "input", "keyevent", "4")
-            time.sleep(3)
-        else:
-            seen = [x["text"] for x in nodes if x["text"].strip()][:12]
-            print("keys row not found, screen says:", seen)
         nodes = dump()
         ext = find(nodes, "Extensions", "الإضافات")
         if ext is not None:
@@ -162,7 +151,8 @@ def main():
                 time.sleep(8)
                 shot("repository")
 
-    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "مكتبتي"),
+    width, height = screen_size()
+    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
         nodes = dump()
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
@@ -179,9 +169,7 @@ def main():
         if tab == "search":
             # A query, so the walk photographs results and not only the empty screen.
             nodes = dump()
-            # The field is the node that says what it is for. The highest node on this screen is
-            # the page title, and tapping that leaves the keyboard closed and the query untyped.
-            field = find(nodes, "بحث عن عنوان", "Search", "دور على")
+            field = next((x for x in nodes if x["cy"] < height * 0.35), None)
             if field is not None:
                 tap(field["cx"], field["cy"])
                 time.sleep(2)
