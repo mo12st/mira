@@ -1280,7 +1280,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 }
                                 val shown = if (hideWeakTitles()) {
                                     // Ratings may come from a network source, so this is suspend.
-                                    QualityFilter.filterSections(everySource, ratingSource)
+                                    // It also walks every row, so it stays off the frame thread; a
+                                    // rating source must do its own IO inside ratingFor.
+                                    withContext(Dispatchers.Default) {
+                                        QualityFilter.filterSections(everySource, ratingSource)
+                                    }
                                 } else {
                                     everySource
                                 }

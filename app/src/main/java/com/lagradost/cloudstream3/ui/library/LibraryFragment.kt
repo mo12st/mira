@@ -99,6 +99,8 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
          * Store which page was last seen when exiting the fragment and returning
          **/
         const val VIEWPAGER_ITEM_KEY = "viewpager_item"
+        /** How long one open stays in flight before the guard releases itself. */
+        const val OPEN_IN_FLIGHT_MS = 1500L
     }
 
     private val libraryViewModel: LibraryViewModel by activityViewModels()
@@ -364,6 +366,10 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             }
         }
 
+        // The shelf owns this screen, so the legacy pager keeps no adapter: removing the view
+        // stops drawing, detaching releases the pager and everything the adapter held.
+        if (shelf != null) binding.viewpager.adapter = null
+
         binding.apply {
             viewpager.offscreenPageLimit = 2
             viewpager.reduceDragSensitivity()
@@ -566,7 +572,15 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
      * screen, which resolves the provider from the card itself, so it needs no active provider.
      * A missing activity is a real state, not a reason to do nothing quietly.
      */
+    /** Guards a second open while the first is on its way to the result screen. */
+    private var libraryOpenInFlight = false
+
     private fun openLibraryItem(item: SyncAPI.LibraryItem) {
+        // One open at a time. A double tap, or a second tap before the screen arrives, used to
+        // start a second open and could stack two result screens.
+        if (libraryOpenInFlight) return
+        libraryOpenInFlight = true
+        view?.postDelayed({ libraryOpenInFlight = false }, OPEN_IN_FLIGHT_MS)
         val syncName = libraryViewModel.currentSyncApi?.syncIdName
         if (syncName != null) {
             loadLibraryItem(syncName, item.syncId, item)
@@ -574,6 +588,9 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         }
         val host = activity
         if (host == null) {
+            // Nothing to open on, so the tap is dropped and the guard is released: a failed tap
+            // must not leave the library dead.
+            libraryOpenInFlight = false
             Log.w("MiraLibrary", "openLibraryItem: no activity, dropped ${item.name}")
             return
         }
@@ -634,6 +651,13 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             }
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back from a result screen lands here; a tap that navigated away must not keep
+        // the library locked.
+        libraryOpenInFlight = false
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

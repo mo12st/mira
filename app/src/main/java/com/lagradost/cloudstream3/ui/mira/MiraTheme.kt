@@ -143,10 +143,19 @@ object MiraType {
     )
     /** Adopted: same role, now read from the single scale in MiraTokens. */
     val Body = MiraTypeTokens.Body
-    /** Adopted: same role, now read from the single scale in MiraTokens. */
-    val Button = MiraTypeTokens.List
-    /** Adopted: same role, now read from the single scale in MiraTokens. 13sp, above the 12 floor. */
-    val Meta = MiraTypeTokens.Caption
+    /** Button labels keep their own weight: a list title in a button reads as body text. */
+    val Button = TextStyle(
+        fontFamily = MiraFonts.Text,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        color = MiraToken.textPrimary
+    )
+    /** 12sp is the floor the identity sets for any text, labels included. */
+    val Meta = TextStyle(
+        fontFamily = MiraFonts.Text,
+        fontSize = 12.sp,
+        color = MiraToken.textSecondary
+    )
     /** Adopted: labels are capitals with tracking, 12sp, the identity's floor. */
     val Label = MiraTypeTokens.Label
     val Eyebrow = Label
