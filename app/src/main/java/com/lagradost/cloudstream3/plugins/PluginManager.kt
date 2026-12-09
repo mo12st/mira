@@ -716,7 +716,9 @@ object PluginManager {
                 urlPlugins[data.url ?: filePath] = pluginInstance
             }
             if (pluginInstance is Plugin) {
-                pluginInstance.load(context)
+                // Not the activity: the host is the app itself, so a source cannot open a screen
+                // or put a window over MIRA's chrome. See PluginHostContext.
+                pluginInstance.load(PluginHostContext(context))
             } else {
                 pluginInstance.load()
             }
