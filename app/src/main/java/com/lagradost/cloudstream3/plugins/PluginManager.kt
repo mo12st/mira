@@ -723,7 +723,6 @@ object PluginManager {
                     pluginInstance.load(PluginHostContext(context))
                 } finally {
                     PluginHostContext.loadingSource = false
-                    PluginHostContext.suppressActivityBriefly()
                 }
             } else {
                 pluginInstance.load()

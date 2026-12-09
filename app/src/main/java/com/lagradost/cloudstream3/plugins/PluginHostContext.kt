@@ -51,22 +51,33 @@ class PluginHostContext(context: Context) : ContextWrapper(context.applicationCo
         @Volatile
         var loadingSource: Boolean = false
 
+        /** Packages the app itself is built from; a frame outside these came from a source. */
+        private val appPackages = listOf(
+            "java.", "javax.", "android.", "androidx.", "kotlin.", "kotlinx.",
+            "com.lagradost.cloudstream3", "dalvik.", "sun.", "libcore."
+        )
+
         /**
-         * A source that posts asynchronously is not covered by [loadingSource]: it hands the work
-         * to a coroutine and comes back a few milliseconds after load() returned. The activity
-         * stays out of reach for a short window after every load instead, which is the window a
-         * promo lands in.
+         * True when the code asking for the app's activity came from a source.
+         *
+         * Sources are loaded from their own dex by a child class loader, so their classes are the
+         * ones the app's loader cannot see. The cheap pass is string prefixes on the stack, which
+         * is what almost every call costs; the class-loader test only runs when a frame is already
+         * known not to be the app's own.
          */
-        @Volatile
-        private var activitySuppressedUntil: Long = 0L
-
-        fun suppressActivityBriefly() {
-            activitySuppressedUntil = System.currentTimeMillis() + SUPPRESS_MS
+        fun callerIsPlugin(): Boolean {
+            val frames = Thread.currentThread().stackTrace
+            val foreign = frames.filter { f -> appPackages.none { f.className.startsWith(it) } }
+            if (foreign.isEmpty()) return false
+            val appLoader = PluginHostContext::class.java.classLoader
+            return foreign.any { f ->
+                try {
+                    Class.forName(f.className, false, appLoader)
+                    false
+                } catch (t: Throwable) {
+                    true
+                }
+            }
         }
-
-        fun activityIsSuppressed(): Boolean =
-            loadingSource || System.currentTimeMillis() < activitySuppressedUntil
-
-        private const val SUPPRESS_MS = 4_000L
     }
 }
