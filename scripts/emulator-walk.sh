@@ -31,6 +31,10 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # at a fixed height only ever hit the intro's empty space, so the app sat on the wordmark for the
 # whole run and none of the screens behind it were ever photographed.
 python3 scripts/emulator-walk.py "$OUT" || true
+# The activity global now refuses a source, and some sources that read it are live TV and M3U
+# providers. This opens one of those and lands on the player, so "playback still works" is a frame
+# and not a hope.
+python3 scripts/playback.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
