@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.DecelerateInterpolator
@@ -1486,7 +1487,22 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
     private fun setupMiraDetails(binding: FragmentResultSwipeBinding) {
         if (!MIRA_DETAILS_SHOWN) return
-        val compose = resultBinding?.resultCompose ?: return
+        // The Compose host lives in fragment_result.xml, and this fragment does not inflate that
+        // layout: it inflates the swipe layout, which has no result_compose. The host was null,
+        // so this returned early and the old seven-button chrome stayed on screen. Build the
+        // host here when the layout does not carry one.
+        val compose = resultBinding?.resultCompose ?: run {
+            val parent = binding.root as? ViewGroup ?: return
+            ComposeView(requireContext()).also { view ->
+                parent.addView(
+                    view,
+                    ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                )
+            }
+        }
 
         binding.resultTopBar.isGone = true
         resultBinding?.resultScroll?.isVisible = false
