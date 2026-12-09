@@ -1,45 +1,76 @@
 # Review note: mira-test-latest
 
-Build: `mira-test-latest`, commit `164c4e7e` on `mira-sync`, CI run 48197006513.
-APK sha256 `c40e16d9725eb636eaeb00acc1b3742a1c24e35f76f3069e9439e3659fcfcb3e`, signing cert unchanged.
+Commits on `mira-sync`: `7605be57`, `742760bd`, `3a7f08e9`. CI run 48199799856.
+Supersedes the note for commit `164c4e7e`.
 
 ## What changed
 
-1. **One library on the library screen.**
-   `ui/library/LibraryFragment.kt`, `onBindingCreated`: on the phone layout the stock
-   `searchBar`, `sortFab`, `libraryRandom`, `libraryTabLayout` and `viewpager` are set to
-   `View.GONE`. The MIRA shelf is now the only library and its sort chip the only sort control,
-   so the legacy `sortChangeClickListener` cannot fire.
+1. **The legacy library leaves the tree.**
+   `ui/library/LibraryFragment.kt`, `onBindingCreated`: the stock search bar, sort FAB, random
+   button, tab strip and pager are removed from their parents with `removeView`, not hidden, so
+   their space collapses. The `pages` observer now runs the legacy `submitList`, the tab mediator
+   and the pager setup only when the MIRA shelf is absent (TV layout). The phone library is built
+   once.
 
-2. **A saved title opens with no sync API selected.**
-   `ui/library/LibraryFragment.kt`, `onOpen` lambda: previously the whole open was inside
-   `currentSyncApi?.syncIdName?.let { }`, so with no sync API the tap did nothing at all. It now
-   falls back to `activity?.loadSearchResult(item)` when no sync API is set.
+2. **One opener for a saved title.**
+   `LibraryFragment.openLibraryItem`: picks the sync API when one opened this library, otherwise
+   the result screen. A null activity logs instead of silently doing nothing.
 
-3. **Navigation failures name themselves.**
-   `utils/UIHelper.kt`, `Activity?.navigate`: logs the destination id and the throwable class and
-   message in the catch, and logs an explicit line when there is no nav controller (the silent
-   case where the tap produces nothing). Logging only, no behaviour change.
+3. **Home: the extras pass owns itself.**
+   `ui/home/HomeFragment.kt`: fields `homeExtrasJob` and `homeLoadId`; the pass launched after the
+   first publish is stored, cancelled by the next load, and publishes only when its id is still
+   current and the selected api name has not changed since it started.
+
+4. **Home: cancellation is not swallowed.**
+   `HomeFragment.otherSourceSections`: the per-provider `runCatching` became
+   `try / catch (CancellationException) rethrow / catch (Exception) emptyList`. An ordinary failure
+   still costs only its own rows; the six-second budget now actually stops the walk.
+
+5. **Home: the merge is off the frame thread.**
+   `orderSections(sections + extras)` runs in `withContext(Dispatchers.Default)`. The Compose state
+   write stays on Main.
+
+6. **Type and margins come from one place.**
+   `ui/mira/MiraTheme.kt`: `Section`, `RowTitle`, `Body`, `Button`, `Meta`, `Label` now resolve to
+   `MiraTypeTokens`; `MiraSpace.Screen` resolves to `MiraScale.ScreenMargin`.
+   `MiraTokens.kt`: `ScreenMargin` 16 to 24. Hero, page-header, card-title and wordmark tiers keep
+   their measured sizes.
+
+7. **Motion tiers get their rule.**
+   `MiraTokens.kt`: the five durations are documented by use. Press answers a tap and nothing
+   longer may answer a tap; State for a control changing what it already shows; Enter for content
+   into a screen already up; Page for a screen or sheet arriving; Hero for splash and intro only.
+
+8. **Navigation failures name themselves.**
+   `utils/UIHelper.kt`: `Log.w` when there is no nav controller (a lifecycle race), `Log.e` with
+   the destination id and the throwable class on a thrown failure. `logError` still prints the
+   stack for the same throwable, so the added line carries only the id.
 
 ## Concurrency and threading
 
-- The tap path is unchanged in threading terms: two `getKey` reads (SharedPreferences, in-memory
-  after first load in the process) and then `navigate` posted with `runOnUiThread`. No network,
-  no provider call, no disk fan-out on the tap.
-- `LibraryViewModel.sort` and `reloadPages` run through `ioSafe`, which is `@WorkerThread` and
-  executes on a worker thread. They were already off main; this build does not change them.
-- The new nav logging runs on whichever thread calls `navigate`; it only formats a string on the
-  failure path.
-- Nothing in this build adds a coroutine, a lock, or a new main-thread read.
+- The extras pass is a child of `viewLifecycleOwner.lifecycleScope` (Main.immediate). It is
+  cancelled by the next load, so two passes cannot both publish. The id check covers the case a
+  cancellation cannot: work already past its last suspension point when the next load started.
+- The selected-source check is separate from the id, because a source switch can reuse a load.
+- `otherSourceSections` runs its provider calls on `Dispatchers.IO` and returns to Main.
+  Cancellation propagates: `CancellationException` is rethrown, never caught as a failure.
+- `orderSections` and the dedupe run on `Dispatchers.Default`. `QualityFilter.filterSections` is
+  suspend and does its own IO; it was not moved.
+- Compose state writes (`homeComposeState`, `miraState`) stay on Main. No UI state write moved to
+  IO.
+- `LibraryViewModel.sort` and `reloadPages` run through `ioSafe` (`@WorkerThread`), unchanged.
+- The library tap path does two SharedPreferences reads and posts a navigation. No network, no
+  provider call, no disk fan-out.
 
 ## Not verified
 
-- That a tap on a saved title actually opens on a device. Code path is now unconditional, but
-  only the device shows the destination.
-- Whether hiding the legacy views leaves empty space where the search bar and tab strip were.
-  The layout heights are unchanged; if the space shows, the next build removes the views from
-  the tree instead of hiding them.
-- The cause of "a tap opens after a while". This build only makes the failure visible; it does
-  not fix a delay.
-- That the library screen is faster. The legacy pager adapter is still populated
-  (`viewpager.adapter` submitList at `LibraryFragment.kt:433`) even though its views are hidden.
+- Anything on a device. Not one of these has been seen running: that the shelf fills the space the
+  legacy controls left, that a saved title opens with no sync API, that a source switch mid-load
+  no longer paints a stale page, that 24dp margins fit at 360dp with Arabic copy.
+- Whether the library is measurably faster. The double build is gone by construction, but the
+  first-frame target of 200ms is unmeasured.
+- The card-title (22sp) and page-header (26sp) tiers were left at their measured sizes. Whether the
+  concept's page header is 26 or 36 could not be settled from the PDF text geometry, so nothing
+  was guessed.
+- The padding sweep onto `MiraScale` is not done. Eleven files still hardcode their spacing, so the
+  24dp margin reaches the four screens that read the token and not the rest.
