@@ -87,6 +87,13 @@ object CommonActivity {
             _activity = WeakReference(value)
         }
 
+    /**
+     * The app's own code, which is not what the suppression is for. The install path reads this:
+     * it used the suppressed getter, so every install that followed a load inside the window
+     * failed with "no activity", and a first run that should end with 250 sources ended with one.
+     */
+    fun appActivity(): Activity? = _activity?.get()
+
     @MainThread
     fun setActivityInstance(newActivity: Activity?) {
         activity = newActivity

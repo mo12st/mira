@@ -94,7 +94,9 @@ object MiraFirstRun {
     }
 
     /** The current activity, or null when none is alive. Never hold one across a suspension. */
-    private fun currentActivity() = runCatching { CommonActivity.activity }.getOrNull()
+    // The app's own code, not a source: the activity the app suppresses for plugins is still the
+    // activity an install needs.
+    private fun currentActivity() = runCatching { CommonActivity.appActivity() }.getOrNull()
 
     private suspend fun run(application: Application) {
         lock.withLock {
@@ -326,7 +328,12 @@ object MiraFirstRun {
 
     /** One download, against whichever activity is alive right now. */
     private suspend fun download(plugin: SitePlugin, repositoryUrl: String): Boolean {
-        val activity = currentActivity() ?: return false
+        val activity = currentActivity()
+        if (activity == null) {
+            // Never a silent false: a run that installs nothing has to say why in the log.
+            Log.i(TAG, "${plugin.internalName}: no activity for the install")
+            return false
+        }
         return runCatching {
             PluginManager.downloadPlugin(
                 activity = activity,
