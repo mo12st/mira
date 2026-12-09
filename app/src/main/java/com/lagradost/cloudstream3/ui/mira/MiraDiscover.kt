@@ -275,10 +275,15 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
             if (state.query.isBlank()) {
+                // One line, cut with an ellipsis: the hint shares its row with four marks, and a
+                // sentence that wraps runs under them.
                 MiraText(
-                    stringResource(R.string.mira_discover_hint),
+                    text = stringResource(R.string.mira_discover_hint),
                     style = MiraType.Body,
-                    modifier = Modifier.fillMaxWidth()
+                    color = Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
