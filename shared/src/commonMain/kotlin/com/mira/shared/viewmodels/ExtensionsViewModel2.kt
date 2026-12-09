@@ -446,6 +446,12 @@ sealed class ExtensionsAction {
     data class SetRepositoryDialog(val dialog: AddRepositoryDialog?) : ExtensionsAction()
     object ClearPluginSearch : ExtensionsAction()
     object UpdateAllPlugins : ExtensionsAction()
+
+    /** Install every extension this repository offers that is not on the device yet. */
+    data class InstallAllPluginsInRepository(val uuid: Uuid) : ExtensionsAction()
+
+    /** Download the newest copy of every extension from this repository that is installed. */
+    data class UpdatePluginsInRepository(val uuid: Uuid) : ExtensionsAction()
     object DeleteAllRepositories : ExtensionsAction()
     object CancelPluginsUpdate : ExtensionsAction()
     data class CancelPluginDownloader(val uuid: Uuid) : ExtensionsAction()
@@ -487,6 +493,18 @@ class ExtensionsViewModel2(
             ExtensionsAction.UpdateAllPlugins -> {
                 viewModelScope.launch {
                     updateAllPlugins()
+                }
+            }
+
+            is ExtensionsAction.InstallAllPluginsInRepository -> {
+                viewModelScope.launch {
+                    downloadPluginsInRepository(action.uuid, onlyMissing = true)
+                }
+            }
+
+            is ExtensionsAction.UpdatePluginsInRepository -> {
+                viewModelScope.launch {
+                    downloadPluginsInRepository(action.uuid, onlyMissing = false)
                 }
             }
 
@@ -861,6 +879,71 @@ class ExtensionsViewModel2(
             }
         }
     }
+
+    /**
+     * One repository's extensions, installed or refreshed in one go.
+     *
+     * A repository can offer hundreds of extensions and the screen only ever downloaded them one
+     * tap at a time, so a repository that was added and never opened left the app with nothing to
+     * search. This walks the repository's own list through the same dispatcher a single extension
+     * uses, so the progress dialog and the cancel action behave exactly as they do for one.
+     *
+     * @param onlyMissing true installs what is not on the device, false refreshes what is.
+     */
+    private suspend fun downloadPluginsInRepository(uuid: Uuid, onlyMissing: Boolean) =
+        updatePluginsDispatcher.launch {
+            val plugins = state.value.plugins.data.values.filter { plugin ->
+                plugin.repository == uuid && if (onlyMissing) {
+                    plugin.downloadLocation == null
+                } else {
+                    plugin.downloadLocation != null
+                }
+            }
+            val total = plugins.size
+            if (total == 0) {
+                return@launch
+            }
+
+            val updateMutex = Mutex()
+            var failed = 0
+            var downloaded = 0
+
+            updateState {
+                copy(
+                    updateAllPluginsDialog = PluginsUpdatingDialog(
+                        total = total,
+                        failed = 0,
+                        downloaded = 0
+                    )
+                )
+            }
+
+            for (plugin in plugins) {
+                downloadDispatcher.launch(plugin.uuid) {
+                    val isSuccess = downloadPlugin(plugin)
+                    if (!isActive) {
+                        return@launch
+                    }
+
+                    updateMutex.withLock {
+                        if (isSuccess) {
+                            downloaded += 1
+                        } else {
+                            failed += 1
+                        }
+                        updateState {
+                            copy(
+                                updateAllPluginsDialog = PluginsUpdatingDialog(
+                                    total = total,
+                                    failed = failed,
+                                    downloaded = downloaded
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
     private suspend fun updateAllPlugins() = updatePluginsDispatcher.launch {
         val plugins = state.value.plugins.data.values.filter { it.downloadLocation != null }

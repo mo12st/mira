@@ -228,4 +228,9 @@
     <string name="mira_downloads_section_failed">فشل</string>
     <string name="mira_profile_signed_out_title">مش مسجّل دخول</string>
     <string name="mira_profile_signed_out_body">سجّل دخول بجوجل عشان مكتبتك وسجلك وقوائمك تفضل متزامنة.</string>
+    <string name="mira_repo_install_all">ثبّت الكل</string>
+    <string name="mira_repo_install_all_body" formatted="true">ثبّت الـ%1$d إضافة اللي المستودع ده بيوفرها ولسه مش على الجهاز.</string>
+    <string name="mira_repo_install_confirm">ثبّت</string>
+    <string name="mira_repo_update_all">حدّث الكل</string>
+    <string name="mira_repo_update_all_body">نزّل أحدث نسخة من الإضافات المثبتة من المستودع ده.</string>
 </resources>

@@ -1059,4 +1059,9 @@
     <string name="mira_downloads_section_failed">Failed</string>
     <string name="mira_profile_signed_out_title">Not signed in</string>
     <string name="mira_profile_signed_out_body">Sign in with Google to keep your library, history and lists in sync.</string>
+    <string name="mira_repo_install_all">Install all</string>
+    <string name="mira_repo_install_all_body" formatted="true">Install the %1$d extensions this repository offers that are not on this device yet.</string>
+    <string name="mira_repo_install_confirm">Install</string>
+    <string name="mira_repo_update_all">Update all</string>
+    <string name="mira_repo_update_all_body">Download the newest copy of the extensions from this repository that are already installed.</string>
 </resources>

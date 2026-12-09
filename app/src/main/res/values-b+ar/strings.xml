@@ -958,4 +958,9 @@
     <string name="mira_discover_empty_body">اكتب اسم عنوان. يبحث MIRA في كل ما لديك ويعرض قائمة واحدة، الأقرب أولًا.</string>
     <string name="mira_profile_signed_out_title">لم تسجّل الدخول</string>
     <string name="mira_profile_signed_out_body">سجّل الدخول بحساب Google لتبقى مكتبتك وسجلك وقوائمك متزامنة.</string>
+    <string name="mira_repo_install_all">تثبيت الكل</string>
+    <string name="mira_repo_install_all_body" formatted="true">ثبّت الإضافات الـ%1$d التي يوفرها هذا المستودع ولم تكن على الجهاز بعد.</string>
+    <string name="mira_repo_install_confirm">تثبيت</string>
+    <string name="mira_repo_update_all">تحديث الكل</string>
+    <string name="mira_repo_update_all_body">نزّل أحدث نسخة من الإضافات المثبّتة من هذا المستودع.</string>
 </resources>

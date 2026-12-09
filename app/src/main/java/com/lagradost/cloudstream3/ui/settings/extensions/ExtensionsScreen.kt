@@ -407,6 +407,8 @@ object ExtensionsScreen : Screen {
 
         var languageDialog by remember { mutableStateOf(false) }
         var deleteDialog by remember { mutableStateOf(false) }
+        var installAllDialog by remember { mutableStateOf(false) }
+        var updateAllInRepositoryDialog by remember { mutableStateOf(false) }
         val derivedRepositoryState = state.derivedRepositoryState
 
         val activeRepository = state.pluginFilter.repository
@@ -422,6 +424,37 @@ object ExtensionsScreen : Screen {
             }
         }
 
+        /**
+         * The two ways out of an empty app, on the repository that has the extensions: install
+         * everything it offers, or refresh what is already here. Without these a repository has to
+         * be downloaded one extension at a time, which is why a fresh install searched nothing.
+         */
+        if (state.searchPlugins && activeRepository != null && derivedRepositoryState.notDownloaded > 0) {
+            WhiteIconButton(onClick = {
+                installAllDialog = true
+            }) {
+                Icon(
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    painter = painterResource(R.drawable.extention_download),
+                    contentDescription = stringResource(R.string.mira_repo_install_all)
+                )
+            }
+        }
+
+        if (state.searchPlugins && activeRepository != null &&
+            derivedRepositoryState.downloadedAndEnabled + derivedRepositoryState.downloadedAndDisabled > 0
+        ) {
+            WhiteIconButton(onClick = {
+                updateAllInRepositoryDialog = true
+            }) {
+                Icon(
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    painter = painterResource(R.drawable.ic_baseline_system_update_24),
+                    contentDescription = stringResource(R.string.mira_repo_update_all)
+                )
+            }
+        }
+
         /** We only show the langauge filter button if we are searching plugins and there is languages to pick from*/
         if (state.searchPlugins && derivedRepositoryState.languageCount.isNotEmpty()) {
             WhiteIconButton(onClick = {
@@ -433,6 +466,43 @@ object ExtensionsScreen : Screen {
                     contentDescription = stringResource(R.string.extension_language)
                 )
             }
+        }
+
+        if (installAllDialog && activeRepository != null) {
+            ActionDialog(
+                title = stringResource(R.string.mira_repo_install_all),
+                text = stringResource(
+                    R.string.mira_repo_install_all_body,
+                    derivedRepositoryState.notDownloaded
+                ),
+                icon = painterResource(R.drawable.extention_download),
+                dismiss = {
+                    installAllDialog = false
+                },
+                confirm = {
+                    onAction(ExtensionsAction.InstallAllPluginsInRepository(activeRepository))
+                    installAllDialog = false
+                },
+                confirmText = stringResource(R.string.mira_repo_install_confirm),
+                dismissText = stringResource(R.string.cancel),
+            )
+        }
+
+        if (updateAllInRepositoryDialog && activeRepository != null) {
+            ActionDialog(
+                title = stringResource(R.string.mira_repo_update_all),
+                text = stringResource(R.string.mira_repo_update_all_body),
+                icon = painterResource(R.drawable.ic_baseline_system_update_24),
+                dismiss = {
+                    updateAllInRepositoryDialog = false
+                },
+                confirm = {
+                    onAction(ExtensionsAction.UpdatePluginsInRepository(activeRepository))
+                    updateAllInRepositoryDialog = false
+                },
+                confirmText = stringResource(R.string.update),
+                dismissText = stringResource(R.string.cancel),
+            )
         }
 
         if (deleteDialog && activeRepository != null) {
