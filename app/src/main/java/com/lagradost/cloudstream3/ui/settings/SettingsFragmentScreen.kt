@@ -571,8 +571,11 @@ object SettingsFragmentScreen : Screen {
                     "playback" -> activity?.navigate(
                         R.id.action_navigation_global_to_navigation_settings_player
                     )
+                    // "Sources and extensions" belongs on the extensions list: the stock
+                    // Providers screen it used to open is English, has no repositories on it, and
+                    // is not where an extension is installed or removed.
                     "sources" -> activity?.navigate(
-                        R.id.action_navigation_global_to_navigation_settings_providers
+                        R.id.action_navigation_global_to_navigation_settings_extensions
                     )
                     "downloads" -> activity?.navigate(
                         R.id.action_navigation_global_to_navigation_settings_general
