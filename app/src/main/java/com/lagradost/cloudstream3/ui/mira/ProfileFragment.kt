@@ -7,45 +7,51 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
-import com.lagradost.cloudstream3.SearchResponse
-import com.lagradost.cloudstream3.ui.WatchType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.Fragment
+import com.lagradost.cloudstream3.SearchResponse
+import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.MiraSync
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.mira.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * الملف الشخصي: the ticket, his name, and the rows the identity draws. The name is his and it is
- * stored on the phone. When a provider account exists its name is the starting value; when none
- * does the field is simply empty and asks, rather than showing a placeholder that stays.
+ * الملف الشخصي: the Google account, his stats, and the rows the identity draws.
+ *
+ * The account is read from the session, never typed here: the avatar and the name are Google's,
+ * and the way in or out of the account follows whether that session exists.
  */
 class ProfileFragment : Fragment() {
-    private val nameKey = "mira_profile_name"
-    private val prefsName = "mira_profile"
 
-    private fun prefs() = requireContext().getSharedPreferences(prefsName, 0)
+    private var pendingSignIn = false
 
-    private fun accountName(): String? = runCatching {
-        DataStoreHelper.accounts
-            .firstOrNull { it.keyIndex == DataStoreHelper.selectedKeyIndex }
-            ?.name
-    }.getOrNull()
+    private val signIn =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            pendingSignIn = false
+            if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+            view?.let { reload(it) }
+        }
+
+    private var reload: (View) -> Unit = {}
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -59,57 +65,79 @@ class ProfileFragment : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
             setContent {
-                var name by remember {
-                    mutableStateOf(prefs().getString(nameKey, null) ?: accountName().orEmpty())
-                }
+                val scope = rememberCoroutineScope()
+                var account by remember { mutableStateOf(MiraSync.currentAccount()) }
                 var stats by remember { mutableStateOf<List<MiraProfileStat>>(emptyList()) }
                 var watching by remember { mutableStateOf<List<SearchResponse>>(emptyList()) }
-                var signedIn by remember { mutableStateOf(false) }
+                var configured by remember { mutableStateOf(MiraSync.isConfigured(ctx)) }
+
+                fun refreshAccount() {
+                    account = MiraSync.currentAccount()
+                }
+
+                reload = { refreshAccount() }
+
                 LaunchedEffect(Unit) {
                     // Real counts off the same watch state the history screen reads: what is
                     // finished, what is part-watched, and everything saved.
                     withContext(Dispatchers.IO) {
                         val all = runCatching { DataStoreHelper.getAllBookmarkedData() }
                             .getOrDefault(emptyList())
-                        fun stateOf(id: Int?) =
-                            id?.let { runCatching { DataStoreHelper.getResultWatchState(it) }.getOrNull() }
-                        val completed = all.count { stateOf(it.id) == WatchType.COMPLETED }
-                        val inProgress = all.filter { stateOf(it.id) == WatchType.WATCHING }
-                            .sortedByDescending { it.latestUpdatedTime }
+                        val states = all.mapNotNull { entry ->
+                            entry.id?.let { id ->
+                                id to runCatching {
+                                    DataStoreHelper.getResultWatchState(id)
+                                }.getOrNull()
+                            }
+                        }.toMap()
+                        val completed = states.count { it.value == WatchType.COMPLETED }
+                        val inProgress = all.filter { entry ->
+                            entry.id?.let { id -> states[id] == WatchType.WATCHING } == true
+                        }.sortedByDescending { it.latestUpdatedTime }
                         stats = listOf(
                             MiraProfileStat(
-                                completed.toString(),
-                                ctx.getString(R.string.mira_you_stat_watched)
+                                all.size.toString(),
+                                ctx.getString(R.string.mira_you_stat_saved)
                             ),
                             MiraProfileStat(
                                 inProgress.size.toString(),
                                 ctx.getString(R.string.mira_you_stat_progress)
                             ),
                             MiraProfileStat(
-                                all.size.toString(),
-                                ctx.getString(R.string.mira_you_stat_saved)
+                                completed.toString(),
+                                ctx.getString(R.string.mira_you_stat_watched)
                             ),
                         )
                         watching = inProgress.take(12)
-                        signedIn = runCatching { MiraSync.signedInAs() != null }.getOrDefault(false)
                     }
                 }
+
                 MiraProfile(
-                    name = name,
-                    onNameChange = { value ->
-                        name = value
-                        prefs().edit().putString(nameKey, value).apply()
+                    name = account?.name,
+                    email = account?.email,
+                    photo = account?.photo,
+                    signedIn = account != null,
+                    onSignIn = if (!configured) null else {
+                        {
+                            val intent = MiraSync.signInIntent(ctx)
+                            if (intent == null) {
+                                configured = false
+                            } else {
+                                pendingSignIn = true
+                                signIn.launch(intent)
+                            }
+                        }
                     },
-                    hint = stringResource(R.string.mira_profile_name_hint),
+                    onLogOut = if (account == null) null else {
+                        {
+                            scope.launch {
+                                runCatching { MiraSync.signOut() }
+                                refreshAccount()
+                            }
+                        }
+                    },
                     stats = stats,
                     continueWatching = watching,
-                    // Page 25: the way out of the account, last and quiet. It ends the Google
-                    // session only; the library, history and profiles on the phone stay put.
-                    onLogOut = {
-                        runCatching { MiraSync.signOut() }
-                        signedIn = false
-                    },
-                    logOutEnabled = signedIn,
                     rows = buildList {
                         add(MiraProfileRow(stringResource(R.string.mira_profile_row_library)) {
                             activity?.navigate(R.id.navigation_library, Bundle())
@@ -134,5 +162,11 @@ class ProfileFragment : Fragment() {
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // A sign-in completed in the picker, or a sign-out elsewhere, shows up here on return.
+        if (!pendingSignIn) view?.let { reload(it) }
     }
 }

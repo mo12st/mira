@@ -73,6 +73,24 @@ object MiraSync {
         }
     }
 
+    /** The signed-in Google account as the profile screen shows it: name, address, photo. */
+    data class MiraAccount(val email: String, val name: String?, val photo: String?)
+
+    fun currentAccount(): MiraAccount? {
+        val appContext = com.lagradost.cloudstream3.CloudStreamApp.context ?: return null
+        return try {
+            if (FirebaseApp.getApps(appContext).isEmpty()) return null
+            val user = FirebaseAuth.getInstance().currentUser ?: return null
+            MiraAccount(
+                email = user.email ?: user.uid,
+                name = user.displayName?.takeIf { it.isNotBlank() },
+                photo = user.photoUrl?.toString()?.takeIf { it.isNotBlank() },
+            )
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     fun signOut() {
         try {
             FirebaseAuth.getInstance().signOut()

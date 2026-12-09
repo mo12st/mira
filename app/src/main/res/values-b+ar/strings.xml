@@ -956,4 +956,6 @@
     <string name="mira_discover_hint">ابحث عن عنوان</string>
     <string name="mira_discover_empty_title">بحث واحد لكل شيء</string>
     <string name="mira_discover_empty_body">اكتب اسم عنوان. يبحث MIRA في كل ما لديك ويعرض قائمة واحدة، الأقرب أولًا.</string>
+    <string name="mira_profile_signed_out_title">لم تسجّل الدخول</string>
+    <string name="mira_profile_signed_out_body">سجّل الدخول بحساب Google لتبقى مكتبتك وسجلك وقوائمك متزامنة.</string>
 </resources>

@@ -23,15 +23,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.lagradost.cloudstream3.SearchResponse
 import com.mira.app.R
 
@@ -48,22 +49,26 @@ data class MiraProfileStat(
 )
 
 /**
- * أنت, per page 25: the profile block, three plain-number stats, what is part-watched, then the
- * rows, and the way out of the account last and secondary. Red is the avatar's own circle and
- * nothing else on the page.
+ * أنت, per page 25: the account block, three plain-number stats, what is part-watched, then the
+ * rows, and the way in or out of the account last.
+ *
+ * The account block is the Google account and nothing else. There is no free-text name: a name
+ * typed here would be overwritten by the next sign-in, so the screen shows the name Google holds,
+ * and when there is no account it says so and offers the way in instead of an empty field.
  */
 @Composable
 fun MiraProfile(
-    name: String,
-    onNameChange: (String) -> Unit,
+    /** The signed-in account's name, or null when nobody is signed in. */
+    name: String?,
+    email: String?,
+    photo: String?,
+    signedIn: Boolean,
+    onSignIn: (() -> Unit)? = null,
+    onLogOut: (() -> Unit)? = null,
     rows: List<MiraProfileRow>,
-    hint: String,
     stats: List<MiraProfileStat> = emptyList(),
     continueWatching: List<SearchResponse> = emptyList(),
     onOpenContinue: ((SearchResponse) -> Unit)? = null,
-    onLogOut: (() -> Unit)? = null,
-    /** Quiet, not invisible, when there is no session to end. */
-    logOutEnabled: Boolean = true,
 ) {
     Column(
         modifier = Modifier
@@ -72,52 +77,71 @@ fun MiraProfile(
             .verticalScroll(rememberScrollState())
     ) {
         Column(modifier = Modifier.padding(horizontal = MiraSpace.Screen)) {
-            Spacer(Modifier.height(MiraSpace.Block))
+            Spacer(Modifier.height(MiraScale.s6))
 
             MiraText(text = stringResource(R.string.mira_profile_title), style = MiraType.Screen)
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(MiraScale.s5))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(MiraColors.Crimson),
+                        .background(if (signedIn) MiraColors.Crimson else MiraColors.Graphite),
                     contentAlignment = Alignment.Center,
                 ) {
-                    MiraText(
-                        text = name.trim().take(1).ifBlank {
-                            stringResource(R.string.mira_you_initial)
-                        },
-                        style = MiraType.HeroSmall,
-                        color = MiraColors.Ivory,
-                    )
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    BasicTextField(
-                        value = name,
-                        onValueChange = onNameChange,
-                        singleLine = true,
-                        textStyle = MiraType.Section.forScript(name).copy(
-                            color = MiraColors.Ivory,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (name.isBlank()) {
+                    if (signedIn && !photo.isNullOrBlank()) {
+                        AsyncImage(
+                            model = photo,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else if (signedIn) {
                         MiraText(
-                            text = hint,
+                            text = (name ?: email).orEmpty().trim().take(1),
+                            style = MiraType.HeroSmall,
+                            color = MiraColors.Ivory,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(MiraScale.s3))
+                Column(modifier = Modifier.weight(1f)) {
+                    if (signedIn) {
+                        MiraText(
+                            text = name ?: email.orEmpty(),
+                            style = MiraType.Section,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (name != null && !email.isNullOrBlank()) {
+                            MiraText(
+                                text = email,
+                                style = MiraType.Meta,
+                                color = MiraToken.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = MiraScale.s1),
+                            )
+                        }
+                    } else {
+                        MiraText(
+                            text = stringResource(R.string.mira_profile_signed_out_title),
+                            style = MiraType.Section,
+                        )
+                        MiraText(
+                            text = stringResource(R.string.mira_profile_signed_out_body),
                             style = MiraType.Meta,
                             color = MiraToken.textSecondary,
-                            modifier = Modifier.padding(top = 2.dp),
+                            modifier = Modifier.padding(top = MiraScale.s1),
                         )
                     }
                 }
             }
 
             if (stats.isNotEmpty()) {
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(MiraScale.s4))
                 Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                     stats.forEach { stat ->
                         Column(
@@ -151,7 +175,7 @@ fun MiraProfile(
                 modifier = Modifier.padding(
                     start = MiraSpace.Screen,
                     end = MiraSpace.Screen,
-                    top = 22.dp,
+                    top = MiraScale.s5,
                     bottom = MiraScale.s3
                 ),
             )
@@ -172,7 +196,7 @@ fun MiraProfile(
                     item = nextUp,
                     modifier = Modifier.size(width = 56.dp, height = 84.dp)
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(MiraScale.s3))
                 Column(modifier = Modifier.weight(1f)) {
                     MiraText(
                         text = nextUp.name,
@@ -192,7 +216,7 @@ fun MiraProfile(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(MiraScale.s5))
 
         Column(modifier = Modifier.padding(horizontal = MiraSpace.Screen)) {
             rows.forEach { row ->
@@ -216,36 +240,66 @@ fun MiraProfile(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    MiraText(text = "‹", style = MiraType.RowTitle, color = MiraColors.Muted)
+                    ChevronMark(MiraColors.Muted)
                 }
             }
 
-            if (onLogOut != null) {
-                Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(MiraScale.s5))
+
+            // The way in when there is no account, the way out when there is one. Never both, and
+            // never a button that does nothing.
+            if (signedIn && onLogOut != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
                         .clip(MiraShape.Pill)
-                        .border(
-                            1.dp,
-                            if (logOutEnabled) MiraToken.borderStrong else MiraColors.Line,
-                            MiraShape.Pill
-                        )
-                        .then(
-                            if (logOutEnabled) Modifier.clickable(onClick = onLogOut) else Modifier
-                        ),
+                        .border(1.dp, MiraToken.borderStrong, MiraShape.Pill)
+                        .clickable(onClick = onLogOut),
                     contentAlignment = Alignment.Center,
                 ) {
                     MiraText(
                         text = stringResource(R.string.mira_you_logout),
                         style = MiraType.Button,
-                        color = if (logOutEnabled) MiraColors.Ivory else MiraColors.Muted,
+                        color = MiraColors.Ivory,
                     )
                 }
+            } else if (!signedIn && onSignIn != null) {
+                MiraPillButton(
+                    text = stringResource(R.string.mira_sync_sign_in),
+                    onClick = onSignIn,
+                    modifier = Modifier.fillMaxWidth(),
+                    filled = true,
+                )
             }
         }
 
         Spacer(Modifier.height(MiraSpace.Bottom))
+    }
+}
+
+/** A chevron drawn rather than typed: the "‹" character does not mirror with the layout. */
+@Composable
+private fun ChevronMark(tint: androidx.compose.ui.graphics.Color) {
+    androidx.compose.foundation.Canvas(
+        modifier = Modifier.size(16.dp)
+    ) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.5.dp.toPx()
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(w * 0.62f, h * 0.24f),
+            end = androidx.compose.ui.geometry.Offset(w * 0.36f, h * 0.5f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = androidx.compose.ui.geometry.Offset(w * 0.36f, h * 0.5f),
+            end = androidx.compose.ui.geometry.Offset(w * 0.62f, h * 0.76f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+        )
     }
 }
