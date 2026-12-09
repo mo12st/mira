@@ -39,3 +39,6 @@ adb logcat -d -t 800 > "$OUT/logcat.txt" || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
 adb logcat -d -s MiraBootstrap > "$OUT/bootstrap.txt" || true
+# The plugin loader names every plugin it refuses (the ones carrying the ad vendor's announcer),
+# and a tail of the whole buffer loses those lines, so read that tag on its own too.
+adb logcat -d -s PluginManager > "$OUT/plugins.txt" || true
