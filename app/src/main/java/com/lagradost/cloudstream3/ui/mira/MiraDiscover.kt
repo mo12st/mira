@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +63,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mira.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.ui.search.SearchHistoryItem
@@ -129,7 +132,11 @@ private val Line = MiraColors.Line
 @Composable
 fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     // One list out of every source's answer. The screen is one library, not a stack of plugins.
-    val merged = remember(state.sections) { mergeSections(state.sections) }
+    // The merge runs off the composition thread: with a full cap of sources it is hundreds of
+    // titles, and doing that work inside composition janks the first frame of every search.
+    val merged by produceState(initialValue = emptyList<Pair<String, SearchResponse>>(), state.sections) {
+        value = withContext(Dispatchers.Default) { mergeSections(state.sections) }
+    }
     val anyMore = remember(state.sections) { state.sections.any { it.hasNext } }
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
