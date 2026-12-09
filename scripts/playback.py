@@ -155,6 +155,56 @@ def go_search(query):
     return True
 
 
+def open_a_stream():
+    """Search, open a result, pick a source on the details page, play.
+
+    The results screen has no per-source header to aim at, so the route is the ordinary one a
+    person takes: a card, then the source list the details page shows, then play.
+    """
+    width, height = screen_size()
+    go_search("avatar")
+    shot("results")
+    nodes = dump()
+    cards = [n for n in nodes
+             if height * 0.25 < n["cy"] < height * 0.9 and len(bare(n["text"]).strip()) > 6]
+    if not cards:
+        SAID.append("results: no card to open")
+        return False
+    card = cards[0]
+    SAID.append("opening result: %s" % bare(card["text"])[:60])
+    tap(card["cx"], card["cy"])
+    time.sleep(10)
+    shot("details")
+
+    nodes = dump()
+    # The details page lists the sources that have this title; the first one is a real source.
+    rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.95
+            and len(bare(n["text"]).strip()) > 2]
+    if not rows:
+        SAID.append("details: nothing listed")
+        return False
+    tap(rows[0]["cx"], rows[0]["cy"])
+    time.sleep(8)
+    shot("streams")
+
+    nodes = dump()
+    play = find(nodes, "play", "تشغيل", "شاهد", "watch", "hd")
+    if play is not None:
+        tap(play["cx"], play["cy"])
+    else:
+        rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.95
+                and len(bare(n["text"]).strip()) > 2]
+        if rows:
+            tap(rows[0]["cx"], rows[0]["cy"])
+    time.sleep(14)
+    shot("player")
+    where, marks = player_evidence()
+    SAID.append("focused window after play: %s" % where)
+    SAID.append("decoder lines: %s" % marks)
+    print("focus:", where)
+    return True
+
+
 def main():
     width, height = screen_size()
     nodes = dump()
@@ -166,43 +216,7 @@ def main():
         time.sleep(2)
         nodes = dump()
 
-    for source in ("QuickPlay", "QuickIPTV", "LIVETV", "M3U"):
-        go_search("avatar")
-        shot("search-" + source)
-        nodes = dump()
-        header = find(nodes, source)
-        if header is None:
-            SAID.append("source %s: no row in the search results" % source)
-            print("source", source, "no row in the search results")
-            continue
-        # The item under the source's own header is that source's result.
-        below = [n for n in nodes
-                 if n["cy"] > header["cy"] and len(bare(n["text"]).strip()) > 1
-                 and n["cy"] < height * 0.95]
-        if not below:
-            SAID.append("source %s: header found, nothing under it" % source)
-            continue
-        item = min(below, key=lambda n: n["cy"])
-        tap(item["cx"], item["cy"])
-        time.sleep(10)
-        shot("detail-" + source)
-
-        nodes = dump()
-        play = find(nodes, "play", "تشغيل", "شاهد", "watch")
-        if play is not None:
-            tap(play["cx"], play["cy"])
-        else:
-            rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.9
-                    and len(bare(n["text"]).strip()) > 2]
-            if rows:
-                tap(rows[0]["cx"], rows[0]["cy"])
-        time.sleep(14)
-        shot("player-" + source)
-        where, marks = player_evidence()
-        SAID.append("source %s: focused window %s" % (source, where))
-        SAID.append("source %s: decoder lines %s" % (source, marks))
-        print("source", source, "focus:", where)
-
+    open_a_stream()
     (OUT / "playback.txt").write_text("\n".join(SAID) + "\n")
 
 
