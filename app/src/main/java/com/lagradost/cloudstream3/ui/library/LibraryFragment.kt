@@ -110,6 +110,9 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
     /** The shelf screen's whole state, so the page never shows a blank behind an overlay. */
     private val miraLibraryState = mutableStateOf(MiraLibraryState(loading = true))
 
+    /** The order on screen, driven by the view model so it is the real order. */
+    private val miraSort = mutableStateOf(com.lagradost.cloudstream3.ui.mira.LibrarySort.RECENT)
+
     override fun pickLayout(): Int? =
         if (isLayout(PHONE)) R.layout.fragment_library else R.layout.fragment_library_tv
 
@@ -161,6 +164,16 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                 MiraLibrary(
                     state = miraLibraryState.value,
                     title = getString(R.string.library_title),
+                    sort = miraSort.value,
+                    onSort = { next ->
+                        // The chip asks the view model, so the order survives a reload and matches
+                        // what the library is actually sorted by.
+                        miraSort.value = next
+                        libraryViewModel.sort(
+                            if (next == com.lagradost.cloudstream3.ui.mira.LibrarySort.TITLE)
+                                ListSorting.AlphabeticalA else ListSorting.UpdatedNew
+                        )
+                    },
                     onOpen = { item -> openLibraryItem(item) },
                     onLongPress = { item ->
                         (activity as? MainActivity)?.loadPopup(item, load = false)

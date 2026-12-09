@@ -95,6 +95,10 @@ private const val Columns = 3
 fun MiraLibrary(
     state: MiraLibraryState,
     title: String,
+    /** The order the library is actually in, owned by the view model, not by this screen. */
+    sort: LibrarySort,
+    /** Ask for a new order. The screen never sorts on its own. */
+    onSort: (LibrarySort) -> Unit,
     onOpen: (SyncAPI.LibraryItem) -> Unit,
     onLongPress: (SyncAPI.LibraryItem) -> Unit,
     /** Downloads is a tab inside Library, so the header carries the way in. */
@@ -103,7 +107,6 @@ fun MiraLibrary(
     onFindSomething: (() -> Unit)? = null,
 ) {
     var tab by remember { mutableStateOf(LibraryTab.SAVED) }
-    var sort by remember { mutableStateOf(LibrarySort.RECENT) }
     // The quiet row's toggle: three-column posters, or one full-width card per title. The choice
     // is kept across rotation and process death.
     var cards by rememberSaveable { mutableStateOf(false) }
@@ -171,7 +174,10 @@ fun MiraLibrary(
                         .clip(MiraShape.Pill)
                         .border(1.dp, MiraToken.borderStrong, MiraShape.Pill)
                         .clickable {
-                            sort = if (sort == LibrarySort.RECENT) LibrarySort.TITLE else LibrarySort.RECENT
+                            onSort(
+                                if (sort == LibrarySort.RECENT) LibrarySort.TITLE
+                                else LibrarySort.RECENT
+                            )
                         }
                         .padding(horizontal = MiraScale.s3, vertical = MiraScale.s2)
                 ) {
