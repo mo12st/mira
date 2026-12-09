@@ -20,6 +20,10 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import com.lagradost.cloudstream3.plugins.RepositoryManager
+import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.view.ViewGroup
@@ -45,6 +49,7 @@ import androidx.core.view.updatePadding
 import androidx.core.view.marginStart
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -205,6 +210,11 @@ import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.mira.MiraIntro
 
 class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCallback {
+
+    /** The repository MIRA ships with, so no one has to paste a URL on first run. */
+    private val MIRA_REPO_URL =
+        "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
+
     companion object {
         var activityResultLauncher: ActivityResultLauncher<Intent>? = null
 
@@ -1232,6 +1242,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         updateTv()
+        seedMiraRepository()
 
         // backup when we update the app, I don't trust myself to not boot lock users, might want to make this a setting?
         safe {
@@ -2150,6 +2161,31 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
      * The intro from pages 12 to 14 of the identity, shown once per install. It is built from code,
      * as the document asks, and it only ever appears over the phone layout.
      */
+    /**
+     * The one repository MIRA adds for him, once, in the background.
+     *
+     * Setup never waits on it: if the network is down the flag stays unset, the app opens as usual,
+     * and the next launch tries again. The plugins it brings are installed by the extensions screen
+     * or by the first-run step that follows this, not here.
+     */
+    private fun seedMiraRepository() {
+        val prefs = getSharedPreferences("mira_first_run", MODE_PRIVATE)
+        if (prefs.getBoolean("repo_seeded", false)) return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val added = runCatching {
+                if (RepositoryManager.getRepositories().none { it.url == MIRA_REPO_URL }) {
+                    RepositoryManager.addRepository(
+                        RepositoryData(name = "MegaRepo", url = MIRA_REPO_URL)
+                    )
+                }
+                true
+            }.getOrDefault(false)
+            if (added) {
+                runCatching { prefs.edit().putBoolean("repo_seeded", true).apply() }
+            }
+        }
+    }
+
     private fun maybeShowMiraIntro(root: View) {
         if (isLayout(TV or EMULATOR)) return
         val prefs = getSharedPreferences("mira_intro", MODE_PRIVATE)
