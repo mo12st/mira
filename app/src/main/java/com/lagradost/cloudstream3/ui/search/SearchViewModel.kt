@@ -37,6 +37,9 @@ const val SEARCH_HISTORY_KEY = "search_history"
 /** One provider cannot hold the whole search hostage: past this, it counts as not answering. */
 private const val SEARCH_PROVIDER_TIMEOUT_MS = 12_000L
 
+/** How close to the window a call must end to count as having run out of it. */
+private const val TIMEOUT_SLACK_MS = 250L
+
 class SearchViewModel : ViewModel() {
     private val _searchResponse: MutableLiveData<Resource<ExpandableSearchList>> =
         MutableLiveData()
@@ -373,7 +376,13 @@ class SearchViewModel : ViewModel() {
                             if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
                         }.also { result ->
                             val took = System.currentTimeMillis() - startedAt
-                            if (result == null) {
+                            // A null here is two different events: the provider ran out of its
+                            // window, or it answered with nothing. The elapsed time is what tells
+                            // them apart, so a source that answers "no results" quickly is not
+                            // recorded as having timed out.
+                            if (result != null) {
+                                ProviderHealth.success(a.name, took)
+                            } else if (took >= SEARCH_PROVIDER_TIMEOUT_MS - TIMEOUT_SLACK_MS) {
                                 ProviderHealth.timeout(a.name, took)
                             } else {
                                 ProviderHealth.success(a.name, took)
