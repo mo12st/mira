@@ -437,15 +437,19 @@ private fun IdleEmpty(actions: MiraDiscoverActions) {
 
 /**
  * Every source's results in one list, in the order the sources answered, with a title that two
- * sources both returned shown once. Identity by name and year for now; the TMDB identity that
- * merges remakes and regional titles is the next piece.
+ * sources both returned shown once.
+ *
+ * Identity is the title and its type, which is what the screen can actually tell apart: the source
+ * name is not on the surface any more, so the same film from two sources has to be one row. A film
+ * and a series of the same name stay separate rows. The TMDB identity, which also merges remakes
+ * and regional titles, is the next piece.
  */
 private fun mergeSections(sections: List<MiraSearchSection>): List<Pair<String, SearchResponse>> {
     val seen = HashSet<String>()
     val out = ArrayList<Pair<String, SearchResponse>>()
     sections.forEach { section ->
         section.items.forEach { item ->
-            val key = item.name.trim().lowercase() + "|" + item.url
+            val key = item.name.trim().lowercase() + "|" + (item.type?.name ?: "")
             if (seen.add(key)) out.add(key to item)
         }
     }
