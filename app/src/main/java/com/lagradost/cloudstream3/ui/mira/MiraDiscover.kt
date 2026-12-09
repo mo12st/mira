@@ -264,7 +264,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(R.drawable.search_icon),
+            painter = painterResource(R.drawable.ic_mira_search),
             contentDescription = null,
             tint = Muted,
             modifier = Modifier.size(20.dp)
@@ -301,7 +301,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
         }
         if (state.query.isNotBlank()) {
             Icon(
-                painter = painterResource(R.drawable.ic_baseline_close_24),
+                painter = painterResource(R.drawable.ic_mira_close),
                 contentDescription = stringResource(R.string.mira_discover_clear),
                 tint = Muted,
                 modifier = Modifier.size(18.dp).clickable { actions.onClear() }
@@ -309,7 +309,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
             Spacer(Modifier.width(12.dp))
         }
         Icon(
-            painter = painterResource(R.drawable.ic_baseline_filter_list_24),
+            painter = painterResource(R.drawable.ic_mira_filter),
             contentDescription = stringResource(R.string.mira_discover_filter),
             tint = Muted,
             modifier = Modifier.size(20.dp).clickable { actions.onOpenFilter() }
@@ -317,7 +317,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
         Spacer(Modifier.width(12.dp))
         // The sheet ends the field with the mic.
         Icon(
-            painter = painterResource(R.drawable.ic_mic),
+            painter = painterResource(R.drawable.ic_mira_mic),
             contentDescription = stringResource(R.string.mira_discover_voice),
             tint = Muted,
             modifier = Modifier.size(20.dp).clickable { actions.onVoice() }
@@ -395,7 +395,7 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.search_icon),
+                    painter = painterResource(R.drawable.ic_mira_search),
                     contentDescription = null,
                     tint = Muted,
                     modifier = Modifier.size(16.dp)
@@ -407,7 +407,7 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    painter = painterResource(R.drawable.ic_baseline_close_24),
+                    painter = painterResource(R.drawable.ic_mira_close),
                     contentDescription = stringResource(R.string.mira_discover_remove),
                     tint = Muted,
                     modifier = Modifier
@@ -581,7 +581,7 @@ private fun Suggestions(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.search_icon),
+                    painter = painterResource(R.drawable.ic_mira_search),
                     contentDescription = null,
                     tint = Muted,
                     modifier = Modifier.size(16.dp)
@@ -611,7 +611,7 @@ private fun FilterPanel(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
-                    painter = painterResource(R.drawable.ic_baseline_close_24),
+                    painter = painterResource(R.drawable.ic_mira_close),
                     contentDescription = stringResource(R.string.mira_discover_close),
                     tint = Muted,
                     modifier = Modifier.size(20.dp).clickable { actions.onCloseFilter() }
