@@ -74,11 +74,11 @@
     <string name="mira_discover_clear">امسح</string>
     <string name="mira_discover_close">اقفل</string>
     <string name="mira_discover_empty_action">اختار المصادر</string>
-    <string name="mira_discover_empty_body">اكتب اسم عنوان. ميرا بتسأل كل مصدر عندك وبتعرض نتيجة لكل مصدر.</string>
-    <string name="mira_discover_empty_title">دوّر في كل المصادر مرة واحدة</string>
+    <string name="mira_discover_empty_body">اكتب اسم عنوان. ميرا بتدوّر في كل اللي عندك وبتعرضلك قائمة واحدة، الأقرب في الأول.</string>
+    <string name="mira_discover_empty_title">بحث واحد لكل حاجة</string>
     <string name="mira_discover_failed_sources">%d من المصادر مردّتش</string>
     <string name="mira_discover_filter">المصادر والأنواع</string>
-    <string name="mira_discover_hint">دوّر على عنوان أو مصدر</string>
+    <string name="mira_discover_hint">ابحث عن عنوان</string>
     <string name="mira_discover_load_more">حمّل أكتر</string>
     <string name="mira_discover_no_results_body">ولا مصدر رجّع نتيجة. جرّب اسم أقصر، أو دوّر في مصادر أكتر.</string>
     <string name="mira_discover_no_results_title">مفيش حاجة عن \"%1$s\"</string>
@@ -86,7 +86,7 @@
     <string name="mira_discover_recent">آخر عمليات البحث</string>
     <string name="mira_discover_remove">امسح</string>
     <string name="mira_discover_searching">بيدوّر في مصادرك</string>
-    <string name="mira_discover_subtitle">دوّر على عنوان أو مصدر</string>
+    <string name="mira_discover_subtitle">دوّر على أي عنوان</string>
     <string name="mira_discover_title">اكتشف</string>
     <string name="mira_discover_titles_count">%1$d عنوان</string>
     <string name="mira_discover_voice">بحث بالصوت</string>

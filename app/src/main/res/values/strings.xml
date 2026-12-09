@@ -901,8 +901,8 @@
     <string name="home_empty_source_body">This source has no rows right now.</string>
     <string name="home_empty_try_source">Try another source</string>
     <string name="mira_discover_title">Discover</string>
-    <string name="mira_discover_subtitle">Search titles and sources</string>
-    <string name="mira_discover_hint">Search titles and sources</string>
+    <string name="mira_discover_subtitle">One search for every title</string>
+    <string name="mira_discover_hint">Search title</string>
     <string name="mira_discover_clear">Clear</string>
     <string name="mira_discover_voice">Voice search</string>
     <string name="mira_discover_filter">Sources and types</string>
@@ -914,8 +914,8 @@
     <string name="mira_discover_chip_anime">Anim</string>
     <string name="mira_discover_recent">Recent searches</string>
     <string name="mira_discover_remove">Remove</string>
-    <string name="mira_discover_empty_title">Search every source at once</string>
-    <string name="mira_discover_empty_body">Type a title. MIRA asks every source you have installed and shows one list, with the sources that have each title named on its card.</string>
+    <string name="mira_discover_empty_title">One search for everything</string>
+    <string name="mira_discover_empty_body">Type a title. MIRA searches everything you have installed and shows one list, best match first.</string>
     <string name="mira_discover_empty_action">Choose sources</string>
     <string name="mira_discover_searching">Searching your sources</string>
     <string name="mira_discover_no_results_title">Nothing for \"%1$s\"</string>
