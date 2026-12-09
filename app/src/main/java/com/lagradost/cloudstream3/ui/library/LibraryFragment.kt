@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS
 import android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
 import android.view.animation.AlphaAnimation
@@ -176,9 +177,9 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
             }
         }
 
-        // One library on this screen: the MIRA one. The stock search bar, sort FAB, list selector,
-        // tab strip and grid are the legacy library, and leaving them in the tree is what gave the
-        // screen two sort controls that disagree and a grid sitting under the content.
+        // One library on this screen: the MIRA shelf. The stock search bar, sort FAB, list
+        // selector, tab strip and pager are taken out of the tree rather than hidden, so their
+        // space collapses and nothing can bind into them.
         if (shelf != null) {
             listOf(
                 binding.searchBar,
@@ -186,7 +187,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                 binding.libraryRandom,
                 binding.libraryTabLayout,
                 binding.viewpager,
-            ).forEach { it.visibility = View.GONE }
+            ).forEach { view -> (view.parent as? ViewGroup)?.removeView(view) }
         }
 
         binding.libraryRoot.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)
@@ -428,7 +429,9 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                         ),
                     )
 
-                    binding.apply {
+                    // The shelf draws the phone library. Binding every page into the legacy pager
+                    // as well built the whole library twice on arrival, on the main thread.
+                    if (shelf == null) binding.apply {
 
                         (viewpager.adapter as? ViewpagerAdapter)?.submitList(pages.map {
                             it.copy(

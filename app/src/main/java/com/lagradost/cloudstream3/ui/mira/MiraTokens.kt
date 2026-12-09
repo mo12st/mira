@@ -74,7 +74,21 @@ object MiraRadius {
     val Sheet = 24.dp
 }
 
-/** Motion: five durations and two curves, no bounce. */
+/**
+ * Motion: five durations and two curves, no bounce.
+ *
+ * Which tier a job may use, so the numbers cannot drift from the intent:
+ *
+ * - [Press] answers a tap. Never longer than this: a response that lags the finger reads as a
+ *   dropped tap, which is the exact complaint this app is fixing.
+ * - [State] is a control changing state it already shows: toggle, chip, tab underline.
+ * - [Enter] is content arriving into a screen that is already up: rows, sections, images.
+ * - [Page] is a whole screen or sheet arriving, where the transition carries context.
+ * - [Hero] belongs to the splash and the intro only, where the duration is the point.
+ *
+ * A tap never waits on [Enter], [Page] or [Hero]. If a response to a tap needs more than [Press],
+ * the work behind it is wrong, not the duration.
+ */
 object MiraMotion {
     const val Press = 120
     const val State = 200
