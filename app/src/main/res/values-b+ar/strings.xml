@@ -951,4 +951,9 @@
     <string name="mira_downloads_failed">فشل التنزيل</string>
     <string name="mira_you_continue_meta">حلقة لسه مخلصة</string>
     <string name="mira_downloads_section_failed">فشل</string>
+    <string name="mira_discover_title">اكتشف</string>
+    <string name="mira_discover_subtitle">ابحث عن أي عنوان</string>
+    <string name="mira_discover_hint">ابحث عن عنوان</string>
+    <string name="mira_discover_empty_title">بحث واحد لكل شيء</string>
+    <string name="mira_discover_empty_body">اكتب اسم عنوان. يبحث MIRA في كل ما لديك ويعرض قائمة واحدة، الأقرب أولًا.</string>
 </resources>
