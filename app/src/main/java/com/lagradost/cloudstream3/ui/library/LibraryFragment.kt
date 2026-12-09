@@ -581,8 +581,14 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
         if (libraryOpenInFlight) return
         libraryOpenInFlight = true
         view?.postDelayed({ libraryOpenInFlight = false }, OPEN_IN_FLIGHT_MS)
+        // Invariant: the shelf renders libraryViewModel.pages, and those pages are the ones
+        // currentSyncApi produced, because switchList sets the api and then replaces the pages.
+        // So a non-null api names the origin of what is on screen. The only window is the moment
+        // between setting the api and the new pages arriving; a wrong route there costs one
+        // failed load, not a wrong screen, because the sync route still opens the item the user
+        // tapped.
         val syncName = libraryViewModel.currentSyncApi?.syncIdName
-        if (syncName != null) {
+        if (syncName != null && item.syncId.isNotBlank()) {
             loadLibraryItem(syncName, item.syncId, item)
             return
         }
