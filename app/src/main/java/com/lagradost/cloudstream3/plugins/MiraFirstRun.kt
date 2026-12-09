@@ -46,6 +46,12 @@ object MiraFirstRun {
     const val MEGA_REPO_URL =
         "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
 
+    /** How long the whole fill may keep looking for repositories that are still arriving. */
+    private const val INSTALL_BUDGET_MS = 90_000L
+
+    /** Two rounds is enough when the second one finds nothing; more is a fetch per repository. */
+    private const val MAX_ROUNDS = 4
+
     /** Past this many repositories the list is whole, and waiting for more buys nothing. */
     private const val ENOUGH_REPOSITORIES = 30
 
@@ -194,31 +200,59 @@ object MiraFirstRun {
             return
         }
 
-        val repositories = waitForRepositories(prefs)
-        val done = prefs.getStringSet(PROVIDERS_DONE, emptySet()) ?: emptySet()
-        val candidates = ArrayList<Pair<RepositoryData, SitePlugin>>()
-        repositories.forEach { repository ->
-            runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
-                ?.forEach { wrapper ->
-                    val plugin = wrapper.plugin
-                    if (plugin.status == 0) return@forEach
-                    if (plugin.internalName in done) return@forEach
-                    if (MiraPluginBudget.isInstalled(application, plugin.internalName, repository.url)) {
-                        return@forEach
-                    }
-                    candidates.add(repository to plugin)
-                }
-        }
-        if (candidates.isEmpty()) {
-            Log.i(TAG, "no provider is waiting to be installed")
-            return
-        }
+        waitForRepositories(prefs)
 
+        // The repository list is not the same on every device: the bootstrap extension adds its
+        // repositories as its own fetches finish, and one run saw 32 of them while the next saw 8
+        // and installed 36 providers of 745. So the fill is not one pass over one list. It keeps
+        // looking for repositories that have appeared since, and stops when the cap is full, when
+        // there is nothing new left, or when a whole round adds nothing.
+        val installDeadline = System.currentTimeMillis() + INSTALL_BUDGET_MS
+        var round = 0
+        var idleRounds = 0
+        while (System.currentTimeMillis() < installDeadline) {
+            round++
+            val repositories = RepositoryManager.getRepositories().toList()
+            val done = prefs.getStringSet(PROVIDERS_DONE, emptySet()) ?: emptySet()
+            val candidates = ArrayList<Pair<RepositoryData, SitePlugin>>()
+            repositories.forEach { repository ->
+                runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
+                    ?.forEach { wrapper ->
+                        val plugin = wrapper.plugin
+                        if (plugin.status == 0) return@forEach
+                        if (plugin.internalName in done) return@forEach
+                        if (MiraPluginBudget.isInstalled(application, plugin.internalName, repository.url)) {
+                            return@forEach
+                        }
+                        candidates.add(repository to plugin)
+                    }
+            }
+            Log.i(TAG, "round $round: ${repositories.size} repositories, ${candidates.size} candidates")
+            if (candidates.isEmpty()) {
+                idleRounds++
+                if (idleRounds >= 2) break
+                delay(4_000)
+                continue
+            }
+            val filled = installRound(application, prefs, candidates)
+            if (filled >= MiraPluginBudget.MAX_BYTES) break
+            // Another look costs a fetch per repository, so only take it when it can pay.
+            if (round >= MAX_ROUNDS) break
+            delay(3_000)
+        }
+    }
+
+    /** One pass over the candidates in hand. Returns the bytes installed when it finished. */
+    private suspend fun installRound(
+        application: Application,
+        prefs: android.content.SharedPreferences,
+        candidates: List<Pair<RepositoryData, SitePlugin>>,
+    ): Long {
         val ordered = candidates.sortedWith(
             compareBy({ rankOf(it.second) }, { it.second.fileSize ?: Long.MAX_VALUE })
         )
 
-        var used = usedAlready
+        var used = MiraPluginBudget.installedBytes(application)
         var installed = 0
         var skipped = 0
         MiraPluginBootstrap.publishProgress(installed, used)
@@ -259,6 +293,7 @@ object MiraFirstRun {
             "installed $installed of ${ordered.size} providers, $used bytes of " +
                 "${MiraPluginBudget.MAX_BYTES}, $skipped did not fit"
         )
+        return used
     }
 
     /** The repository's plugin list, waiting for the fetch the add started. Capped, never endless. */
