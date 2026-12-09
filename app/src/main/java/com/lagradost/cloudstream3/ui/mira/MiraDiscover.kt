@@ -58,10 +58,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -502,17 +504,30 @@ private fun ResultRow(
             shape = MiraShape.Poster,
         )
         Spacer(Modifier.height(8.dp))
-        MiraText(
-            text = item.name,
-            // Sized for a card in a three-column grid. At this card width a title and its year
-            // need three short lines, so the card gives them three rather than cutting the year.
-            style = MiraType.CardTitle.copy(fontSize = 13.sp, lineHeight = 16.sp),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            // Three real lines are reserved whether the title needs them or not, so the line
-            // under it does not jump from card to card.
-            modifier = Modifier.heightIn(min = 48.dp),
-        )
+        // The title sits in a box of exactly three lines whatever it needs, and the box is
+        // filled so every line starts at the same edge. That is what keeps the kind line on one
+        // baseline across a row: a one-line title and a three-line title reserve the same space.
+        // The height follows the font scale, so a person running larger text does not get a
+        // clipped title.
+        val titleLine = with(LocalDensity.current) { 16.sp.toDp() }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(titleLine * 3),
+            contentAlignment = Alignment.TopStart,
+        ) {
+            MiraText(
+                text = item.name,
+                // Sized for a card in a three-column grid. At this card width a title and its
+                // year need three short lines, so the card gives them three rather than cutting
+                // the year off.
+                style = MiraType.CardTitle.copy(fontSize = 13.sp, lineHeight = 16.sp),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         // The kind of title, and nothing about where it came from: no source is named on the
         // search surface.
         val sub = item.type?.let { typeLabel(it) } ?: ""
