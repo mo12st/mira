@@ -34,6 +34,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
+import com.lagradost.cloudstream3.plugins.MiraFirstRun
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -1205,6 +1206,23 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
 
         observe(homeViewModel.resumeWatching) { items ->
             homeComposeState.resume = items
+        }
+
+        // The first run installs the sources in the background, after this page has already asked
+        // and been told there is none. When it finishes, ask again instead of leaving "no source"
+        // on the screen until the person navigates away and comes back.
+        viewLifecycleOwner.lifecycleScope.launch {
+            var asked = false
+            MiraFirstRun.finished.collect { done ->
+                if (done && !asked) {
+                    asked = true
+                    homeViewModel.loadAndCancel(
+                        homeViewModel.apiName.value ?: noneApi.name,
+                        forceReload = true,
+                        fromUI = true
+                    )
+                }
+            }
         }
 
         observe(homeViewModel.apiName) { apiName ->
