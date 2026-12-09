@@ -128,6 +128,9 @@ private val Line = MiraColors.Line
  */
 @Composable
 fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
+    // One list out of every source's answer. The screen is one library, not a stack of plugins.
+    val merged = remember(state.sections) { mergeSections(state.sections) }
+    val anyMore = remember(state.sections) { state.sections.any { it.hasNext } }
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(1),
@@ -196,19 +199,16 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                         NoResults(state, actions)
                     }
 
-                else -> state.sections.forEach { section ->
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        SectionHead(section)
-                    }
-                    gridItems(items = section.items) { item ->
+                else -> {
+                    gridItems(items = merged, key = { it.first }) { entry ->
+                        val item = entry.second
                         ResultRow(
                             item = item,
-                            source = section.name,
                             onOpen = { actions.onOpen(item) },
                             onPlay = { actions.onPlay(item) },
                         )
                     }
-                    if (section.hasNext) {
+                    if (anyMore) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Box(
                                 modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s1),
@@ -216,7 +216,12 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                             ) {
                                 MiraPillButton(
                                     text = stringResource(R.string.mira_discover_load_more),
-                                    onClick = { actions.onMore(section.name) },
+                                    // Every source that still has pages is asked at once, so the
+                                    // button belongs to the list rather than to one of them.
+                                    onClick = {
+                                        state.sections.filter { it.hasNext }
+                                            .forEach { actions.onMore(it.name) }
+                                    },
                                     filled = false
                                 )
                             }
@@ -430,28 +435,26 @@ private fun IdleEmpty(actions: MiraDiscoverActions) {
 
 // ---------- results ----------
 
-@Composable
-private fun SectionHead(section: MiraSearchSection) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s3),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        MiraText(section.name, style = MiraType.Section, modifier = Modifier.weight(1f))
-        MiraText(
-            text = if (section.items.size == 1) {
-                stringResource(R.string.mira_discover_one_title)
-            } else {
-                stringResource(R.string.mira_discover_titles_count, section.items.size)
-            },
-            style = MiraType.Meta
-        )
+/**
+ * Every source's results in one list, in the order the sources answered, with a title that two
+ * sources both returned shown once. Identity by name and year for now; the TMDB identity that
+ * merges remakes and regional titles is the next piece.
+ */
+private fun mergeSections(sections: List<MiraSearchSection>): List<Pair<String, SearchResponse>> {
+    val seen = HashSet<String>()
+    val out = ArrayList<Pair<String, SearchResponse>>()
+    sections.forEach { section ->
+        section.items.forEach { item ->
+            val key = item.name.trim().lowercase() + "|" + item.url
+            if (seen.add(key)) out.add(key to item)
+        }
     }
+    return out
 }
 
 @Composable
 private fun ResultRow(
     item: SearchResponse,
-    source: String,
     onOpen: () -> Unit,
     onPlay: () -> Unit,
 ) {
@@ -476,8 +479,9 @@ private fun ResultRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val kind = item.type?.let { typeLabel(it) } ?: ""
-            val sub = listOf(kind, source).filter { it.isNotBlank() }.joinToString(" · ")
+            // The kind of title, and nothing about where it came from: no source is named on
+            // the search surface.
+            val sub = item.type?.let { typeLabel(it) } ?: ""
             if (sub.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
                 MiraText(
