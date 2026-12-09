@@ -108,14 +108,11 @@ object MiraType {
         color = MiraColors.Ivory
     )
 
-    // in-app tiers, measured off the screens on pages 15 to 18
-    val Screen = TextStyle(
-        fontFamily = MiraFonts.Display,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        color = MiraColors.Ivory
-    )
+    // Page header. Measured off the Library screen on page 20: the header's glyph band is 48px
+    // on a 476px-wide phone at 150dpi, and the body line pitch on the same screen is 39px for a
+    // 17sp body, which puts the header at 35 to 36sp. The token's Heading is 36/40, so the page
+    // header reads the token instead of a size of its own.
+    val Screen = MiraTypeTokens.Heading
     val Wordmark = TextStyle(
         fontFamily = MiraFonts.Display,
         fontWeight = FontWeight.ExtraBold,
