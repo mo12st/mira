@@ -31,4 +31,5 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 for i in 3 4 5 6 7 8; do adb shell input tap $BTN_X $BTN_Y; sleep 5; adb exec-out screencap -p > "$OUT/0$i-tap.png"; adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/01-focus.txt"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/0$i-ui.xml" || true; done
 # The bottom bar: four tabs across 1080, at the bar's height.
 for i in 1 2 3 4; do x=$(( W * (2*i-1) / 8 )); adb shell input tap $x $TAB_Y; sleep 6; adb exec-out screencap -p > "$OUT/1$i-tab.png"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1$i-ui.xml" || true; done
+python3 scripts/emulator-walk.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
