@@ -23,6 +23,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Report whether the TMDB key reached the build
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "TMDB_API_KEY: not set, the APK ships without a default key"
+          else
+            echo "TMDB_API_KEY: set, ${#TMDB_API_KEY} characters (value never printed)"
+          fi
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
