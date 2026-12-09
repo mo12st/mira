@@ -139,49 +139,55 @@ class SearchViewModel : ViewModel() {
         _searchSuggestions.postValue(emptyList())
     }
 
-    private val lock: MutableSet<String> = mutableSetOf()
+    /**
+     * The sources currently fetching their next page. Several coroutines touch this set at once
+     * (the screen, and the merged list asking every source), so it is synchronized, and a name is
+     * released in a finally: a source that threw used to stay locked for the rest of the query and
+     * its "load more" never worked again.
+     */
+    private val lock: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
 
     // ExpandableHomepageList because the home adapter is reused in the search fragment
     suspend fun expandAndReturn(name: String): HomeViewModel.ExpandableHomepageList? {
         if (name == mergedSectionTitle) return expandMerged()
-        if (lock.contains(name)) return null
         val query = lastQuery ?: return null
         val repo = repos.find { it.name == name } ?: return null
+        if (!lock.add(name)) return null
 
-        lock += name
-
-        expandableSearches[name]?.let { current ->
-            debugAssert({ !current.hasNext }) {
-                "Expand called when not needed"
-            }
-
-            val nextPage = current.currentPage + 1
-            val next = repo.search(query, nextPage)
-            if (next is Resource.Success) {
-                val nextValue = next.value
-                expandableSearches[name]?.apply {
-                    this.hasNext = nextValue.hasNext
-                    this.currentPage = nextPage
-
-                    debugWarning({ nextValue.items.any { outer -> this.list.any { it.url == outer.url } } }) {
-                        "Expanded search contained an item that was previously already in the list.\nQuery = $query, ${nextValue.items} = ${this.list}"
-                    }
-
-                    // just to be sure we are not adding the same shit for some reason
-                    // Avoids weird behavior in the recyclerview by recreating the list
-                    this.list = (this.list + nextValue.items).distinctBy { it.url }
-                } ?: debugWarning {
-                    "Expanded an item not in search load named $name, current list is ${expandableSearches.keys}"
+        try {
+            expandableSearches[name]?.let { current ->
+                debugAssert({ !current.hasNext }) {
+                    "Expand called when not needed"
                 }
-            } else {
-                current.hasNext = false
+
+                val nextPage = current.currentPage + 1
+                val next = repo.search(query, nextPage)
+                if (next is Resource.Success) {
+                    val nextValue = next.value
+                    expandableSearches[name]?.apply {
+                        this.hasNext = nextValue.hasNext
+                        this.currentPage = nextPage
+
+                        debugWarning({ nextValue.items.any { outer -> this.list.any { it.url == outer.url } } }) {
+                            "Expanded search contained an item that was previously already in the list.\nQuery = $query, ${nextValue.items} = ${this.list}"
+                        }
+
+                        // just to be sure we are not adding the same shit for some reason
+                        // Avoids weird behavior in the recyclerview by recreating the list
+                        this.list = (this.list + nextValue.items).distinctBy { it.url }
+                    } ?: debugWarning {
+                        "Expanded an item not in search load named $name, current list is ${expandableSearches.keys}"
+                    }
+                } else {
+                    current.hasNext = false
+                }
+
+                _searchResponse.postValue(Resource.Success(bundleSearch(expandableSearches)))
+                _currentSearch.postValue(snapshotSearches())
             }
-
-            _searchResponse.postValue(Resource.Success(bundleSearch(expandableSearches)))
-            _currentSearch.postValue(snapshotSearches())
+        } finally {
+            lock.remove(name)
         }
-
-        lock -= name
 
         val item = expandableSearches[name] ?: return null
         return HomeViewModel.ExpandableHomepageList(
