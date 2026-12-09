@@ -126,6 +126,27 @@ def player_evidence():
     return focus(), marks[-8:]
 
 
+def go_search(query):
+    """Search is the only route that reaches a named source without knowing where it sits."""
+    width, height = screen_size()
+    nodes = dump()
+    search = find([n for n in nodes if n["cy"] >= height * 0.8], "بحث", "search")
+    if search is not None:
+        tap(search["cx"], search["cy"])
+        time.sleep(3)
+    nodes = dump()
+    field = next((n for n in nodes if n["cy"] < height * 0.35), None)
+    if field is None:
+        return False
+    tap(field["cx"], field["cy"])
+    time.sleep(2)
+    adb("shell", "input", "text", query)
+    time.sleep(2)
+    adb("shell", "input", "keyevent", "66")
+    time.sleep(15)
+    return True
+
+
 def main():
     width, height = screen_size()
     nodes = dump()
@@ -137,48 +158,37 @@ def main():
         time.sleep(2)
         nodes = dump()
 
-    home = find([n for n in nodes if n["cy"] >= height * 0.8], "الرئيسية", "home")
-    if home is not None:
-        tap(home["cx"], home["cy"])
-        time.sleep(4)
-    shot("home")
-
-    # The source that reads the activity the most, then a live/M3U one.
     for source in ("QuickPlay", "QuickIPTV", "LIVETV", "M3U"):
+        go_search("avatar")
+        shot("search-" + source)
         nodes = dump()
-        chip = find(nodes, source)
-        if chip is None:
-            SAID.append("source %s: not on the screen" % source)
-            print("source", source, "not on the screen")
+        header = find(nodes, source)
+        if header is None:
+            SAID.append("source %s: no row in the search results" % source)
+            print("source", source, "no row in the search results")
             continue
-        tap(chip["cx"], chip["cy"])
-        time.sleep(8)
-        shot("source-" + source)
-
-        # Something to open: a card in the content area, not the bar and not the header.
-        nodes = dump()
-        cards = [n for n in nodes
-                 if height * 0.2 < n["cy"] < height * 0.8 and len(bare(n["text"]).strip()) > 2]
-        if not cards:
-            SAID.append("source %s: nothing to open" % source)
-            print("source", source, "had nothing to open")
+        # The item under the source's own header is that source's result.
+        below = [n for n in nodes
+                 if n["cy"] > header["cy"] and len(bare(n["text"]).strip()) > 1
+                 and n["cy"] < height * 0.95]
+        if not below:
+            SAID.append("source %s: header found, nothing under it" % source)
             continue
-        tap(cards[0]["cx"], cards[0]["cy"])
-        time.sleep(8)
+        item = min(below, key=lambda n: n["cy"])
+        tap(item["cx"], item["cy"])
+        time.sleep(10)
         shot("detail-" + source)
 
         nodes = dump()
         play = find(nodes, "play", "تشغيل", "شاهد", "watch")
         if play is not None:
             tap(play["cx"], play["cy"])
-            time.sleep(12)
         else:
-            # A live list plays the item itself: tap the first row again.
-            rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.85
+            rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.9
                     and len(bare(n["text"]).strip()) > 2]
             if rows:
                 tap(rows[0]["cx"], rows[0]["cy"])
-                time.sleep(12)
+        time.sleep(14)
         shot("player-" + source)
         where, marks = player_evidence()
         SAID.append("source %s: focused window %s" % (source, where))
