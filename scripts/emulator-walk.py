@@ -83,12 +83,18 @@ def screen_size():
     return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
 
 
+def bare(text):
+    """The text without the bidi embedding marks Android wraps around it: the tab labels come back
+    as \u2066Home\u2069, which is not the word "home" to a comparison."""
+    return "".join(c for c in text if c not in "\u2066\u2067\u2068\u2069\u202a\u202b\u202c")
+
+
 def find_tab(nodes, label, height):
     """A tab label is the exact word, sitting in the bar at the bottom. Anything else that
     contains the word (the search hint, a section title) is not the tab."""
-    want = label.strip().lower()
+    want = bare(label).strip().lower()
     for n in nodes:
-        if n["text"].strip().lower() == want and n["cy"] >= height * 0.8:
+        if bare(n["text"]).strip().lower() == want and n["cy"] >= height * 0.8:
             return n
     return None
 
