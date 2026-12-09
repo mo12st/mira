@@ -63,6 +63,20 @@ def shot(name):
     # file means the dump failed: it is left empty on purpose instead of holding an older tree.
     (OUT / ("%02d-%s-ui.xml" % (STEP[0], name))).write_text(ui_xml())
 
+def ime_shown():
+    out = subprocess.run(["adb", "shell", "dumpsys", "input_method"],
+                         capture_output=True, text=True).stdout or ""
+    return "mInputShown=true" in out
+
+
+def hide_ime():
+    """A keyboard over the button a step wants to tap swallows the tap: the language step's
+    filter field opened one over Next, and the walk sat there for ten rounds tapping keys."""
+    if ime_shown():
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
+
+
 def screen_size():
     out = subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout
     m = re.search(r"(\d+)x(\d+)", out)
@@ -93,6 +107,7 @@ def main():
     time.sleep(8)
     shot("launch")
     for _ in range(10):
+        hide_ime()
         nxt = find(dump(), "ابدأ", "اللي بعده", "تخطي الإعداد", "Next", "Skip", "Done", "تم",
                    "متابعة", "Continue")
         if nxt is None:
