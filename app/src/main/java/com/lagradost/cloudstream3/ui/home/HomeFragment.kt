@@ -1218,8 +1218,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             MiraFirstRun.finished.collect { done ->
                 if (done && !asked) {
                     asked = true
+                    // Asking again with the name the screen already holds asks for "None" again:
+                    // when the page was built there was no source at all, so that is what it
+                    // stored. Pick a real one now that the install has put some in place.
+                    val current = homeViewModel.apiName.value
+                    val pick = if (current == null || current == noneApi.name) {
+                        context?.filterProviderByPreferredMedia()?.firstOrNull()?.name ?: current
+                    } else {
+                        current
+                    }
                     homeViewModel.loadAndCancel(
-                        homeViewModel.apiName.value ?: noneApi.name,
+                        pick ?: noneApi.name,
                         forceReload = true,
                         fromUI = true
                     )
