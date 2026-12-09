@@ -186,6 +186,18 @@ def main():
                 shot("repository")
 
     width, height = screen_size()
+    # The settings detour ends inside the extensions list, not on a screen with the tab bar, and
+    # every tab after it was filed as missing for that reason: the bar was not on the screen at
+    # all. Come back out before looking for it.
+    for _ in range(4):
+        nodes = dump()
+        if any(n["cy"] >= height * 0.8 and bare(n["text"]).strip() in
+               ("الرئيسية", "بحث", "مكتبتي", "أنت", "Home", "Search", "Library", "You")
+               for n in nodes):
+            break
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+
     # The library tab is labelled "مكتبتي" (my library), not "المكتبة": the walk looked for the
     # wrong word and never found the tab it was photographing.
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "مكتبتي"),
