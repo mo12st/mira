@@ -45,6 +45,12 @@ object MiraFirstRun {
     const val MEGA_REPO_URL =
         "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
 
+    /** Past this many repositories the list is whole, and waiting for more buys nothing. */
+    private const val ENOUGH_REPOSITORIES = 30
+
+    /** Half-second polls with no new repository before the list is taken as it is: eight seconds. */
+    private const val QUIET_POLLS = 16
+
     /** How long the add-then-read gap may last before the run gives up and retries next launch. */
     private const val REPOSITORY_FETCH_WAIT_MS = 30_000L
 
@@ -301,9 +307,13 @@ object MiraFirstRun {
         var stable = 0
         while (System.currentTimeMillis() < deadline) {
             val count = RepositoryManager.getRepositories().size
+            // A full list is the answer: no waiting at all on a device that already has them.
+            if (count >= ENOUGH_REPOSITORIES) break
+            // Otherwise the bootstrap extension is still adding them in batches, and a short
+            // quiet spell is not the end: the run that waited 1.5 s took 8 of 40 repositories.
             if (count > 1 && count == last) {
                 stable++
-                if (stable >= 3) break
+                if (stable >= QUIET_POLLS) break
             } else {
                 stable = 0
             }
