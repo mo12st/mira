@@ -118,7 +118,9 @@ private fun MiraTrackSheetContent(
 ) {
     val context = LocalContext.current
     val uiLocale = remember(context) {
-        context.resources.configuration.locales.getOrNull(0) ?: Locale.getDefault()
+        // LocaleList has no getOrNull: index 0 only exists when the list is not empty.
+        val locales = context.resources.configuration.locales
+        if (locales.isEmpty) Locale.getDefault() else locales[0]
     }
     var segment by remember { mutableStateOf(state.openOn) }
     var offsetMs by remember { mutableStateOf(state.subtitleOffsetMs) }
