@@ -123,12 +123,8 @@ object MiraType {
         letterSpacing = 0.4.sp,
         color = MiraColors.Ivory
     )
-    val Section = TextStyle(
-        fontFamily = MiraFonts.Display,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        color = MiraColors.Ivory
-    )
+    /** Adopted: same role, now read from the single scale in MiraTokens. */
+    val Section = MiraTypeTokens.Section
     val CardTitle = TextStyle(
         fontFamily = MiraFonts.Display,
         fontWeight = FontWeight.ExtraBold,
@@ -136,12 +132,8 @@ object MiraType {
         lineHeight = 25.sp,
         color = MiraColors.Ivory
     )
-    val RowTitle = TextStyle(
-        fontFamily = MiraFonts.Text,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        color = MiraColors.Ivory
-    )
+    /** Adopted: same role, now read from the single scale in MiraTokens. */
+    val RowTitle = MiraTypeTokens.List
     val PosterTitle = TextStyle(
         fontFamily = MiraFonts.Text,
         fontWeight = FontWeight.Bold,
@@ -149,39 +141,21 @@ object MiraType {
         lineHeight = 19.sp,
         color = MiraColors.Ivory
     )
-    val Body = TextStyle(
-        fontFamily = MiraFonts.Text,
-        fontSize = 16.sp,
-        lineHeight = 26.sp,
-        color = MiraColors.Muted
-    )
-    val Button = TextStyle(
-        fontFamily = MiraFonts.Text,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        color = MiraColors.Ivory
-    )
-    /** 12sp is the floor the identity sets for any text, labels included. */
-    val Meta = TextStyle(
-        fontFamily = MiraFonts.Text,
-        fontSize = 12.sp,
-        color = MiraColors.Muted
-    )
-    /** Labels are capitals with 14 percent tracking: 12sp * 0.14. */
-    val Label = TextStyle(
-        fontFamily = MiraFonts.Text,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 1.68.sp,
-        color = MiraColors.Muted
-    )
+    /** Adopted: same role, now read from the single scale in MiraTokens. */
+    val Body = MiraTypeTokens.Body
+    /** Adopted: same role, now read from the single scale in MiraTokens. */
+    val Button = MiraTypeTokens.List
+    /** Adopted: same role, now read from the single scale in MiraTokens. 13sp, above the 12 floor. */
+    val Meta = MiraTypeTokens.Caption
+    /** Adopted: labels are capitals with tracking, 12sp, the identity's floor. */
+    val Label = MiraTypeTokens.Label
     val Eyebrow = Label
 }
 
 /** Spacing measured off the sheet: 24dp screen margins, 14dp between cards. */
 object MiraSpace {
-    val Screen = 24.dp
+    /** One margin for the whole app: the value lives in MiraScale. */
+    val Screen = MiraScale.ScreenMargin
     val RailGap = 14.dp
     val Block = 28.dp
     val CardGap = 10.dp

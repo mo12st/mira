@@ -60,7 +60,7 @@ object MiraScale {
     val s8 = 64.dp
     val s9 = 96.dp
 
-    val ScreenMargin = s4
+    val ScreenMargin = s5
     val SectionGap = s6
     val CardPadding = s4
 }
