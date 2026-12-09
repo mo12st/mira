@@ -81,7 +81,7 @@ data class MiraLibraryState(
 /** The three tabs on page 19: everything saved, what is part-watched, and the user's own lists. */
 private enum class LibraryTab { SAVED, PROGRESS, COLLECTIONS }
 
-private enum class LibrarySort { RECENT, TITLE }
+enum class LibrarySort { RECENT, TITLE }
 
 private const val Columns = 3
 
