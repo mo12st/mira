@@ -238,7 +238,9 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
 private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // The field does not grab focus on entry. Opening Search used to raise the keyboard over the
+    // history the screen exists to show, and - because the intro is drawn over the same window -
+    // over the intro's own start button.
     Row(
         modifier = Modifier
             .fillMaxWidth()

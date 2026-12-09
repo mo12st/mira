@@ -21,6 +21,7 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.CheckBox
@@ -2160,6 +2161,13 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 (host.parent as? ViewGroup)?.removeView(host)
             }
         }
+        // The screen underneath is composed and running while the intro covers it, and a text
+        // field there was taking focus and raising the keyboard over the start button. The intro
+        // takes focus itself and closes the keyboard, so nothing behind it can steal either.
+        host.isFocusableInTouchMode = true
+        host.requestFocus()
+        (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.hideSoftInputFromWindow(host.windowToken, 0)
         (root as? ViewGroup)?.addView(
             host,
             ViewGroup.LayoutParams.MATCH_PARENT,
