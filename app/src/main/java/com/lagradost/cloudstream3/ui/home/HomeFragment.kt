@@ -848,7 +848,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val noSource = screenState == HomeScreenState.NO_SOURCE
         miraState.value = MiraHomeState(
             hero = sections.firstOrNull()?.items?.firstOrNull()?.let(::itemOf),
-            heroLabel = homeComposeState.sourceName,
+            // The identity forbids a source name on the surface, and the empty source is
+            // literally named "None", which is what this printed as a label above the hero.
+            heroLabel = null,
             continueWatching = resume,
             chips = sections.drop(1).take(4).map { it.name },
             discovery = sections.firstOrNull()?.items.orEmpty().drop(1).map(::itemOf),
