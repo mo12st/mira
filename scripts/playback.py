@@ -49,6 +49,7 @@ def dump():
         nodes.append({
             "text": attr("text"),
             "desc": attr("content-desc"),
+            "cls": attr("class"),
             "clickable": attr("clickable") == "true",
             "cx": (int(b.group(1)) + int(b.group(3))) // 2,
             "cy": (int(b.group(2)) + int(b.group(4))) // 2,
@@ -90,6 +91,7 @@ def parse(raw):
         nodes.append({
             "text": attr("text"),
             "desc": attr("content-desc"),
+            "cls": attr("class"),
             "cx": (int(b.group(1)) + int(b.group(3))) // 2,
             "cy": (int(b.group(2)) + int(b.group(4))) // 2,
         })
@@ -133,10 +135,16 @@ def go_search(query):
     search = find([n for n in nodes if n["cy"] >= height * 0.8], "بحث", "search")
     if search is not None:
         tap(search["cx"], search["cy"])
-        time.sleep(3)
+        time.sleep(4)
     nodes = dump()
-    field = next((n for n in nodes if n["cy"] < height * 0.35), None)
+    # The query field, by what it is, not by where it happens to sit: the first node above the
+    # fold is a header on this screen, and tapping that typed into nothing.
+    field = next((n for n in nodes if "EditText" in n["cls"]), None)
     if field is None:
+        field = next((n for n in nodes if n["cy"] < height * 0.35 and n["clickable"]), None)
+    if field is None:
+        SAID.append("search: no field on the screen")
+        shot("no-search-field")
         return False
     tap(field["cx"], field["cy"])
     time.sleep(2)
