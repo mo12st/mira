@@ -127,4 +127,17 @@
             app:layout_constraintTop_toBottomOf="@+id/player_video_title"
             tools:text="17 seeders" />
     </FrameLayout>-->
+    <!--
+        MIRA player surface. Drawn above the video and above the stock controls; it is the last
+        child so it can sit over everything, and it is gone unless mira_player_surface is set.
+    -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/mira_player_overlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

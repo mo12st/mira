@@ -4,6 +4,7 @@
     change is adding to strings.xml.
 -->
 <resources>
+    <!-- Track sheet -->
     <string name="mira_tracks_title">Tracks</string>
     <string name="mira_tracks_audio">Audio</string>
     <string name="mira_tracks_subtitles">Subtitles</string>
@@ -18,4 +19,17 @@
     <string name="mira_tracks_seconds">%1$s s</string>
     <string name="mira_tracks_forget">Forget my choices</string>
     <string name="mira_tracks_auto">Automatic</string>
+
+    <!-- Player controls -->
+    <string name="mira_player_back">Back</string>
+    <string name="mira_player_lock">Lock controls</string>
+    <string name="mira_player_unlock">Unlock controls</string>
+    <string name="mira_player_play">Play</string>
+    <string name="mira_player_pause">Pause</string>
+    <string name="mira_player_tracks">Audio and subtitles</string>
+    <string name="mira_player_tracks_label">CC</string>
+    <string name="mira_player_seek_back">Back 10 seconds</string>
+    <string name="mira_player_seek_back_label">−10</string>
+    <string name="mira_player_seek_forward">Forward 10 seconds</string>
+    <string name="mira_player_seek_forward_label">+10</string>
 </resources>

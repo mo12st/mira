@@ -3,6 +3,7 @@
     MIRA player surface, Arabic. Same keys as values/mira_player_strings.xml.
 -->
 <resources>
+    <!-- Track sheet -->
     <string name="mira_tracks_title">المسارات</string>
     <string name="mira_tracks_audio">الصوت</string>
     <string name="mira_tracks_subtitles">الترجمة</string>
@@ -17,4 +18,17 @@
     <string name="mira_tracks_seconds">%1$s ث</string>
     <string name="mira_tracks_forget">نسيان الاختيارات</string>
     <string name="mira_tracks_auto">تلقائي</string>
+
+    <!-- Player controls -->
+    <string name="mira_player_back">رجوع</string>
+    <string name="mira_player_lock">قفل الأزرار</string>
+    <string name="mira_player_unlock">فتح الأزرار</string>
+    <string name="mira_player_play">تشغيل</string>
+    <string name="mira_player_pause">إيقاف مؤقت</string>
+    <string name="mira_player_tracks">الصوت والترجمة</string>
+    <string name="mira_player_tracks_label">CC</string>
+    <string name="mira_player_seek_back">رجوع ١٠ ثواني</string>
+    <string name="mira_player_seek_back_label">−١٠</string>
+    <string name="mira_player_seek_forward">تقديم ١٠ ثواني</string>
+    <string name="mira_player_seek_forward_label">+١٠</string>
 </resources>

@@ -32,6 +32,13 @@ import androidx.core.graphics.green
 import androidx.core.graphics.red
 import androidx.core.view.children
 import androidx.core.view.isGone
+import androidx.compose.runtime.mutableStateOf
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerActions
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerFlags
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerOverlay
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerProbe
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerUiState
+import com.lagradost.cloudstream3.utils.videoskip.VideoSkipStamp
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.media3.common.MimeTypes
@@ -81,6 +88,73 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
     // state of player UI
     protected var isShowing = false
+
+    /**
+     * The MIRA player surface.
+     *
+     * [miraSurfaceEnabled] is read once, when the view is created. With it off, nothing below draws
+     * anything and the stock chrome behaves exactly as it did before this change.
+     */
+    private var miraSurfaceEnabled = false
+    private val miraState = mutableStateOf(MiraPlayerUiState())
+    private val miraProbe = MiraPlayerProbe(
+        position = { runCatching { player.getPosition() }.getOrNull() ?: 0L },
+        duration = { runCatching { player.getDuration() }.getOrNull() ?: 0L }
+    )
+    private val miraActions = MiraPlayerActions(
+        onPlayPause = {
+            if (currentPlayerStatus == CSPlayerLoading.IsEnded) {
+                player.handleEvent(CSPlayerEvent.Restart, PlayerEventSource.UI)
+            } else {
+                player.handleEvent(CSPlayerEvent.PlayPauseToggle, PlayerEventSource.UI)
+            }
+            autoHide()
+        },
+        onSeekTo = { position ->
+            player.seekTo(position)
+            autoHide()
+        },
+        onSeekBy = { delta ->
+            player.seekTime(delta)
+            autoHide()
+        },
+        onBack = { activity?.onBackPressedDispatcher?.onBackPressed() },
+        onTracks = { showTracksDialogue() },
+        onToggleLock = { toggleLock() },
+        onToggleRemaining = {
+            val showRemaining = !(playerHostView?.durationMode ?: false)
+            playerHostView?.setRemainingTimeCounter(showRemaining)
+            miraState.value = miraState.value.copy(showRemaining = showRemaining)
+        },
+        onSkip = {
+            val stamp = miraSkipStamp
+            if (stamp != null) {
+                if (stamp.skipToNextEpisode) {
+                    player.handleEvent(CSPlayerEvent.NextEpisode, PlayerEventSource.UI)
+                } else {
+                    player.seekTo(stamp.timestamp.endMs)
+                }
+            }
+            miraSkipStamp = null
+            miraState.value = miraState.value.copy(skipLabel = null)
+            autoHide()
+        }
+    )
+
+    /** The stamp the pill is currently offering, kept so its tap knows where to go. */
+    private var miraSkipStamp: VideoSkipStamp? = null
+
+    /**
+     * Offers a skip, or takes it away with null. Called from the fragment that receives the stamps,
+     * so the overlay never has to know what a skip API is.
+     */
+    protected fun miraPushSkip(timestamp: VideoSkipStamp?) {
+        if (!miraSurfaceEnabled) return
+        miraSkipStamp = timestamp
+        miraState.value = miraState.value.copy(
+            skipLabel = timestamp?.uiText?.asStringNull(context)
+        )
+    }
     protected var isLocked = false
     protected var timestampShowState = false
     private var metadataVisibilityToken = 0
@@ -1056,6 +1130,18 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             shadowOverlay.isGone = isGone
             playerSkipEpisode.isClickable = !isGone
         }
+
+        if (miraSurfaceEnabled) {
+            playerBinding?.apply {
+                // MIRA draws the centre button, the bottom bar and the lock itself. Everything else
+                // in the stock chrome stays until the commit that replaces it lands.
+                playerPausePlayHolderHolder.isGone = true
+                playerCenterMenu.isGone = true
+                playerVideoBar.isGone = true
+                playerLockHolder.isGone = true
+            }
+            miraPushState()
+        }
     }
 
     private fun updateLockUI() {
@@ -1124,6 +1210,26 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
     override fun playerStatusChanged() {
         super.playerStatusChanged()
         scheduleMetadataVisibility()
+        miraPushState()
+    }
+
+    /**
+     * Hands the overlay everything it cannot measure for itself. Called on every path that already
+     * changes what the player shows, so the overlay follows the stock UI instead of keeping its own
+     * timer and drifting out of step with it.
+     */
+    private fun miraPushState() {
+        if (!miraSurfaceEnabled) return
+        val binding = playerBinding ?: return
+        miraState.value = miraState.value.copy(
+            visible = isShowing || isLocked,
+            isPlaying = runCatching { player.getIsPlaying() }.getOrDefault(false),
+            isBuffering = currentPlayerStatus == CSPlayerLoading.IsBuffering,
+            isLocked = isLocked,
+            title = binding.playerVideoTitle.text.toString().takeIf { it.isNotBlank() },
+            subtitle = binding.playerVideoTitleRez.text.toString().takeIf { it.isNotBlank() },
+            showRemaining = playerHostView?.durationMode ?: false
+        )
     }
 
     // When the hold-speedup gesture fires, hide controls so the video is unobstructed.
@@ -1380,6 +1486,21 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         // Wire up the snap-hint outline view and schedule brightness overlay bounds update
         playerHostView?.videoOutline = playerBinding?.videoOutline
         playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()
+
+        // MIRA player surface: one Compose view over the video, gone unless the flag is on.
+        miraSurfaceEnabled = MiraPlayerFlags.isPlayerSurfaceEnabled(context)
+        if (miraSurfaceEnabled) {
+            binding.miraPlayerOverlay.setContent {
+                MiraPlayerOverlay(
+                    state = miraState.value,
+                    actions = miraActions,
+                    probe = miraProbe
+                )
+            }
+            binding.miraPlayerOverlay.visibility = View.VISIBLE
+        } else {
+            binding.miraPlayerOverlay.visibility = View.GONE
+        }
 
         val view = binding.root
         // init variables

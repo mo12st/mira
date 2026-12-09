@@ -2173,6 +2173,18 @@ class GeneratorPlayer : FullScreenPlayer() {
     }
 
     override fun onTimestamp(timestamp: VideoSkipStamp?) {
+        if (MiraPlayerFlags.isPlayerSurfaceEnabled(context)) {
+            // The overlay owns the pill now, so the stock button keeps its own animation off and the
+            // same 6 second window is kept by the same counter.
+            miraPushSkip(timestamp)
+            val currentIndex = ++skipIndex
+            if (timestamp != null) {
+                playerBinding?.root?.postDelayed({
+                    if (skipIndex == currentIndex) miraPushSkip(null)
+                }, 6000)
+            }
+            return
+        }
         if (timestamp != null) {
             playerBinding?.skipChapterButton?.setText(timestamp.uiText)
             displayTimeStamp(true)
