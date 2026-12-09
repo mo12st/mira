@@ -718,7 +718,12 @@ object PluginManager {
             if (pluginInstance is Plugin) {
                 // Not the activity: the host is the app itself, so a source cannot open a screen
                 // or put a window over MIRA's chrome. See PluginHostContext.
-                pluginInstance.load(PluginHostContext(context))
+                PluginHostContext.loadingSource = true
+                try {
+                    pluginInstance.load(PluginHostContext(context))
+                } finally {
+                    PluginHostContext.loadingSource = false
+                }
             } else {
                 pluginInstance.load()
             }

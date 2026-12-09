@@ -40,7 +40,15 @@ class PluginHostContext(context: Context) : ContextWrapper(context.applicationCo
     override fun startActivities(intents: Array<out Intent>, options: Bundle?) =
         intents.forEach { refuse(it) }
 
-    private companion object {
-        const val TAG = "MiraPluginHost"
+    companion object {
+        private const val TAG = "MiraPluginHost"
+
+        /**
+         * True while a source's own load() is running. The app's current activity is a global that
+         * plugin code can read directly, so the context being inert is not the whole boundary:
+         * during a load there is no activity to hand out either.
+         */
+        @Volatile
+        var loadingSource: Boolean = false
     }
 }

@@ -1,5 +1,7 @@
 package com.lagradost.cloudstream3
 
+import com.lagradost.cloudstream3.plugins.PluginHostContext
+
 import com.mira.app.R
 
 import android.annotation.SuppressLint
@@ -78,7 +80,9 @@ object CommonActivity {
 
     private var _activity: WeakReference<Activity>? = null
     var activity
-        get() = _activity?.get()
+        // A source is loading: it must not be handed the app's activity, which is how one posted
+        // an advert over MIRA's own screen from its load().
+        get() = if (PluginHostContext.loadingSource) null else _activity?.get()
         private set(value) {
             _activity = WeakReference(value)
         }
