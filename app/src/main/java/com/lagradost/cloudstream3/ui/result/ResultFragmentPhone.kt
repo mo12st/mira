@@ -1100,7 +1100,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                     failoverToAnotherSource(storedData.name, storedData.apiName)
                 }
 
-                binding.resultBookmarkFab.isVisible = data is Resource.Success
+                // The MIRA page carries its own actions; this floating button is the old page's
+                // and must not come back over it.
+                binding.resultBookmarkFab.isVisible = !MIRA_DETAILS_SHOWN && data is Resource.Success
                 resultFinishLoading.isVisible = data is Resource.Success
 
                 resultLoading.isVisible = data is Resource.Loading
@@ -1508,6 +1510,9 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         // player shows it again when it leaves fullscreen. The MIRA page draws its own header.
         binding.resultTopBar.isGone = true
         (binding.resultTopBar.parent as? ViewGroup)?.removeView(binding.resultTopBar)
+        // The old page's floating bookmark, whose label is the watch state ("None"), still sits
+        // in the layout underneath and floats over the MIRA page. It is not part of the page.
+        binding.resultBookmarkFab.isGone = true
         resultBinding?.resultScroll?.isVisible = false
         resultBinding?.resultLoading?.isVisible = false
         resultBinding?.resultLoadingError?.isVisible = false

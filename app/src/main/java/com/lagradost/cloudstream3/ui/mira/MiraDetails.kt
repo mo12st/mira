@@ -101,30 +101,13 @@ fun MiraDetailsScreen(
 
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = MiraScale.s6),
+                contentPadding = PaddingValues(bottom = MiraScale.s7),
             ) {
-                item { DetailsHeader(state, handlers.onBack) }
-
-                item {
-                    Column(
-                        modifier = Modifier.padding(
-                            start = MiraScale.ScreenMargin,
-                            end = MiraScale.ScreenMargin
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(MiraScale.s4)
-                    ) {
-                        MiraPillButton(text = state.primaryLabel, onClick = handlers.onPlay)
-                        if (state.secondary.isNotEmpty()) {
-                            SecondaryActions(state.secondary)
-                        }
-                        state.plot?.takeIf { it.isNotBlank() }?.let { plot ->
-                            MiraText(
-                                text = plot,
-                                style = MiraTypeTokens.Body,
-                                color = MiraToken.textSecondary,
-                            )
-                        }
-                    }
+                item { DetailsHero(state, handlers.onBack) }
+                item { DetailsMetaRow(state) }
+                item { DetailsActions(state, handlers) }
+                state.plot?.takeIf { it.isNotBlank() }?.let { plot ->
+                    item { Synopsis(plot) }
                 }
 
                 if (state.seasons.size > 1) {
@@ -185,143 +168,157 @@ fun MiraDetailsScreen(
     }
 }
 
-/** Backdrop with the title over it, then the poster hanging just under the backdrop's edge. */
+/**
+ * The hero: the backdrop, a scrim heavy enough that the title is readable over any artwork, and
+ * the title with the kind of title above it. Nothing else sits here, so the page has one place
+ * that is loud and the rest can be quiet.
+ */
 @Composable
-private fun DetailsHeader(state: MiraDetailsState, onBack: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 11f)
+    ) {
+        AsyncImage(
+            model = state.backdrop ?: state.poster,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        // Two scrims: a wash over the whole art so white type never sits on a bright sky, and a
+        // hard fade into the page at the bottom so the art ends instead of stopping.
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to MiraToken.bgCanvas.copy(alpha = 0.55f),
+                        0.45f to MiraToken.bgCanvas.copy(alpha = 0.35f),
+                        1f to MiraToken.bgCanvas
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(MiraScale.s4)
+                .size(38.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MiraToken.bgCanvas.copy(alpha = 0.55f))
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
+                contentDescription = null,
+                tint = MiraToken.textPrimary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = MiraScale.ScreenMargin)
+                .padding(bottom = MiraScale.s5),
+            verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+        ) {
+            state.kind?.let { kind ->
+                MiraText(
+                    text = kind,
+                    style = MiraTypeTokens.Label,
+                    color = MiraToken.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            MiraText(
+                text = state.title,
+                style = MiraTypeTokens.Heading,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The poster and the facts about the title, side by side, with the poster hanging over the art. */
+@Composable
+private fun DetailsMetaRow(state: MiraDetailsState) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MiraScale.ScreenMargin)
+            .offset(y = (-28).dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .width(92.dp)
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(MiraRadius.Poster))
+                .background(MiraToken.bgSurface2)
+                .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(MiraRadius.Poster))
         ) {
             AsyncImage(
-                model = state.backdrop ?: state.poster,
+                model = state.poster,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.3f to MiraToken.bgCanvas.copy(alpha = 0f),
-                            1f to MiraToken.bgCanvas
-                        )
-                    )
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(MiraScale.s3)
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(MiraToken.bgCanvas.copy(alpha = 0.6f))
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
-                    contentDescription = null,
-                    tint = MiraToken.textPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(
-                        start = MiraScale.ScreenMargin,
-                        end = MiraScale.ScreenMargin,
-                        bottom = MiraScale.s5
-                    ),
-                verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
-            ) {
-                state.kind?.let { kind ->
-                    MiraText(
-                        text = kind,
-                        style = MiraTypeTokens.Label,
-                        color = MiraToken.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                MiraText(
-                    text = state.title,
-                    style = MiraTypeTokens.Heading,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
-
-        // The poster hangs over the backdrop's bottom edge; the offset does not move the row,
-        // so the page keeps its rhythm.
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = MiraScale.ScreenMargin,
-                    end = MiraScale.ScreenMargin,
-                    top = MiraScale.s3
-                ),
-            verticalAlignment = Alignment.Top
+                .weight(1f)
+                .padding(start = MiraScale.s4),
+            verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
         ) {
-            Box(
-                modifier = Modifier
-                    .offset(y = (-40).dp)
-                    .width(96.dp)
-                    .aspectRatio(2f / 3f)
-                    .clip(RoundedCornerShape(MiraRadius.Poster))
-                    .background(MiraToken.bgSurface2)
-                    .border(
-                        width = 1.dp,
-                        color = MiraToken.borderSubtle,
-                        shape = RoundedCornerShape(MiraRadius.Poster)
-                    )
-            ) {
-                AsyncImage(
-                    model = state.poster,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            state.meta?.let { meta ->
+            state.meta?.takeIf { it.isNotBlank() }?.let { meta ->
                 MiraText(
                     text = meta,
                     style = MiraTypeTokens.Caption,
                     color = MiraToken.textSecondary,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .padding(start = MiraScale.s3, top = MiraScale.s1)
-                        .weight(1f)
                 )
             }
         }
     }
 }
 
-/** Download, My list, Trailer, Share: icon over a label, four to the row. */
+/**
+ * One action row: the primary action and the secondary ones on the same line, so the page has a
+ * single place to act instead of a button floating above a row of icons.
+ */
 @Composable
-private fun SecondaryActions(actions: List<MiraDetailsAction>) {
+private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandlers) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MiraScale.ScreenMargin)
+            .padding(top = MiraScale.s4, bottom = MiraScale.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MiraScale.s4)
     ) {
-        actions.forEach { action ->
+        Box(modifier = Modifier.weight(1f)) {
+            MiraPillButton(
+                text = state.primaryLabel,
+                onClick = handlers.onPlay,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        state.secondary.forEach { action ->
             Column(
                 modifier = Modifier
                     .clip(RoundedCornerShape(MiraRadius.Surface))
                     .clickable(onClick = action.onClick)
-                    .padding(horizontal = MiraScale.s2, vertical = MiraScale.s2),
+                    .padding(horizontal = MiraScale.s1, vertical = MiraScale.s1),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MiraScale.s1)
             ) {
                 Icon(
                     painter = painterResource(action.icon),
-                    contentDescription = null,
+                    contentDescription = action.label,
                     tint = MiraToken.textPrimary,
                     modifier = Modifier.size(22.dp)
                 )
@@ -333,6 +330,23 @@ private fun SecondaryActions(actions: List<MiraDetailsAction>) {
                 )
             }
         }
+    }
+}
+
+/** The synopsis: its own block, padded, with room under it before whatever comes next. */
+@Composable
+private fun Synopsis(plot: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MiraScale.ScreenMargin)
+            .padding(top = MiraScale.s4, bottom = MiraScale.s6)
+    ) {
+        MiraText(
+            text = plot,
+            style = MiraTypeTokens.Body,
+            color = MiraToken.textSecondary,
+        )
     }
 }
 
