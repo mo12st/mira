@@ -67,6 +67,7 @@ import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import androidx.navigation.findNavController
 import com.lagradost.cloudstream3.utils.MiraKeys
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterSearchResultByFilmQuality
@@ -408,8 +409,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                         .setMessage(R.string.keys_offer_body)
                         .setPositiveButton(R.string.keys_offer_open) { _, _ ->
                             runCatching {
-                                androidx.navigation.findNavController(requireView())
-                                    .navigate(R.id.navigation_settings)
+                                requireView().findNavController().navigate(R.id.navigation_settings)
                             }
                         }
                         .setNegativeButton(R.string.keys_offer_later, null)
