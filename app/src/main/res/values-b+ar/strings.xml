@@ -929,6 +929,9 @@
     <string name="mira_library_tab_saved">المحفوظة</string>
     <string name="mira_library_tab_progress">قيد المشاهدة</string>
     <string name="mira_library_tab_collections">المجموعات</string>
+    <string name="mira_library_search">ابحث في مكتبتك</string>
+    <string name="mira_library_search_hint">ابحث في مكتبتك</string>
+    <string name="mira_library_no_results">لا يوجد عنوان بهذا الاسم &quot;%1$s&quot;</string>
     <string name="mira_library_count">%1$d عنوان</string>
     <string name="mira_library_sort_recent">الأحدث</string>
     <string name="mira_library_sort_title">أبجدي</string>

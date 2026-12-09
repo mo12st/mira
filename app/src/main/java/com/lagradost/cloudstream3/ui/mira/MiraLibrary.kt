@@ -29,7 +29,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,18 +43,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -110,6 +119,10 @@ fun MiraLibrary(
     // The quiet row's toggle: three-column posters, or one full-width card per title. The choice
     // is kept across rotation and process death.
     var cards by rememberSaveable { mutableStateOf(false) }
+    // The shelf's own search. The stock search bar is taken out of the tree on this screen, so
+    // without this the library had no way to search itself at all.
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     val all = remember(state.sections) {
         val seen = HashSet<String>()
@@ -124,8 +137,18 @@ fun MiraLibrary(
             total > 0 && done in 1 until total
         }
     }
-    val shown = remember(tab, sort, all, inProgress) {
-        val base = if (tab == LibraryTab.PROGRESS) inProgress else all
+    val matched = remember(all, query) {
+        val needle = query.trim().lowercase(Locale.ROOT)
+        if (needle.isEmpty()) all
+        else all.filter { it.name.lowercase(Locale.ROOT).contains(needle) }
+    }
+    val inProgressIds = remember(inProgress) { inProgress.mapTo(HashSet()) { it.syncId } }
+    val shown = remember(tab, sort, matched, inProgressIds) {
+        val base = if (tab == LibraryTab.PROGRESS) {
+            matched.filter { it.syncId in inProgressIds }
+        } else {
+            matched
+        }
         when (sort) {
             LibrarySort.RECENT -> base.sortedByDescending { it.lastUpdatedUnixTime ?: 0L }
             LibrarySort.TITLE -> base.sortedBy { it.name.lowercase() }
@@ -146,12 +169,30 @@ fun MiraLibrary(
         ) {
             MiraText(text = title, style = MiraType.Screen)
             Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)) {
+                RoundIconButton(
+                    onClick = {
+                        if (searching) query = ""
+                        searching = !searching
+                    },
+                    label = stringResource(R.string.mira_library_search),
+                ) { tint -> SearchMark(tint) }
                 if (onDownloads != null) {
                     RoundIconButton(onClick = onDownloads, label = null) { tint ->
                         DownloadMark(tint)
                     }
                 }
             }
+        }
+
+        if (searching) {
+            LibrarySearchField(
+                query = query,
+                onQuery = { query = it },
+                onClose = {
+                    query = ""
+                    searching = false
+                },
+            )
         }
 
         TabRow(tab = tab, onSelect = { tab = it })
@@ -221,6 +262,11 @@ fun MiraLibrary(
                 onFindSomething,
             )
             tab == LibraryTab.COLLECTIONS -> Collections(state.sections)
+            shown.isEmpty() && query.isNotBlank() -> Message(
+                stringResource(R.string.mira_library_no_results, query.trim()),
+                null,
+                null,
+            )
             shown.isEmpty() -> Message(
                 stringResource(R.string.mira_library_empty_title),
                 stringResource(R.string.mira_library_empty_body),
@@ -233,6 +279,64 @@ fun MiraLibrary(
                 onOpen = onOpen,
                 onLongPress = onLongPress,
             )
+            }
+        }
+    }
+}
+
+/**
+ * The library's search field. It filters the shelf that is already on the device, so it answers
+ * as the user types instead of asking a provider.
+ */
+@Composable
+private fun LibrarySearchField(
+    query: String,
+    onQuery: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s3)
+            .height(44.dp)
+            .clip(MiraShape.Pill)
+            .background(MiraColors.Graphite)
+            .border(1.dp, MiraToken.borderStrong, MiraShape.Pill)
+            .padding(horizontal = MiraScale.s4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SearchMark(MiraToken.textSecondary)
+        Spacer(Modifier.width(MiraScale.s2))
+        Box(modifier = Modifier.weight(1f)) {
+            BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                textStyle = MiraType.Body.copy(color = MiraToken.textPrimary),
+                cursorBrush = SolidColor(MiraColors.Red),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+            if (query.isEmpty()) {
+                MiraText(
+                    text = stringResource(R.string.mira_library_search_hint),
+                    style = MiraType.Body,
+                    color = MiraToken.textSecondary,
+                )
+            }
+        }
+        if (query.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onClose)
+                    .padding(MiraScale.s1)
+            ) {
+                CloseMark(MiraToken.textSecondary)
             }
         }
     }
@@ -608,6 +712,24 @@ private fun RowsMark(tint: Color) = IconCanvas(tint, 20) {
     mark("M5,6.6 H19", tint, 1.6f)
     mark("M5,12 H19", tint, 1.6f)
     mark("M5,17.4 H19", tint, 1.6f)
+}
+
+/** The magnifier the header and the search field share. */
+@Composable
+private fun SearchMark(tint: Color) = IconCanvas(tint, 20) {
+    drawCircle(
+        color = tint,
+        radius = 5.4f,
+        center = Offset(10.4f, 10.4f),
+        style = Stroke(width = 1.7f),
+    )
+    mark("M14.4,14.4 L18.6,18.6", tint, 1.7f)
+}
+
+@Composable
+private fun CloseMark(tint: Color) = IconCanvas(tint, 16) {
+    mark("M5,5 L19,19", tint, 1.6f)
+    mark("M19,5 L5,19", tint, 1.6f)
 }
 
 @Composable
