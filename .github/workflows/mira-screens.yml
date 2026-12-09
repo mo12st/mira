@@ -1,0 +1,78 @@
+name: MIRA screens
+
+# Runs the shipped APK on an emulator and keeps what the app actually drew. Evidence for a stage,
+# not a render of the design files.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: release tag to install
+        required: false
+        default: mira-test-latest
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Download the APK from the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p shots
+          gh release download "${{ inputs.tag }}" -R "${{ github.repository }}" -p '*.apk' -D shots
+          mv shots/*.apk shots/app.apk
+          ls -la shots
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Boot, install, walk the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            adb shell wm size 1080x1920
+            adb shell wm density 420
+            adb install -r shots/app.apk
+            adb shell am start -n com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
+            sleep 15
+            adb exec-out screencap -p > shots/01-launch.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > shots/01-focus.txt || true
+            adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml shots/01-ui.xml || true
+            for step in 2 3 4 5 6; do
+              adb shell input tap 540 1500
+              sleep 6
+              adb exec-out screencap -p > shots/0$step-tap.png
+              adb shell dumpsys window | grep -E 'mCurrentFocus' >> shots/01-focus.txt || true
+              adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+              adb pull /sdcard/ui.xml shots/0$step-ui.xml || true
+            done
+            for i in 1 2 3 4; do
+              x=$(( 135 + (i-1)*270 ))
+              adb shell input tap $x 1820
+              sleep 6
+              adb exec-out screencap -p > shots/1$i-tab.png
+              adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+              adb pull /sdcard/ui.xml shots/1$i-ui.xml || true
+            done
+            adb logcat -d -t 600 > shots/logcat.txt || true
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mira-screens
+          path: shots/
