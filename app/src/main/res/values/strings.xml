@@ -1076,6 +1076,9 @@
     <string name="keys_state_user">Saved on this device</string>
     <string name="keys_state_build">Included in this build</string>
     <string name="keys_state_none">Not set</string>
+    <string name="keys_offer_body">Search suggestions need a TMDB key. Add your own on the Keys screen and they start working.</string>
+    <string name="keys_offer_open">Open Keys</string>
+    <string name="keys_offer_later">Not now</string>
     <string name="keys_save">Save</string>
     <string name="keys_replace">Replace</string>
     <string name="keys_clear">Clear</string>

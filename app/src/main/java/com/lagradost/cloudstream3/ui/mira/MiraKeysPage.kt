@@ -44,7 +44,6 @@ fun MiraKeysPage(onBack: () -> Unit) {
     val source = remember(generation) { MiraKeys.tmdbSource() }
     val stateText = when (source) {
         MiraKeys.Source.User -> stringResource(R.string.keys_state_user)
-        MiraKeys.Source.Build -> stringResource(R.string.keys_state_build)
         MiraKeys.Source.None -> stringResource(R.string.keys_state_none)
     }
 

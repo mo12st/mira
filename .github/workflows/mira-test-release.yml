@@ -23,16 +23,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Report whether the TMDB key reached the build
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: |
-          if [ -z "$TMDB_API_KEY" ]; then
-            echo "TMDB_API_KEY: not set, the APK ships without a default key"
-          else
-            echo "TMDB_API_KEY: set, ${#TMDB_API_KEY} characters (value never printed)"
-          fi
-
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -86,9 +76,6 @@ jobs:
       - name: Build debug APK
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.MIRA_STORE_PASSWORD }}
-          # Optional on purpose: a build with no key still builds, and the app then asks for one on
-          # the Keys screen instead of failing here.
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           SIGNING_KEY_ALIAS: ${{ secrets.MIRA_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.MIRA_KEY_PASSWORD }}
         run: ./gradlew :app:assemblePrereleaseDebug

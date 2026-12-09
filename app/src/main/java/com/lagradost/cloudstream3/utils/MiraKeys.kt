@@ -7,7 +7,6 @@
  */
 package com.lagradost.cloudstream3.utils
 
-import com.mira.app.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
@@ -15,37 +14,35 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 /**
  * The keys the app needs and does not own.
  *
- * Two places a key can come from, in this order:
- *  1. what the person typed on this device and saved, kept in the app's own storage, never in git;
- *  2. a build-time default from the release workflow's secret, compiled into the APK so the app
- *     works out of the box for whoever installs it.
+ * There is one place a key can come from: what the person typed on this device and saved, kept in
+ * the app's own storage, never in git. A build used to compile a default in from the release
+ * workflow's secret, which published that person's key in every APK of a public repository, so the
+ * default is gone and the device is the only path.
  *
- * A key is never hardcoded in the source. If neither place has one, [source] answers None and the
- * caller keeps whatever behaviour it had before a key existed.
+ * With no key, [source] answers None and the search screen offers the Keys page once instead of
+ * returning nothing without saying why.
  */
 object MiraKeys {
     /** Where the key in use came from, so the settings screen can say it honestly. */
-    enum class Source { User, Build, None }
+    enum class Source { User, None }
 
     private const val TMDB_STORE_KEY = "mira_key_tmdb"
+    private const val TMDB_OFFERED_KEY = "mira_key_tmdb_offered"
 
     private fun stored(): String =
         (getKey<String>(TMDB_STORE_KEY) ?: "").trim()
 
     /** The TMDB key in use, or empty when there is none. */
-    fun tmdb(): String {
-        val own = stored()
-        if (own.isNotEmpty()) return own
-        return BuildConfig.TMDB_API_KEY.trim()
-    }
+    fun tmdb(): String = stored()
 
-    fun tmdbSource(): Source = when {
-        stored().isNotEmpty() -> Source.User
-        BuildConfig.TMDB_API_KEY.isNotBlank() -> Source.Build
-        else -> Source.None
-    }
+    fun tmdbSource(): Source = if (stored().isNotEmpty()) Source.User else Source.None
 
-    /** Saves the key typed on this device. An empty value clears it and falls back to the build. */
+    /** True until the search screen has offered the Keys page once. One offer, not a nag. */
+    fun tmdbOfferPending(): Boolean = !(getKey<Boolean>(TMDB_OFFERED_KEY) ?: false)
+
+    fun markTmdbOffered() = setKey(TMDB_OFFERED_KEY, true)
+
+    /** Saves the key typed on this device. An empty value clears it. */
     fun setTmdb(value: String?) {
         val clean = value?.trim().orEmpty()
         if (clean.isEmpty()) {

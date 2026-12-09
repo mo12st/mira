@@ -27,6 +27,7 @@ import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.AnimeSearchResponse
@@ -66,6 +67,7 @@ import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import com.lagradost.cloudstream3.utils.MiraKeys
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterSearchResultByFilmQuality
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiProviderLangSettings
@@ -391,7 +393,30 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
             if (response is Resource.Success) discoverState.searched = true
         }
         observe(searchViewModel.currentHistory) { discoverState.history = it }
-        observe(searchViewModel.searchSuggestions) { discoverState.suggestions = it }
+        observe(searchViewModel.searchSuggestions) { suggestions ->
+            discoverState.suggestions = suggestions
+            // Without a key the suggestion list is empty every time, which looks like the app
+            // having nothing to say. Say why once, and give the way to fix it: the Keys page.
+            if (suggestions.isEmpty() &&
+                MiraKeys.tmdbSource() == MiraKeys.Source.None &&
+                MiraKeys.tmdbOfferPending() &&
+                isAdded && !isStateSaved
+            ) {
+                MiraKeys.markTmdbOffered()
+                runCatching {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setMessage(R.string.keys_offer_body)
+                        .setPositiveButton(R.string.keys_offer_open) { _, _ ->
+                            runCatching {
+                                androidx.navigation.findNavController(requireView())
+                                    .navigate(R.id.navigation_settings)
+                            }
+                        }
+                        .setNegativeButton(R.string.keys_offer_later, null)
+                        .show()
+                }
+            }
+        }
         observe(searchViewModel.failedProviders) { discoverState.failedProviders = it }
 
         searchViewModel.updateHistory()
