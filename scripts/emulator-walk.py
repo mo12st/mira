@@ -186,10 +186,14 @@ def main():
                 shot("repository")
 
     width, height = screen_size()
-    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
+    # The library tab is labelled "مكتبتي" (my library), not "المكتبة": the walk looked for the
+    # wrong word and never found the tab it was photographing.
+    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "مكتبتي"),
                         ("you", "أنت")):
         nodes = dismiss_foreign_overlay(dump())
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
+        if n is None and tab == "library":
+            n = find_tab(nodes, "المكتبة", height)
         if n is None:
             # Nothing to tap: photograph where the walk actually is, and say what was on screen,
             # so a stuck run explains itself instead of leaving a gap in the frames.
