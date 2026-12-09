@@ -4,6 +4,10 @@
 set -x
 OUT="${1:-shots}"
 mkdir -p "$OUT"
+# The first run's own lines are what the report is made of, and the walk that follows logs enough
+# to push them out of the default buffer: one run came back with an empty bootstrap log and looked
+# like a first run that never happened. Ask for a bigger buffer before anything is logged.
+adb logcat -G 16M > "$OUT/logcat-size.txt" 2>&1 || true
 adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
 # The emulator comes up at a different size run to run, so every tap is computed from what it is.
 adb shell wm size > "$OUT/screen.txt" 2>&1
