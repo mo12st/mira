@@ -38,6 +38,7 @@ import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerFlags
 import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerOverlay
 import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerProbe
 import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerUiState
+import com.lagradost.cloudstream3.ui.mira.player.MiraSpeedSheet
 import com.lagradost.cloudstream3.utils.videoskip.VideoSkipStamp
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
@@ -138,8 +139,40 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             miraSkipStamp = null
             miraState.value = miraState.value.copy(skipLabel = null)
             autoHide()
+        },
+        onRestart = {
+            player.handleEvent(CSPlayerEvent.Restart, PlayerEventSource.UI)
+            autoHide()
+        },
+        onPrevEpisode = {
+            prevEpisode()
+            autoHide()
+        },
+        onNextEpisode = {
+            nextEpisode()
+            autoHide()
+        },
+        onSpeed = { showMiraSpeedSheet() },
+        onResize = {
+            playerHostView?.nextResize()
+            autoHide()
+        },
+        onSources = {
+            showMirrorsDialogue()
+            autoHide()
         }
     )
+
+    /** Speed, in a MIRA sheet rather than the stock Material dialog. */
+    private fun showMiraSpeedSheet() {
+        val ctx = context ?: return
+        MiraSpeedSheet.show(
+            context = ctx,
+            currentSpeed = player.getPlaybackSpeed(),
+            onSpeedSelected = { speed -> setPlayBackSpeed(speed) },
+            onDismiss = { autoHide() }
+        )
+    }
 
     /** The stamp the pill is currently offering, kept so its tap knows where to go. */
     private var miraSkipStamp: VideoSkipStamp? = null
@@ -1139,6 +1172,11 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
                 playerCenterMenu.isGone = true
                 playerVideoBar.isGone = true
                 playerLockHolder.isGone = true
+                // The top bar's title and episode navigation are drawn by the overlay now, so the
+                // stock copies would print twice. The cast button and the clock stay where they are.
+                playerVideoTitleHolder.isGone = true
+                playerVideoTitleRez.isGone = true
+                playerGoBackHolder.isGone = true
             }
             miraPushState()
         }

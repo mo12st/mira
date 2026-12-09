@@ -31,4 +31,11 @@
     <string name="mira_player_seek_back_label">−١٠</string>
     <string name="mira_player_seek_forward">تقديم ١٠ ثواني</string>
     <string name="mira_player_seek_forward_label">+١٠</string>
+    <string name="mira_player_restart">من الأول</string>
+    <string name="mira_player_prev_episode">السابقة</string>
+    <string name="mira_player_next_episode">التالية</string>
+    <string name="mira_player_speed">السرعة</string>
+    <string name="mira_player_resize">الحجم</string>
+    <string name="mira_player_sources">المصادر</string>
+    <string name="mira_speed_title">السرعة</string>
 </resources>

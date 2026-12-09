@@ -13,6 +13,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -100,6 +102,12 @@ class MiraPlayerActions(
     val onToggleLock: () -> Unit,
     val onToggleRemaining: () -> Unit,
     val onSkip: () -> Unit,
+    val onRestart: () -> Unit,
+    val onPrevEpisode: () -> Unit,
+    val onNextEpisode: () -> Unit,
+    val onSpeed: () -> Unit,
+    val onResize: () -> Unit,
+    val onSources: () -> Unit,
 )
 
 /**
@@ -291,8 +299,13 @@ fun MiraPlayerOverlay(
                 )
             }
             Spacer(Modifier.height(4.dp))
+            // A strip rather than a fixed row: nine controls do not fit across a 360dp phone, and
+            // the stock player scrolls its own strip for the same reason. It scrolls, it never wraps
+            // into two rows that move the seek bar around under a thumb.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -306,7 +319,36 @@ fun MiraPlayerOverlay(
                     description = context.getString(R.string.mira_player_seek_forward),
                     onClick = { actions.onSeekBy(10_000L) }
                 )
-                Spacer(Modifier.weight(1f))
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_restart),
+                    description = context.getString(R.string.mira_player_restart),
+                    onClick = actions.onRestart
+                )
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_prev_episode),
+                    description = context.getString(R.string.mira_player_prev_episode),
+                    onClick = actions.onPrevEpisode
+                )
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_next_episode),
+                    description = context.getString(R.string.mira_player_next_episode),
+                    onClick = actions.onNextEpisode
+                )
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_speed),
+                    description = context.getString(R.string.mira_player_speed),
+                    onClick = actions.onSpeed
+                )
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_resize),
+                    description = context.getString(R.string.mira_player_resize),
+                    onClick = actions.onResize
+                )
+                MiraTextButton(
+                    label = context.getString(R.string.mira_player_sources),
+                    description = context.getString(R.string.mira_player_sources),
+                    onClick = actions.onSources
+                )
                 MiraTextButton(
                     label = context.getString(R.string.mira_player_tracks_label),
                     description = context.getString(R.string.mira_player_tracks),

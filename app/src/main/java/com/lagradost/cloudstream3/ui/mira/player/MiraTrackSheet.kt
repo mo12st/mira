@@ -9,12 +9,6 @@ package com.lagradost.cloudstream3.ui.mira.player
 
 import android.app.Dialog
 import android.content.Context
-import android.graphics.Color as AndroidColor
-import android.graphics.drawable.ColorDrawable
-import android.view.Gravity
-import android.view.ViewGroup
-import android.view.Window
-import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.mira.app.R
@@ -109,31 +101,12 @@ object MiraTrackSheet {
         state: MiraTrackSheetState,
         actions: MiraTrackSheetActions,
         onDismiss: () -> Unit = {},
-    ): Dialog {
-        val dialog = Dialog(context)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-
-        val content = ComposeView(context).apply {
-            setContent {
-                MiraTrackSheetContent(
-                    state = state,
-                    actions = actions,
-                    close = { dialog.dismiss() },
-                )
-            }
-        }
-        dialog.setContentView(content)
-
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
-            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setDimAmount(0.6f)
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setGravity(Gravity.BOTTOM)
-        }
-        dialog.setOnDismissListener { onDismiss() }
-        dialog.show()
-        return dialog
+    ): Dialog = showMiraSheet(context, onDismiss) { close ->
+        MiraTrackSheetContent(
+            state = state,
+            actions = actions,
+            close = close,
+        )
     }
 }
 
@@ -150,23 +123,7 @@ private fun MiraTrackSheetContent(
     var segment by remember { mutableStateOf(state.openOn) }
     var offsetMs by remember { mutableStateOf(state.subtitleOffsetMs) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = MiraRadius.Sheet, topEnd = MiraRadius.Sheet))
-            .background(MiraToken.bgSurface)
-            .navigationBarsPadding()
-            .padding(bottom = MiraScale.s4)
-    ) {
-        Spacer(Modifier.height(MiraScale.s3))
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(width = 36.dp, height = 4.dp)
-                .clip(MiraShape.Pill)
-                .background(MiraToken.borderStrong)
-        )
-        Spacer(Modifier.height(MiraScale.s4))
+    MiraSheetChrome {
         MiraText(
             text = context.getString(R.string.mira_tracks_title),
             style = MiraTypeTokens.Section,
