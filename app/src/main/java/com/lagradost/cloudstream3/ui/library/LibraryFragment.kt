@@ -158,8 +158,13 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     state = miraLibraryState.value,
                     title = getString(R.string.library_title),
                     onOpen = { item ->
-                        libraryViewModel.currentSyncApi?.syncIdName?.let { syncName ->
+                        val syncName = libraryViewModel.currentSyncApi?.syncIdName
+                        if (syncName != null) {
                             loadLibraryItem(syncName, item.syncId, item)
+                        } else {
+                            // No sync API selected. Opening the title is still the only right
+                            // answer; doing nothing is what made this a dead tap.
+                            activity?.loadSearchResult(item)
                         }
                     },
                     onLongPress = { item ->
@@ -169,6 +174,19 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     onFindSomething = { activity?.navigate(R.id.navigation_search, Bundle()) },
                 )
             }
+        }
+
+        // One library on this screen: the MIRA one. The stock search bar, sort FAB, list selector,
+        // tab strip and grid are the legacy library, and leaving them in the tree is what gave the
+        // screen two sort controls that disagree and a grid sitting under the content.
+        if (shelf != null) {
+            listOf(
+                binding.searchBar,
+                binding.sortFab,
+                binding.libraryRandom,
+                binding.libraryTabLayout,
+                binding.viewpager,
+            ).forEach { it.visibility = View.GONE }
         }
 
         binding.libraryRoot.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)

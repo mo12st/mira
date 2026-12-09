@@ -252,10 +252,25 @@ object UIHelper {
                     // Navigate using navigation ID
                     val navHostFragment =
                         supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
-                    Log.i(tag, "Navigating to fragment: $navigationId")
-                    navHostFragment?.navController?.navigate(navigationId, args, navOptions)
+                    val navController = navHostFragment?.navController
+                    if (navController == null) {
+                        // The silent case: no controller to navigate, so the tap does nothing.
+                        Log.e(tag, "Navigation to destination $navigationId failed: no nav controller")
+                    } else {
+                        Log.i(tag, "Navigating to fragment: $navigationId")
+                        navController.navigate(navigationId, args, navOptions)
+                    }
                 }
             } catch (t: Throwable) {
+                // A swallowed navigation failure looks exactly like a dead button: the tap
+                // produces nothing and the user has no way to tell why. Name the destination and
+                // the reason so the next silent tap identifies itself.
+                Log.e(
+                    tag,
+                    "Navigation to destination $navigationId failed: " +
+                        "${t.javaClass.simpleName}: ${t.message}",
+                    t
+                )
                 logError(t)
             }
         }
