@@ -141,6 +141,14 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
         value = withContext(Dispatchers.Default) { mergeSections(state.sections) }
     }
     val anyMore = remember(state.sections) { state.sections.any { it.hasNext } }
+    // The chips are the kinds of title on screen, plus whatever is selected so a filter can
+    // always be undone, and the first few types before a search has run.
+    val chips = remember(merged, state.types, state.selectedTypes) {
+        val inResults = merged.mapNotNull { it.second.type }.toSet()
+        (inResults + state.selectedTypes).filter { it in state.types }
+            .ifEmpty { state.types.take(4) }
+            .sortedBy { it.ordinal }
+    }
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
             // Two columns: at this width a third one forces real titles onto two lines.
@@ -165,9 +173,9 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                 SearchField(state, actions)
             }
 
-            if (state.types.isNotEmpty()) {
+            if (chips.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    TypeChips(state, actions)
+                    TypeChips(state, chips, actions)
                 }
             }
 
@@ -326,7 +334,11 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
 // ---------- type chips ----------
 
 @Composable
-private fun TypeChips(state: MiraDiscoverState, actions: MiraDiscoverActions) {
+private fun TypeChips(
+    state: MiraDiscoverState,
+    types: List<TvType>,
+    actions: MiraDiscoverActions,
+) {
     // Chips wrap instead of scrolling. A scrolling row always cuts its last chip at the edge,
     // which reads as a broken chip rather than as "there is more to the side".
     FlowRow(
@@ -339,7 +351,7 @@ private fun TypeChips(state: MiraDiscoverState, actions: MiraDiscoverActions) {
             selected = state.selectedTypes.isEmpty(),
             onClick = { actions.onTypeToggle(null) }
         )
-        state.types.forEach { type ->
+        types.forEach { type ->
             Chip(
                 text = typeLabel(type),
                 selected = state.selectedTypes.contains(type),
