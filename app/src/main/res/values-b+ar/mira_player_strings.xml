@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MIRA player surface, Arabic. Same keys as values/mira_player_strings.xml.
+-->
+<resources>
+    <string name="mira_tracks_title">المسارات</string>
+    <string name="mira_tracks_audio">الصوت</string>
+    <string name="mira_tracks_subtitles">الترجمة</string>
+    <string name="mira_tracks_quality">الجودة</string>
+    <string name="mira_tracks_off">بدون ترجمة</string>
+    <string name="mira_tracks_search">بحث عن ترجمة</string>
+    <string name="mira_tracks_added">مضافة</string>
+    <string name="mira_tracks_empty">بيانات المسارات لسه بتوصل</string>
+    <string name="mira_tracks_track_number">مسار %1$d</string>
+    <string name="mira_tracks_channels">%1$s قنوات</string>
+    <string name="mira_tracks_offset">توقيت الترجمة</string>
+    <string name="mira_tracks_seconds">%1$s ث</string>
+    <string name="mira_tracks_forget">نسيان الاختيارات</string>
+    <string name="mira_tracks_auto">تلقائي</string>
+</resources>

@@ -99,6 +99,11 @@ import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen.launchSafe
+import com.lagradost.cloudstream3.ui.mira.player.MiraPlayerFlags
+import com.lagradost.cloudstream3.ui.mira.player.MiraTrackSegment
+import com.lagradost.cloudstream3.ui.mira.player.MiraTrackSheet
+import com.lagradost.cloudstream3.ui.mira.player.MiraTrackSheetActions
+import com.lagradost.cloudstream3.ui.mira.player.MiraTrackSheetState
 import com.lagradost.cloudstream3.ui.subtitles.SUBTITLE_AUTO_SELECT_KEY
 import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment
 import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment.Companion.getAutoSelectLanguageTagIETF
@@ -1405,7 +1410,57 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
     }
 
+    /**
+     * The MIRA track sheet, when the player surface flag is on.
+     *
+     * It is built from what the player already reports and nothing else: getVideoTracks() for the
+     * audio and video tracks, state.subtitles for every subtitle the source carries (embedded and
+     * external in one list), and the player itself for the current subtitle and its offset. No new
+     * player call was added for this screen.
+     *
+     * The player keeps playing while the sheet is open. It covers the bottom of the frame, not the
+     * whole screen, and pausing to look at a list is the kind of small delay this app is trying to
+     * stop doing.
+     */
+    private fun showMiraTrackSheet() {
+        val ctx = context ?: return
+        MiraTrackSheet.show(
+            context = ctx,
+            state = MiraTrackSheetState(
+                tracks = player.getVideoTracks(),
+                subtitles = viewModel.state.subtitles.toList(),
+                currentSubtitle = runCatching { player.getCurrentPreferredSubtitle() }.getOrNull(),
+                subtitleOffsetMs = runCatching { player.getSubtitleOffset() }.getOrDefault(0L),
+                openOn = MiraTrackSegment.Audio
+            ),
+            actions = MiraTrackSheetActions(
+                onAudio = { track ->
+                    player.setPreferredAudioTrack(track.language, track.id, track.formatIndex)
+                },
+                onSubtitle = { subtitle ->
+                    if (setSubtitles(subtitle, true)) {
+                        player.reloadPlayer(ctx)
+                    }
+                },
+                onQuality = { track ->
+                    if (track.id != null) player.setMaxVideoSize(id = track.id)
+                },
+                onOffset = { offset ->
+                    player.setSubtitleOffset(offset)
+                },
+                onSearchSubtitles = {
+                    openOnlineSubPicker(ctx, viewModel.state.generatorState?.response) {}
+                },
+                onForget = null
+            )
+        )
+    }
+
     override fun showTracksDialogue() {
+        if (MiraPlayerFlags.isPlayerSurfaceEnabled(context)) {
+            showMiraTrackSheet()
+            return
+        }
         try {
             //println("CURRENT SELECTED :$currentSelectedSubtitles of $currentSubs")
             context?.let { ctx ->

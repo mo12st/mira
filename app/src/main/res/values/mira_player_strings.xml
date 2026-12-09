@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MIRA player surface. Kept in its own file so it does not collide with the strings another
+    change is adding to strings.xml.
+-->
+<resources>
+    <string name="mira_tracks_title">Tracks</string>
+    <string name="mira_tracks_audio">Audio</string>
+    <string name="mira_tracks_subtitles">Subtitles</string>
+    <string name="mira_tracks_quality">Quality</string>
+    <string name="mira_tracks_off">No subtitles</string>
+    <string name="mira_tracks_search">Search for a subtitle</string>
+    <string name="mira_tracks_added">added</string>
+    <string name="mira_tracks_empty">Track data is still arriving</string>
+    <string name="mira_tracks_track_number">Track %1$d</string>
+    <string name="mira_tracks_channels">%1$s channels</string>
+    <string name="mira_tracks_offset">Subtitle timing</string>
+    <string name="mira_tracks_seconds">%1$s s</string>
+    <string name="mira_tracks_forget">Forget my choices</string>
+    <string name="mira_tracks_auto">Automatic</string>
+</resources>
