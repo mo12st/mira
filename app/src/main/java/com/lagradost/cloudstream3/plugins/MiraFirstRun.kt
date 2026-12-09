@@ -232,6 +232,12 @@ object MiraFirstRun {
                 val ok = download(plugin, repository.url)
                 if (ok) {
                     installed++
+                    // A plugin shows its own page from load(), and the install loads one every few
+                    // hundred milliseconds: closing them only at the end leaves the advert on the
+                    // screen for the whole run, which is what the last walk photographed.
+                    withContext(Dispatchers.Main) {
+                        MiraPluginPromoGuard.closeForeignDialogs(currentActivity())
+                    }
                     used = MiraPluginBudget.installedBytes(application)
                     prefs.edit()
                         .putStringSet(
