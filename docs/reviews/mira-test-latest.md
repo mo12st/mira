@@ -5,15 +5,17 @@ CI run 48201489484. Supersedes the previous note.
 
 ## What changed since the last note
 
-1. **The legacy pager releases its adapter.** `LibraryFragment.onBindingCreated`: after the
-   `ViewpagerAdapter` is assigned, `if (shelf != null) binding.viewpager.adapter = null`. Removing
-   the view stops layout and drawing; detaching the adapter releases the pager, the adapter and
-   the item views it held. The tab mediator is only ever constructed inside the `shelf == null`
-   branch, so on the phone it is never created.
-2. **One open at a time.** `LibraryFragment.openLibraryItem`: an in-flight flag, released on
-   `onResume` and by a 1500 ms fallback (`OPEN_IN_FLIGHT_MS`), and released immediately when there
-   is no activity to open on. A double tap can no longer stack two result screens, and a failed
-   tap cannot leave the library locked.
+1. **The legacy pager adapter is never built on the phone.** `LibraryFragment.onBindingCreated`:
+   the `ViewpagerAdapter` assignment is inside `if (shelf == null)`, so on the phone it is not
+   constructed at all rather than built and then detached. The tab mediator was already only
+   constructed in that branch.
+2. **One open at a time.** `LibraryFragment.openLibraryItem`: an in-flight flag. It is released on
+   `onResume`, which is when a successful open comes back, and immediately when there is no
+   activity to open on. A 10 s timer (`OPEN_IN_FLIGHT_BACKSTOP_MS`) exists only for a navigation
+   that never happens at all. The timer is deliberately far past the slowest open, because the
+   complaint this build answers is a tap that takes seconds: a short window would expire before
+   the destination arrived and let a second tap through, which is the duplicate this guard exists
+   to stop.
 3. **The sync route's invariant is written down** where the route is chosen, and the sync route is
    only taken when the item actually has a sync id.
 4. **QualityFilter runs off the frame thread.** `HomeFragment`: the filter call is wrapped in
@@ -27,6 +29,12 @@ CI run 48201489484. Supersedes the previous note.
 6. **Button and Meta keep their own styles.** `MiraTheme.kt`: `Button` is 16sp Medium (aliasing it
    to the list token made button labels read as body text), `Meta` stays at 12sp, the identity's
    floor, instead of the caption token's 13sp.
+
+## Known, on the list, not changed here
+
+`MiraTheme.kt` now has two colour sources in one file: `Button` and `Meta` read `MiraToken`, the
+older tiers still read `MiraColors`. That is the same two-token split already tracked as the
+token-collapse work; it is not resolved in this build.
 
 ## Answers to the six items
 
