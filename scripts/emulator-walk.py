@@ -121,9 +121,17 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
-    # Settings, so the extensions list and the repository MIRA seeds are on the record.
+    # Settings lives under You, not on the home screen: go there first, or the whole settings,
+    # keys and extensions block below is skipped and the run photographs nothing behind it.
+    width, height = screen_size()
     nodes = dump()
-    settings = find(nodes, "Settings", "الإعدادات")
+    you = find_tab(nodes, "you", height) or find_tab(nodes, "أنت", height)
+    if you is not None:
+        tap(you["cx"], you["cy"])
+        time.sleep(4)
+        shot("you")
+    nodes = dump()
+    settings = find(nodes, "الإعدادات", "Settings")
     if settings is not None:
         tap(settings["cx"], settings["cy"])
         time.sleep(5)
@@ -154,8 +162,7 @@ def main():
                 time.sleep(8)
                 shot("repository")
 
-    width, height = screen_size()
-    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
+    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "مكتبتي"),
                         ("you", "أنت")):
         nodes = dump()
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
@@ -172,7 +179,9 @@ def main():
         if tab == "search":
             # A query, so the walk photographs results and not only the empty screen.
             nodes = dump()
-            field = next((x for x in nodes if x["cy"] < height * 0.35), None)
+            # The field is the node that says what it is for. The highest node on this screen is
+            # the page title, and tapping that leaves the keyboard closed and the query untyped.
+            field = find(nodes, "بحث عن عنوان", "Search", "دور على")
             if field is not None:
                 tap(field["cx"], field["cy"])
                 time.sleep(2)
