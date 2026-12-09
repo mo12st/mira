@@ -9,13 +9,19 @@ adb shell wm density 420
 # Pre-grant what the app asks for at first run, so the walk does not stop on a system dialog.
 for p in POST_NOTIFICATIONS READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_VIDEO READ_MEDIA_IMAGES; do adb shell pm grant com.mira.app android.permission.$p; done
 adb shell pm grant com.mira.app android.permission.POST_NOTIFICATIONS 2>/dev/null
-adb shell am start -n com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
+adb shell pm list packages | grep mira > "$OUT/packages.txt" || true
+adb shell am start -W -n com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2 > "$OUT/launch.txt" 2>&1
 sleep 12
+adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/launch.txt" || true
+adb logcat -d -t 400 > "$OUT/logcat-launch.txt" || true
 adb exec-out screencap -p > "$OUT/01-launch.png"
 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/01-focus.txt"
 adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/01-ui.xml" || true
+# If the app is not in front, ask the launcher for it instead of tapping a home screen.
+if ! adb shell dumpsys window | grep -q 'com.mira.app'; then adb shell monkey -p com.mira.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
+adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # Tap through whatever is on screen: setup, intro, account picker. A screenshot after each tap.
-for i in 2 3 4 5 6 7 8; do adb shell input tap 540 1500; sleep 5; adb exec-out screencap -p > "$OUT/0$i-tap.png"; adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/01-focus.txt"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/0$i-ui.xml" || true; done
+for i in 3 4 5 6 7 8; do adb shell input tap 540 1500; sleep 5; adb exec-out screencap -p > "$OUT/0$i-tap.png"; adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/01-focus.txt"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/0$i-ui.xml" || true; done
 # The bottom bar: four tabs across 1080, at the bar's height.
 for i in 1 2 3 4; do x=$(( 135 + (i-1)*270 )); adb shell input tap $x 1820; sleep 6; adb exec-out screencap -p > "$OUT/1$i-tab.png"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1$i-ui.xml" || true; done
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
