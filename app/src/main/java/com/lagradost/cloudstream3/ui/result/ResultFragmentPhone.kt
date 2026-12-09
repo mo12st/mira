@@ -1504,7 +1504,10 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             }
         }
 
+        // The stock bar is removed, not hidden: hiding it left it on screen, because the trailer
+        // player shows it again when it leaves fullscreen. The MIRA page draws its own header.
         binding.resultTopBar.isGone = true
+        (binding.resultTopBar.parent as? ViewGroup)?.removeView(binding.resultTopBar)
         resultBinding?.resultScroll?.isVisible = false
         resultBinding?.resultLoading?.isVisible = false
         resultBinding?.resultLoadingError?.isVisible = false
