@@ -41,8 +41,20 @@ object AppFont {
         Font(Res.font.productsans_black, weight = FontWeight.W900, style = FontStyle.Normal),
         Font(Res.font.productsans_blackitalic, weight = FontWeight.W900, style = FontStyle.Italic))
 
+    /**
+     * The app hands its own faces in here.
+     *
+     * The identity's fonts live in the app module's Android resources, and this module cannot see
+     * them, so the app registers a typography at startup. Until it does, the stock face stays.
+     */
+    var typographyProvider: (@Composable () -> Typography)? = null
+
     private val defaultTypography = androidx.compose.material3.Typography()
     val typography @Composable get() =
+        typographyProvider?.invoke() ?: productSansTypography()
+
+    @Composable
+    private fun productSansTypography(): Typography =
         googleSans.let { fontFamily ->
             val lineHeight = 1.3.em
             Typography(

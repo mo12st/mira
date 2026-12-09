@@ -71,6 +71,11 @@ class CloudStreamApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        // Every Compose screen in the app takes its type from here, stock screens included, so
+        // this is the one line that stops the app drawing in Product Sans.
+        com.mira.shared.theme.AppFont.typographyProvider = {
+            com.lagradost.cloudstream3.ui.mira.MiraAppType.typography()
+        }
         // If we want to initialize Coil as early as possible, maybe when
         // loading an image or GIF in a splash screen activity.
         // buildImageLoader(applicationContext)
