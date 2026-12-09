@@ -75,7 +75,7 @@ fun MiraHistory(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onOpen(row.id) }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = MiraScale.s3),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(

@@ -296,7 +296,7 @@ private fun MiraSwitch(checked: Boolean) {
     ) {
         Box(
             modifier = Modifier
-                .padding(horizontal = 3.dp)
+                .padding(horizontal = MiraScale.s1)
                 .size(20.dp)
                 .clip(CircleShape)
                 .background(knob)

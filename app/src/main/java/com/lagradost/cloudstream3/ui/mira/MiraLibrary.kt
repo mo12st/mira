@@ -137,12 +137,12 @@ fun MiraLibrary(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 18.dp),
+                .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             MiraText(text = title, style = MiraType.Screen)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)) {
                 if (onDownloads != null) {
                     RoundIconButton(onClick = onDownloads, label = null) { tint ->
                         DownloadMark(tint)
@@ -157,7 +157,7 @@ fun MiraLibrary(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 14.dp, bottom = 12.dp),
+                    .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s4, bottom = MiraScale.s3),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MiraText(
@@ -173,7 +173,7 @@ fun MiraLibrary(
                         .clickable {
                             sort = if (sort == LibrarySort.RECENT) LibrarySort.TITLE else LibrarySort.RECENT
                         }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(horizontal = MiraScale.s3, vertical = MiraScale.s2)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         MiraText(
@@ -196,7 +196,7 @@ fun MiraLibrary(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable { cards = !cards }
-                        .padding(4.dp)
+                        .padding(MiraScale.s1)
                 ) {
                     if (cards) RowsMark(MiraToken.textSecondary) else GridMark(MiraToken.textSecondary)
                 }
@@ -242,8 +242,8 @@ private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s2),
+        horizontalArrangement = Arrangement.spacedBy(MiraScale.s4),
     ) {
         labels.forEach { (which, label) ->
             val active = which == tab
@@ -258,7 +258,7 @@ private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
                     style = MiraType.Body,
                     color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
                     fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                    modifier = Modifier.padding(bottom = 9.dp),
+                    modifier = Modifier.padding(bottom = MiraScale.s2),
                 )
                 Box(
                     modifier = Modifier
@@ -287,8 +287,8 @@ private fun Grid(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MiraSpace.Screen, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = MiraSpace.Screen, vertical = MiraScale.s2),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
             ) {
                 row.forEach { item ->
                     Box(modifier = Modifier.weight(1f)) {
@@ -334,7 +334,7 @@ private fun LibraryCard(
                     fraction = done.toFloat() / total.toFloat(),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 10.dp, vertical = 10.dp)
+                        .padding(horizontal = MiraScale.s3, vertical = MiraScale.s3)
                 )
             }
         }
@@ -352,7 +352,7 @@ private fun CardList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 4.dp, bottom = MiraSpace.Bottom),
+        contentPadding = PaddingValues(top = MiraScale.s1, bottom = MiraSpace.Bottom),
     ) {
         items(items, key = { it.syncId }) { item ->
             val total = item.episodesTotal ?: 0
@@ -364,7 +364,7 @@ private fun CardList(
                         onClick = { onOpen(item) },
                         onLongClick = { onLongPress(item) },
                     )
-                    .padding(horizontal = MiraSpace.Screen, vertical = 8.dp),
+                    .padding(horizontal = MiraSpace.Screen, vertical = MiraScale.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -383,7 +383,7 @@ private fun CardList(
                             fraction = done.toFloat() / total.toFloat(),
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .padding(horizontal = 8.dp, vertical = 8.dp)
+                                .padding(horizontal = MiraScale.s2, vertical = MiraScale.s2)
                         )
                     }
                 }
@@ -404,7 +404,7 @@ private fun CardList(
                             text = meta,
                             style = MiraType.Meta,
                             color = MiraToken.textSecondary,
-                            modifier = Modifier.padding(top = 4.dp),
+                            modifier = Modifier.padding(top = MiraScale.s1),
                         )
                     }
                 }
@@ -432,17 +432,17 @@ private fun libraryMeta(item: SyncAPI.LibraryItem): String {
 private fun Collections(sections: List<MiraLibrarySection>) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 14.dp, bottom = MiraSpace.Bottom),
+        contentPadding = PaddingValues(top = MiraScale.s4, bottom = MiraSpace.Bottom),
     ) {
         items(sections) { section ->
             MiraSectionHeader(title = section.title, trailing = section.count)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MiraSpace.Screen, vertical = 6.dp)
+                    .padding(horizontal = MiraSpace.Screen, vertical = MiraScale.s2)
             ) {
                 section.items.take(Columns).chunked(Columns).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                         row.forEach { item ->
                             Box(modifier = Modifier.weight(1f)) {
                                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -472,7 +472,7 @@ private fun Message(title: String?, body: String?, action: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = MiraScale.s5)
             .padding(top = 44.dp),
         horizontalAlignment = Alignment.Start,
     ) {
@@ -497,7 +497,7 @@ private fun Message(title: String?, body: String?, action: (() -> Unit)?) {
             MiraText(
                 text = title,
                 style = MiraType.HeroSmall,
-                modifier = Modifier.padding(top = 20.dp)
+                modifier = Modifier.padding(top = MiraScale.s5)
             )
         }
         if (!body.isNullOrBlank()) {
@@ -505,14 +505,14 @@ private fun Message(title: String?, body: String?, action: (() -> Unit)?) {
                 text = body,
                 style = MiraType.Body,
                 color = MiraToken.textSecondary,
-                modifier = Modifier.padding(top = 10.dp)
+                modifier = Modifier.padding(top = MiraScale.s3)
             )
         }
         if (action != null) {
             MiraPillButton(
                 text = stringResource(R.string.mira_library_empty_action),
                 onClick = action,
-                modifier = Modifier.padding(top = 18.dp),
+                modifier = Modifier.padding(top = MiraScale.s4),
             )
         }
     }
@@ -524,8 +524,8 @@ private fun Loading() {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MiraSpace.Screen)) {
         repeat(2) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = MiraScale.s2),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
             ) {
                 repeat(Columns) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -538,7 +538,7 @@ private fun Loading() {
                         )
                         Box(
                             modifier = Modifier
-                                .padding(top = 10.dp)
+                                .padding(top = MiraScale.s3)
                                 .fillMaxWidth(0.8f)
                                 .height(12.dp)
                                 .clip(MiraShape.Pill)

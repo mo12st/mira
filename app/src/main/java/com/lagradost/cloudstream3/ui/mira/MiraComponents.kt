@@ -107,7 +107,7 @@ fun MiraSectionHeader(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
                 top = MiraSpace.Block,
-                bottom = 12.dp
+                bottom = MiraScale.s3
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
@@ -124,7 +124,7 @@ fun MiraSectionHeader(
                 text = trailing,
                 style = MiraType.Meta,
                 modifier = Modifier
-                    .padding(start = 12.dp)
+                    .padding(start = MiraScale.s3)
                     .then(
                         if (onTrailingClick != null) {
                             Modifier.clickable(onClick = onTrailingClick)
@@ -140,7 +140,7 @@ fun MiraSectionHeader(
 /** Title under artwork, with an optional second line. */
 @Composable
 fun MiraPosterTitle(text: String, sub: String? = null) {
-    Column(modifier = Modifier.padding(top = 8.dp)) {
+    Column(modifier = Modifier.padding(top = MiraScale.s2)) {
         MiraText(
             text = text,
             style = MiraType.PosterTitle,

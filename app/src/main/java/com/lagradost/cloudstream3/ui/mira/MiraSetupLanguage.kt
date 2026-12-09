@@ -59,7 +59,7 @@ fun MiraSetupLanguage(
         modifier = Modifier
             .fillMaxSize()
             .background(MiraColors.Obsidian)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = MiraScale.s5),
     ) {
         Spacer(Modifier.height(24.dp))
         MiraText(
@@ -79,7 +79,7 @@ fun MiraSetupLanguage(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MiraColors.Graphite, MiraShape.Pill)
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = MiraScale.s4, vertical = MiraScale.s4),
         ) {
             if (query.isEmpty()) {
                 MiraText(
@@ -113,16 +113,16 @@ fun MiraSetupLanguage(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp),
+                .padding(vertical = MiraScale.s4),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
         ) {
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .background(MiraColors.Red, MiraShape.Pill)
                     .clickable { onNext() }
-                    .padding(vertical = 16.dp),
+                    .padding(vertical = MiraScale.s4),
                 contentAlignment = Alignment.Center,
             ) {
                 MiraText(
@@ -135,7 +135,7 @@ fun MiraSetupLanguage(
                 modifier = Modifier
                     .background(MiraColors.Graphite, MiraShape.Pill)
                     .clickable { onSkip() }
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = MiraScale.s5, vertical = MiraScale.s4),
                 contentAlignment = Alignment.Center,
             ) {
                 MiraText(
@@ -154,7 +154,7 @@ private fun LanguageRow(name: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(vertical = 14.dp),
+            .padding(vertical = MiraScale.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MiraText(
@@ -168,7 +168,7 @@ private fun LanguageRow(name: String, selected: Boolean, onClick: () -> Unit) {
                 painter = painterResource(R.drawable.ic_set_check),
                 contentDescription = null,
                 tint = MiraColors.Ivory,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = MiraScale.s2),
             )
         }
     }

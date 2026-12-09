@@ -55,7 +55,7 @@ fun MiraSetupMedia(
         modifier = Modifier
             .fillMaxSize()
             .background(MiraColors.Obsidian)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = MiraScale.s5),
     ) {
         Spacer(Modifier.height(24.dp))
         MiraText(
@@ -77,7 +77,7 @@ fun MiraSetupMedia(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggle(option.id) }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = MiraScale.s3),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -116,16 +116,16 @@ fun MiraSetupMedia(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 16.dp),
+                .padding(vertical = MiraScale.s4),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
         ) {
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .background(MiraColors.Red, MiraShape.Pill)
                     .clickable { onNext() }
-                    .padding(vertical = 16.dp),
+                    .padding(vertical = MiraScale.s4),
                 contentAlignment = Alignment.Center,
             ) {
                 MiraText(
@@ -138,7 +138,7 @@ fun MiraSetupMedia(
                 modifier = Modifier
                     .background(MiraColors.Graphite, MiraShape.Pill)
                     .clickable { onBack() }
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                    .padding(horizontal = MiraScale.s5, vertical = MiraScale.s4),
                 contentAlignment = Alignment.Center,
             ) {
                 MiraText(

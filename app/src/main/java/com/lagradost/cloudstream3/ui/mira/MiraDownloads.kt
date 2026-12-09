@@ -98,8 +98,8 @@ fun MiraDownloads(
                 .padding(
                     start = MiraSpace.Screen,
                     end = MiraSpace.Screen,
-                    top = 18.dp,
-                    bottom = 10.dp
+                    top = MiraScale.s4,
+                    bottom = MiraScale.s3
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,8 +118,8 @@ fun MiraDownloads(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MiraSpace.Screen, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = MiraSpace.Screen, vertical = MiraScale.s2),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MiraPillButton(
@@ -140,7 +140,7 @@ fun MiraDownloads(
                     modifier = Modifier
                         .clip(MiraShape.Pill)
                         .clickable(onClick = onCancelSelection)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = MiraScale.s3, vertical = MiraScale.s2)
                 )
             }
         }
@@ -150,7 +150,7 @@ fun MiraDownloads(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 6.dp, bottom = MiraSpace.Bottom),
+                contentPadding = PaddingValues(top = MiraScale.s2, bottom = MiraSpace.Bottom),
             ) {
                 if (active.isNotEmpty()) {
                     item(key = "active-head") {
@@ -175,7 +175,7 @@ fun MiraDownloads(
                         MiraSectionHeader(
                             title = stringResource(R.string.mira_downloads_section_failed),
                             trailing = failed.size.toString(),
-                            modifier = Modifier.padding(top = if (active.isEmpty()) 0.dp else 14.dp),
+                            modifier = Modifier.padding(top = if (active.isEmpty()) 0.dp else MiraScale.s4),
                         )
                     }
                     items(failed, key = { it.id }) { row ->
@@ -194,7 +194,7 @@ fun MiraDownloads(
                         MiraSectionHeader(
                             title = stringResource(R.string.mira_downloads_section_done),
                             modifier = Modifier.padding(
-                                top = if (active.isEmpty() && failed.isEmpty()) 0.dp else 14.dp
+                                top = if (active.isEmpty() && failed.isEmpty()) 0.dp else MiraScale.s4
                             ),
                         )
                     }
@@ -232,7 +232,7 @@ private fun DownloadRow(
                 onClick = { if (selecting) onToggle() else onOpen() },
                 onLongClick = onToggle,
             )
-            .padding(horizontal = MiraSpace.Screen, vertical = 10.dp),
+            .padding(horizontal = MiraSpace.Screen, vertical = MiraScale.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (row.failed) {
@@ -302,7 +302,7 @@ private fun Empty(emptyTitle: String, emptyBody: String, action: (() -> Unit)?) 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = MiraScale.s5)
             .padding(top = 34.dp),
         horizontalAlignment = Alignment.Start,
     ) {
@@ -346,19 +346,19 @@ private fun Empty(emptyTitle: String, emptyBody: String, action: (() -> Unit)?) 
         MiraText(
             text = emptyTitle,
             style = MiraType.HeroSmall,
-            modifier = Modifier.padding(top = 20.dp)
+            modifier = Modifier.padding(top = MiraScale.s5)
         )
         MiraText(
             text = emptyBody,
             style = MiraType.Body,
             color = MiraToken.textSecondary,
-            modifier = Modifier.padding(top = 10.dp)
+            modifier = Modifier.padding(top = MiraScale.s3)
         )
         if (action != null) {
             MiraPillButton(
                 text = stringResource(R.string.mira_downloads_empty_action),
                 onClick = action,
-                modifier = Modifier.padding(top = 18.dp),
+                modifier = Modifier.padding(top = MiraScale.s4),
             )
         }
     }

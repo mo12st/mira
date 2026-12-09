@@ -134,11 +134,11 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
             contentPadding = PaddingValues(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
-                top = 12.dp,
+                top = MiraScale.s3,
                 bottom = MiraSpace.Bottom,
             ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
+            verticalArrangement = Arrangement.spacedBy(MiraScale.s4),
             modifier = Modifier.fillMaxSize(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -211,7 +211,7 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                     if (section.hasNext) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Box(
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s1),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 MiraPillButton(
@@ -246,7 +246,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
             .clip(MiraShape.Pill)
             .background(Graphite)
             .border(1.dp, Line, MiraShape.Pill)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = MiraScale.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -312,7 +312,7 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
 private fun TypeChips(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
     ) {
         Chip(
             text = stringResource(R.string.mira_discover_chip_all),
@@ -337,7 +337,7 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Ivory else Graphite)
             .border(1.dp, if (selected) Ivory else Line, MiraShape.Pill)
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 9.dp)
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s2)
     ) {
         MiraText(
             text = text,
@@ -359,7 +359,7 @@ private fun typeLabel(type: TvType): String = when (type) {
 
 @Composable
 private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s2)) {
         MiraSectionHeader(
             title = stringResource(R.string.mira_discover_recent),
             trailing = stringResource(R.string.mira_discover_clear),
@@ -372,7 +372,7 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                     .fillMaxWidth()
                     .clip(MiraShape.Card)
                     .clickable { actions.onHistoryOpen(item) }
-                    .padding(horizontal = 4.dp, vertical = 12.dp),
+                    .padding(horizontal = MiraScale.s1, vertical = MiraScale.s3),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -402,7 +402,7 @@ private fun History(state: MiraDiscoverState, actions: MiraDiscoverActions) {
 
 @Composable
 private fun IdleEmpty(actions: MiraDiscoverActions) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s5)) {
         MiraText(
             stringResource(R.string.mira_discover_empty_title),
             style = MiraType.Section
@@ -426,7 +426,7 @@ private fun IdleEmpty(actions: MiraDiscoverActions) {
 @Composable
 private fun SectionHead(section: MiraSearchSection) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s3),
         verticalAlignment = Alignment.Bottom,
     ) {
         MiraText(section.name, style = MiraType.Section, modifier = Modifier.weight(1f))
@@ -453,7 +453,7 @@ private fun ResultRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .clickable { onOpen() }
-            .padding(vertical = 7.dp),
+            .padding(vertical = MiraScale.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MiraPoster(
@@ -513,7 +513,7 @@ private fun PlayCircle(onClick: () -> Unit) {
 @Composable
 private fun LoadingRow() {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = MiraScale.s5),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator(
@@ -528,7 +528,7 @@ private fun LoadingRow() {
 
 @Composable
 private fun NoResults(state: MiraDiscoverState, actions: MiraDiscoverActions) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s5)) {
         MiraText(
             stringResource(R.string.mira_discover_no_results_title, state.query),
             style = MiraType.Section
@@ -548,14 +548,14 @@ private fun NoResults(state: MiraDiscoverState, actions: MiraDiscoverActions) {
 
 @Composable
 private fun Suggestions(state: MiraDiscoverState, actions: MiraDiscoverActions) {
-    Column(modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = MiraScale.s2)) {
         state.suggestions.forEach { suggestion ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MiraShape.Card)
                     .clickable { actions.onSuggestion(suggestion) }
-                    .padding(horizontal = 4.dp, vertical = 12.dp),
+                    .padding(horizontal = MiraScale.s1, vertical = MiraScale.s3),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -600,7 +600,7 @@ private fun FilterPanel(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
             ) {
                 state.types.forEach { type ->
                     Chip(
@@ -641,7 +641,7 @@ private fun ProviderRow(name: String, selected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(MiraShape.Card)
             .clickable { onClick() }
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = MiraScale.s3, horizontal = MiraScale.s1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

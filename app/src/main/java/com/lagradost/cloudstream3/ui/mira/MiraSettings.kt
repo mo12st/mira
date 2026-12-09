@@ -76,7 +76,7 @@ fun MiraSettings(
             .fillMaxSize()
             .background(MiraColors.Obsidian)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = MiraScale.s4),
         verticalArrangement = Arrangement.spacedBy(MiraSpace.CardGap),
     ) {
         Spacer(Modifier.height(18.dp))
@@ -130,7 +130,7 @@ private fun AppearanceCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(MiraColors.Graphite, MiraShape.Card)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s1),
     ) {
         SettingRow(
             title = stringResource(R.string.settings_layout_title),
@@ -188,7 +188,7 @@ private fun LanguageCard(languageTag: String, onLanguage: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MiraColors.Graphite, MiraShape.Card)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s1),
     ) {
         SettingRow(
             title = stringResource(R.string.settings_language_title),
@@ -224,7 +224,7 @@ private fun ContentFilterCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(MiraColors.Graphite, MiraShape.Card)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s1),
     ) {
         SettingRow(
             title = stringResource(R.string.settings_filter_title),
@@ -245,7 +245,7 @@ private fun ContentFilterCard(
         if (enabled) {
             Divider()
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = MiraScale.s3),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(modifier = Modifier.weight(1f)) {
@@ -279,12 +279,12 @@ private fun ContentFilterCard(
                     text = stringResource(R.string.settings_filter_empty),
                     style = MiraType.Label,
                     color = MiraColors.Muted,
-                    modifier = Modifier.padding(bottom = 12.dp),
+                    modifier = Modifier.padding(bottom = MiraScale.s3),
                 )
             } else {
                 words.forEach { word ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = MiraScale.s2),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MiraText(
@@ -315,7 +315,7 @@ private fun GroupCard(group: MiraSettingGroup) {
             .fillMaxWidth()
             .background(MiraColors.Graphite, MiraShape.Card)
             .clickable { group.onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -354,7 +354,7 @@ private fun SettingRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(vertical = MiraScale.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -391,7 +391,7 @@ private fun Segmented(
     Row(
         modifier = Modifier
             .background(MiraColors.Obsidian, MiraShape.Pill)
-            .padding(3.dp),
+            .padding(MiraScale.s1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEachIndexed { index, label ->
@@ -403,7 +403,7 @@ private fun Segmented(
                         MiraShape.Pill,
                     )
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    .padding(horizontal = MiraScale.s3, vertical = 5.dp),
             ) {
                 MiraText(
                     text = label,

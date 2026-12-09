@@ -118,21 +118,21 @@ fun MiraProfile(
 
             if (stats.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                     stats.forEach { stat ->
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(MiraShape.Card)
                                 .background(MiraColors.Graphite)
-                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                                .padding(horizontal = MiraScale.s3, vertical = MiraScale.s4),
                         ) {
                             MiraText(text = stat.value, style = MiraType.Section)
                             MiraText(
                                 text = stat.label,
                                 style = MiraType.Meta,
                                 color = MiraToken.textSecondary,
-                                modifier = Modifier.padding(top = 4.dp),
+                                modifier = Modifier.padding(top = MiraScale.s1),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -152,7 +152,7 @@ fun MiraProfile(
                     start = MiraSpace.Screen,
                     end = MiraSpace.Screen,
                     top = 22.dp,
-                    bottom = 10.dp
+                    bottom = MiraScale.s3
                 ),
             )
             Row(
@@ -184,7 +184,7 @@ fun MiraProfile(
                         text = stringResource(R.string.mira_you_continue_meta),
                         style = MiraType.Meta,
                         color = MiraToken.textSecondary,
-                        modifier = Modifier.padding(top = 3.dp),
+                        modifier = Modifier.padding(top = MiraScale.s1),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -206,7 +206,7 @@ fun MiraProfile(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClick = row.onClick)
-                        .padding(vertical = 16.dp),
+                        .padding(vertical = MiraScale.s4),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MiraText(

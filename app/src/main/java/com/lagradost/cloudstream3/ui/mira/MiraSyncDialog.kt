@@ -89,7 +89,7 @@ fun MiraSyncDialog(onDismiss: () -> Unit) {
                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                     .background(MiraToken.bgSurface)
                     .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                    .padding(horizontal = MiraScale.s5, vertical = MiraScale.s4),
             ) {
                 Box(
                     modifier = Modifier
@@ -209,7 +209,7 @@ fun MiraSyncDialog(onDismiss: () -> Unit) {
                         .align(Alignment.CenterHorizontally)
                         .clip(MiraShape.Pill)
                         .clickable(onClick = onDismiss)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = MiraScale.s4, vertical = MiraScale.s3),
                 )
             }
         }

@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.lagradost.cloudstream3.ui.mira.MiraScale
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
@@ -193,7 +194,7 @@ private fun HomeHeader(actions: HomeComposeActions) {
             .padding(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
-                top = 10.dp,
+                top = MiraScale.s3,
                 bottom = 2.dp
             ),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -244,7 +245,7 @@ private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 14.dp)
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s4)
     ) {
         Box(
             modifier = Modifier
@@ -266,8 +267,8 @@ private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                    .padding(MiraScale.s4),
+                verticalArrangement = Arrangement.spacedBy(MiraScale.s1)
             ) {
                 MiraText(
                     text = (if (episode != null) {
@@ -291,7 +292,7 @@ private fun ContinueCard(item: SearchResponse, onOpen: () -> Unit) {
                 )
             }
         }
-        MiraProgressBar(fraction = fraction, modifier = Modifier.padding(top = 8.dp))
+        MiraProgressBar(fraction = fraction, modifier = Modifier.padding(top = MiraScale.s2))
     }
 }
 
@@ -345,7 +346,7 @@ private fun HomeSkeleton() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = MiraSpace.Screen, end = MiraSpace.Screen),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s5)
     ) {
         Box(
             modifier = Modifier
@@ -355,7 +356,7 @@ private fun HomeSkeleton() {
                 .background(Graphite)
         )
         repeat(2) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                 Box(
                     modifier = Modifier
                         .width(120.dp)
@@ -363,7 +364,7 @@ private fun HomeSkeleton() {
                         .clip(MiraShape.Card)
                         .background(Graphite)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                     repeat(3) {
                         Box(
                             modifier = Modifier
@@ -385,8 +386,8 @@ private fun HomeError(actions: HomeComposeActions) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s7),
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
     ) {
         MiraText(
             text = stringResource(R.string.home_error_title),
@@ -396,7 +397,7 @@ private fun HomeError(actions: HomeComposeActions) {
             text = stringResource(R.string.home_error_body),
             style = MiraType.Body
         )
-        Box(modifier = Modifier.padding(top = 10.dp)) {
+        Box(modifier = Modifier.padding(top = MiraScale.s3)) {
             MiraPillButton(
                 text = stringResource(R.string.home_error_retry),
                 onClick = actions.onReload
@@ -411,8 +412,8 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s7),
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
     ) {
         MiraText(
             text = if (noSource) {
@@ -430,7 +431,7 @@ private fun HomeEmpty(state: HomeComposeState, actions: HomeComposeActions) {
             },
             style = MiraType.Body
         )
-        Box(modifier = Modifier.padding(top = 10.dp)) {
+        Box(modifier = Modifier.padding(top = MiraScale.s3)) {
             MiraPillButton(
                 text = if (noSource) {
                     stringResource(R.string.home_empty_add_source)
@@ -461,8 +462,8 @@ private fun HeroPoster(
             .padding(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
-                top = 6.dp,
-                bottom = 6.dp
+                top = MiraScale.s2,
+                bottom = MiraScale.s2
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -518,7 +519,7 @@ private fun HeroAction(icon: HeroIcon, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .clip(MiraShape.Pill)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = MiraScale.s3, vertical = MiraScale.s2),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Canvas(modifier = Modifier.size(24.dp)) {
@@ -692,12 +693,12 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 110.dp),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = BottomSpace),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = MiraScale.s4, end = MiraScale.s4, top = MiraScale.s3, bottom = BottomSpace),
+        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s4)) {
                 MiraText(
                     text = stringResource(R.string.home_layout_discover),
                     color = Ivory,
@@ -712,7 +713,7 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
                 )
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
                 ) {
                     GridFilter.entries.forEach { option ->
                         val selected = option == filter
@@ -723,7 +724,7 @@ private fun GridHome(state: HomeComposeState, actions: HomeComposeActions) {
                                 .background(if (selected) Ivory else Color.Transparent)
                                 .border(1.dp, if (selected) Ivory else Line, RoundedCornerShape(50))
                                 .clickable { filter = option }
-                                .padding(horizontal = 14.dp),
+                                .padding(horizontal = MiraScale.s4),
                             contentAlignment = Alignment.Center
                         ) {
                             MiraText(
@@ -776,7 +777,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSubmit
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(Graphite)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = MiraScale.s4),
         contentAlignment = Alignment.CenterStart
     ) {
         BasicTextField(
@@ -817,7 +818,7 @@ private fun ShelvesHome(state: HomeComposeState, actions: HomeComposeActions) {
                 color = Muted,
                 fontFamily = TextFont,
                 fontSize = 16.sp,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                modifier = Modifier.padding(start = MiraScale.s4, end = MiraScale.s4, top = MiraScale.s4)
             )
         }
         if (state.resume.isNotEmpty()) {
@@ -829,8 +830,8 @@ private fun ShelvesHome(state: HomeComposeState, actions: HomeComposeActions) {
             }
             item {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(horizontal = MiraScale.s4),
+                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
                 ) {
                     items(state.resume) { item ->
                         ResumeCard(item, onClick = { actions.onOpen(item) })
@@ -844,8 +845,8 @@ private fun ShelvesHome(state: HomeComposeState, actions: HomeComposeActions) {
                 onSeeAll = section.source?.let { { actions.onSeeAll(section) } }
             )
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = MiraScale.s4),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
             ) {
                 items(section.items) { item ->
                     Column(
