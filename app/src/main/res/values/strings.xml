@@ -1064,4 +1064,5 @@
     <string name="mira_repo_install_confirm">Install</string>
     <string name="mira_repo_update_all">Update all</string>
     <string name="mira_repo_update_all_body">Download the newest copy of the extensions from this repository that are already installed.</string>
+    <string name="mira_bootstrap_progress" formatted="true">Preparing extensions… %1$d of %2$d</string>
 </resources>

@@ -113,6 +113,9 @@ fun MiraSetupMedia(
             }
         }
 
+        // The background provider install says where it is, and nothing else.
+        MiraBootstrapLine()
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()

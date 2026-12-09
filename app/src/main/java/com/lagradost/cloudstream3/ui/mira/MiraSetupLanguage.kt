@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,12 +36,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.mira.app.R
+import com.lagradost.cloudstream3.plugins.MiraPluginBootstrap
 
 /**
  * First-run language step: one searchable list, Arabic at the top and already chosen, and a real
  * choice the moment a row is tapped. The flags stay because they are the fastest way to find a
  * language you read, but the name leads and the row is a full-width target.
  */
+/** The first run's provider line: where the background install is, or nothing at all. */
+@Composable
+fun MiraBootstrapLine() {
+    val progress by MiraPluginBootstrap.progress.collectAsState()
+    val line = progress ?: return
+    MiraText(
+        text = stringResource(R.string.mira_bootstrap_progress, line.done, line.total),
+        style = MiraType.Meta,
+        color = MiraColors.Ivory,
+        modifier = Modifier.padding(bottom = MiraScale.s2),
+    )
+}
+
 @Composable
 fun MiraSetupLanguage(
     languages: List<Pair<String, String>>,
@@ -109,6 +124,10 @@ fun MiraSetupLanguage(
                 )
             }
         }
+
+        // The providers a first run installs land in the background. The line says where that run
+        // is and nothing else: no dialog, no button to press, and the setup goes on under it.
+        MiraBootstrapLine()
 
         Row(
             modifier = Modifier

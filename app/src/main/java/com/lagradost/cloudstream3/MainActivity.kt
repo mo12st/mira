@@ -2185,14 +2185,23 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
             // Then the plugins, once, so a fresh install can search before the user opens
             // Settings. A failed install leaves the flag unset and the next launch retries.
-            if (prefs.getBoolean("plugins_seeded", false)) return@launch
-            val installed = runCatching {
-                MiraPluginBootstrap.installDefaults(this@MainActivity, repo)
-            }.getOrDefault(0)
-            Log.i("MiraBootstrap", "first run installed $installed plugins")
-            if (installed > 0) {
-                runCatching { prefs.edit().putBoolean("plugins_seeded", true).apply() }
+            if (!prefs.getBoolean("plugins_seeded", false)) {
+                val installed = runCatching {
+                    MiraPluginBootstrap.installDefaults(this@MainActivity, repo)
+                }.getOrDefault(0)
+                Log.i("MiraBootstrap", "first run installed $installed plugins")
+                if (installed > 0) {
+                    runCatching { prefs.edit().putBoolean("plugins_seeded", true).apply() }
+                }
             }
+
+            // Then the providers themselves, so the first search has something to search instead
+            // of an empty box and a button to press. This runs on every launch until the set is
+            // complete: a provider that failed last time is the only thing downloaded now.
+            val starters = runCatching {
+                MiraPluginBootstrap.installStarterProviders(this@MainActivity)
+            }.getOrDefault(0)
+            Log.i("MiraBootstrap", "first run installed $starters starter providers")
         }
     }
 
