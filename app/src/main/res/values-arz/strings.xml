@@ -236,4 +236,8 @@
     <string name="mira_bootstrap_progress" formatted="true">بيجهّز الإضافات… %1$d إضافة · %2$d من 20 ميجا</string>
     <string name="mira_plugins_budget" formatted="true">%1$d إضافة · %2$d من %3$d ميجا</string>
     <string name="mira_plugins_cap_skipped" formatted="true">%1$d إضافة مكانتش هتاخد مكان تحت حد الـ20 ميجا، ومحتاجين حوالي %2$d ميجا زيادة.</string>
+    <string name="title_home">الرئيسية</string>
+    <string name="title_search">بحث</string>
+    <string name="title_library_tab">مكتبتي</string>
+    <string name="title_you">أنت</string>
 </resources>
