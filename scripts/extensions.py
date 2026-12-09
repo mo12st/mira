@@ -98,6 +98,9 @@ def main():
     nodes = dump()
     settings = find(nodes, "الإعدادات", "Settings")
     if settings is None:
+        # Settings is behind the You tab on this screen, and the walk usually ends on search.
+        pass
+    if settings is None:
         # The settings row lives behind the You tab.
         width, height = 1920, 1080
         m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size").stdout or "")

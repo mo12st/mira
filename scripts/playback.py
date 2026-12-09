@@ -165,8 +165,14 @@ def open_a_stream():
     go_search("avatar")
     shot("results")
     nodes = dump()
+    # A category chip ("مسلسلات", "أفلام", "Live") is not a result: it was tapped first and left
+    # the walk on the search screen for all four frames.
+    chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
+             "أنت", "اكتشف")
     cards = [n for n in nodes
-             if height * 0.25 < n["cy"] < height * 0.9 and len(bare(n["text"]).strip()) > 6]
+             if height * 0.25 < n["cy"] < height * 0.9
+             and len(bare(n["text"]).strip()) > 10
+             and bare(n["text"]).strip().lower() not in chips]
     if not cards:
         SAID.append("results: no card to open")
         return False
