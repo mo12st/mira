@@ -5,8 +5,14 @@ set -x
 OUT="${1:-shots}"
 mkdir -p "$OUT"
 adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
-# The emulator comes up 640x1280 whatever wm size says, so every coordinate below is for that.
+# The emulator comes up at a different size run to run, so every tap is computed from what it is.
 adb shell wm size > "$OUT/screen.txt" 2>&1
+SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
+W=$(echo "$SIZE" | cut -dx -f1)
+H=$(echo "$SIZE" | cut -dx -f2)
+echo "screen $W x $H" >> "$OUT/screen.txt"
+BTN_X=$(( W / 2 )); BTN_Y=$(( H * 78 / 100 ))
+TAB_Y=$(( H - 60 ))
 # Pre-grant what the app asks for at first run, so the walk does not stop on a system dialog.
 for p in POST_NOTIFICATIONS READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_VIDEO READ_MEDIA_IMAGES; do adb shell pm grant com.mira.app android.permission.$p; done
 adb shell pm grant com.mira.app android.permission.POST_NOTIFICATIONS 2>/dev/null
@@ -22,7 +28,7 @@ adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/u
 if ! adb shell dumpsys window | grep -q 'com.mira.app'; then adb shell monkey -p com.mira.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
 adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # Tap through whatever is on screen: setup, intro, account picker. A screenshot after each tap.
-for i in 3 4 5 6 7 8; do adb shell input tap 320 1000; sleep 5; adb exec-out screencap -p > "$OUT/0$i-tap.png"; adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/01-focus.txt"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/0$i-ui.xml" || true; done
+for i in 3 4 5 6 7 8; do adb shell input tap $BTN_X $BTN_Y; sleep 5; adb exec-out screencap -p > "$OUT/0$i-tap.png"; adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/01-focus.txt"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/0$i-ui.xml" || true; done
 # The bottom bar: four tabs across 1080, at the bar's height.
-for i in 1 2 3 4; do x=$(( 80 + (i-1)*160 )); adb shell input tap $x 1200; sleep 6; adb exec-out screencap -p > "$OUT/1$i-tab.png"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1$i-ui.xml" || true; done
+for i in 1 2 3 4; do x=$(( W * (2*i-1) / 8 )); adb shell input tap $x $TAB_Y; sleep 6; adb exec-out screencap -p > "$OUT/1$i-tab.png"; adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/1$i-ui.xml" || true; done
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
