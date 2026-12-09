@@ -9,6 +9,7 @@ package com.lagradost.cloudstream3.ui.mira
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,6 +70,15 @@ fun MiraSetupLanguage(
     onSkip: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    // The language filter is the first text field on the screen, so Android gave it focus and
+    // raised the keyboard over the Next button before the user asked for either. The screen takes
+    // focus itself instead, and the field only opens the keyboard when it is tapped.
+    val rootFocus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        runCatching { rootFocus.requestFocus() }
+        keyboard?.hide()
+    }
     val filtered = remember(query, languages) {
         if (query.isBlank()) languages
         else languages.filter { it.first.contains(query, ignoreCase = true) || it.second == query }
@@ -74,6 +88,8 @@ fun MiraSetupLanguage(
         modifier = Modifier
             .fillMaxSize()
             .background(MiraColors.Obsidian)
+            .focusRequester(rootFocus)
+            .focusable()
             .padding(horizontal = MiraScale.s5),
     ) {
         Spacer(Modifier.height(24.dp))
@@ -140,7 +156,10 @@ fun MiraSetupLanguage(
                 modifier = Modifier
                     .weight(1f)
                     .background(MiraColors.Red, MiraShape.Pill)
-                    .clickable { onNext() }
+                    .clickable {
+                        keyboard?.hide()
+                        onNext()
+                    }
                     .padding(vertical = MiraScale.s4),
                 contentAlignment = Alignment.Center,
             ) {
