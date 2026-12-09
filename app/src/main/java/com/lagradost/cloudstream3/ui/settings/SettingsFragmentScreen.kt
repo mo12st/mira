@@ -40,6 +40,7 @@ import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,6 +84,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.ui.mira.MiraPrefGroup
 import com.lagradost.cloudstream3.ui.mira.MiraPrefRow
+import com.lagradost.cloudstream3.ui.mira.MiraKeysPage
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPage
 import com.lagradost.cloudstream3.ui.mira.MiraSyncDialog
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPageState
@@ -470,6 +472,7 @@ object SettingsFragmentScreen : Screen {
             DataStoreHelper.getCurrentAccount() ?: DataStoreHelper.getDefaultAccount(context)
         }
         var showSync by remember { mutableStateOf(false) }
+        var showKeys by remember { mutableStateOf(false) }
         // The account has a stored name, and the one the app creates for a new install is the
         // English word "Default". A person should read their account, not a variable.
         val accountLabel = remember(account.name) {
@@ -517,6 +520,11 @@ object SettingsFragmentScreen : Screen {
                             value = stringResource(R.string.settings_group_sync_desc),
                         ),
                         MiraPrefRow(
+                            id = "keys",
+                            label = stringResource(R.string.settings_group_keys),
+                            value = stringResource(R.string.settings_group_keys_desc),
+                        ),
+                        MiraPrefRow(
                             id = "updates",
                             label = stringResource(R.string.settings_group_updates),
                             value = stringResource(
@@ -546,6 +554,12 @@ object SettingsFragmentScreen : Screen {
             buildInfo = commit.take(8).ifEmpty { null },
         )
 
+        if (showKeys) {
+            BackHandler { showKeys = false }
+            MiraKeysPage(onBack = { showKeys = false })
+            return
+        }
+
         MiraSettingsPage(
             state = state,
             onRow = { id ->
@@ -567,6 +581,7 @@ object SettingsFragmentScreen : Screen {
                         R.id.action_navigation_global_to_navigation_settings_account
                     )
                     "sync" -> showSync = true
+                    "keys" -> showKeys = true
                     "updates" -> activity?.checkForMiraUpdateNow()
                     "about" -> CloudStreamApp.openBrowser("https://github.com/mo12st/mira")
                 }

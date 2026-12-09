@@ -76,6 +76,9 @@ jobs:
       - name: Build debug APK
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.MIRA_STORE_PASSWORD }}
+          # Optional on purpose: a build with no key still builds, and the app then asks for one on
+          # the Keys screen instead of failing here.
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           SIGNING_KEY_ALIAS: ${{ secrets.MIRA_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.MIRA_KEY_PASSWORD }}
         run: ./gradlew :app:assemblePrereleaseDebug

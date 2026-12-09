@@ -1067,4 +1067,18 @@
     <string name="mira_bootstrap_progress" formatted="true">Preparing extensions… %1$d · %2$d of 20 MB</string>
     <string name="mira_plugins_budget" formatted="true">%1$d extensions · %2$d of %3$d MB</string>
     <string name="mira_plugins_cap_skipped" formatted="true">%1$d did not fit under the 20 MB cap, about %2$d MB more would be needed.</string>
+    <string name="keys_title">Keys</string>
+    <string name="keys_back">Back</string>
+    <string name="keys_intro">The app needs a few keys of its own. They stay on this device.</string>
+    <string name="keys_tmdb_label">TMDB</string>
+    <string name="keys_tmdb_help">Used for titles, posters and the search suggestions.</string>
+    <string name="keys_tmdb_placeholder">Paste the key here</string>
+    <string name="keys_state_user">Saved on this device</string>
+    <string name="keys_state_build">Included in this build</string>
+    <string name="keys_state_none">Not set</string>
+    <string name="keys_save">Save</string>
+    <string name="keys_replace">Replace</string>
+    <string name="keys_clear">Clear</string>
+    <string name="settings_group_keys">Keys</string>
+    <string name="settings_group_keys_desc">TMDB and other keys</string>
 </resources>

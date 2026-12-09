@@ -240,4 +240,18 @@
     <string name="title_search">بحث</string>
     <string name="title_library_tab">مكتبتي</string>
     <string name="title_you">أنت</string>
+    <string name="keys_title">المفاتيح</string>
+    <string name="keys_back">رجوع</string>
+    <string name="keys_intro">التطبيق محتاج كام مفتاح بتاعه. المفاتيح دي بتفضل على الجهاز ده.</string>
+    <string name="keys_tmdb_label">TMDB</string>
+    <string name="keys_tmdb_help">بيستخدم في الأسماء والبوسترات واقتراحات البحث.</string>
+    <string name="keys_tmdb_placeholder">الصق المفتاح هنا</string>
+    <string name="keys_state_user">محفوظ على الجهاز</string>
+    <string name="keys_state_build">موجود جوه النسخة دي</string>
+    <string name="keys_state_none">مش مضبوط</string>
+    <string name="keys_save">احفظ</string>
+    <string name="keys_replace">غيّره</string>
+    <string name="keys_clear">امسحه</string>
+    <string name="settings_group_keys">المفاتيح</string>
+    <string name="settings_group_keys_desc">TMDB ومفاتيح تانية</string>
 </resources>

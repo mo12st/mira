@@ -151,6 +151,14 @@ android {
             "ANILIST_KEY",
             "\"" + (System.getenv("ANILIST_KEY") ?: localProperties["anilist.key"]) + "\""
         )
+        // Not a secret we own: empty unless the release workflow passes its secret or the machine
+        // running the build has one in local.properties. The app reads it as the fallback behind a
+        // key the person types on the device (see MiraKeys).
+        buildConfigField(
+            "String",
+            "TMDB_API_KEY",
+            "\"" + (System.getenv("TMDB_API_KEY") ?: localProperties["tmdb.key"] ?: "") + "\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
