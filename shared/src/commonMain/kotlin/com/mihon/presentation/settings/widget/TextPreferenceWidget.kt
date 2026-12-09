@@ -19,6 +19,10 @@ import com.mira.shared.theme.CloudStreamPreviewTheme
 import org.jetbrains.compose.resources.painterResource
 import com.mihon.presentation.secondaryItemAlpha
 
+/**
+ * Page 23: a row that opens something ends in a chevron, a row that holds a value shows that value
+ * at the end of the label's line. Both at once would be two answers to the same question.
+ */
 @Composable
 fun TextPreferenceWidget(
     modifier: Modifier = Modifier,
@@ -28,18 +32,22 @@ fun TextPreferenceWidget(
     iconTint: Color = MaterialTheme.colorScheme.onBackground,
     widget: @Composable (() -> Unit)? = null,
     onPreferenceClick: (() -> Unit)? = null,
+    value: String? = null,
 ) {
     BasePreferenceWidget(
         modifier = modifier,
         title = title,
+        value = value,
         subcomponent = if (!subtitle.isNullOrBlank()) {
             {
                 Text(
                     text = subtitle,
                     modifier = Modifier
                         .padding(horizontal = PrefsHorizontalPadding)
+                        .padding(top = 3.dp)
                         .secondaryItemAlpha(),
                     style = MaterialTheme.typography.bodyMedium,
+                    fontSize = MiraPrefTokens.SubtitleSize,
                     maxLines = 10,
                 )
             }
@@ -59,7 +67,11 @@ fun TextPreferenceWidget(
             null
         },
         onClick = onPreferenceClick,
-        widget = widget,
+        widget = widget ?: if (onPreferenceClick != null) {
+            { MiraChevron() }
+        } else {
+            null
+        },
     )
 }
 
@@ -77,6 +89,7 @@ private fun TextPreferenceWidgetPreview() {
                 )
                 TextPreferenceWidget(
                     title = "Text preference",
+                    value = "Phone",
                     subtitle = "Text preference summary",
                     onPreferenceClick = {},
                 )

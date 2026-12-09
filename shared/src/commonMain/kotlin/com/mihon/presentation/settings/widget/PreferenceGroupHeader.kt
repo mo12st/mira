@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun PreferenceGroupHeader(title: String) {
@@ -16,13 +17,15 @@ fun PreferenceGroupHeader(title: String) {
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp, top = 14.dp),
+            .padding(bottom = 8.dp, top = 20.dp),
     ) {
         Text(
-            text = title,
-            color = MaterialTheme.colorScheme.onBackground,
+            text = title.uppercase(),
+            color = MiraPrefTokens.Secondary,
             modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
             style = MaterialTheme.typography.bodyMedium,
+            fontSize = MiraPrefTokens.GroupSize,
+            letterSpacing = 1.sp,
         )
     }
 }
