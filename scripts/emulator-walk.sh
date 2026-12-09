@@ -4,6 +4,7 @@
 set -x
 OUT="${1:-shots}"
 mkdir -p "$OUT"
+adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
 adb shell wm size 1080x1920
 adb shell wm density 420
 # Pre-grant what the app asks for at first run, so the walk does not stop on a system dialog.
