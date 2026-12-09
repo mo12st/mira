@@ -50,5 +50,23 @@ class PluginHostContext(context: Context) : ContextWrapper(context.applicationCo
          */
         @Volatile
         var loadingSource: Boolean = false
+
+        /**
+         * A source that posts asynchronously is not covered by [loadingSource]: it hands the work
+         * to a coroutine and comes back a few milliseconds after load() returned. The activity
+         * stays out of reach for a short window after every load instead, which is the window a
+         * promo lands in.
+         */
+        @Volatile
+        private var activitySuppressedUntil: Long = 0L
+
+        fun suppressActivityBriefly() {
+            activitySuppressedUntil = System.currentTimeMillis() + SUPPRESS_MS
+        }
+
+        fun activityIsSuppressed(): Boolean =
+            loadingSource || System.currentTimeMillis() < activitySuppressedUntil
+
+        private const val SUPPRESS_MS = 4_000L
     }
 }

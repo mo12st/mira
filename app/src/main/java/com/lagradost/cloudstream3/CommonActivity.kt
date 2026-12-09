@@ -82,7 +82,7 @@ object CommonActivity {
     var activity
         // A source is loading: it must not be handed the app's activity, which is how one posted
         // an advert over MIRA's own screen from its load().
-        get() = if (PluginHostContext.loadingSource) null else _activity?.get()
+        get() = if (PluginHostContext.activityIsSuppressed()) null else _activity?.get()
         private set(value) {
             _activity = WeakReference(value)
         }
