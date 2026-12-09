@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import com.lagradost.cloudstream3.plugins.MiraPluginBootstrap
 import com.lagradost.cloudstream3.plugins.RepositoryManager
 import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
 import kotlinx.coroutines.Dispatchers
@@ -2172,16 +2173,25 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         val prefs = getSharedPreferences("mira_first_run", MODE_PRIVATE)
         if (prefs.getBoolean("repo_seeded", false)) return
         lifecycleScope.launch(Dispatchers.IO) {
+            val repo = RepositoryData(name = "MegaRepo", url = MIRA_REPO_URL)
             val added = runCatching {
                 if (RepositoryManager.getRepositories().none { it.url == MIRA_REPO_URL }) {
-                    RepositoryManager.addRepository(
-                        RepositoryData(name = "MegaRepo", url = MIRA_REPO_URL)
-                    )
+                    RepositoryManager.addRepository(repo)
                 }
                 true
             }.getOrDefault(false)
-            if (added) {
-                runCatching { prefs.edit().putBoolean("repo_seeded", true).apply() }
+            if (!added) return@launch
+            runCatching { prefs.edit().putBoolean("repo_seeded", true).apply() }
+
+            // Then the plugins, once, so a fresh install can search before the user opens
+            // Settings. A failed install leaves the flag unset and the next launch retries.
+            if (prefs.getBoolean("plugins_seeded", false)) return@launch
+            val installed = runCatching {
+                MiraPluginBootstrap.installDefaults(this@MainActivity, repo)
+            }.getOrDefault(0)
+            Log.i("MiraBootstrap", "first run installed $installed plugins")
+            if (installed > 0) {
+                runCatching { prefs.edit().putBoolean("plugins_seeded", true).apply() }
             }
         }
     }
