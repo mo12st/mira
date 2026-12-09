@@ -203,6 +203,9 @@ fun MiraLibrary(
             }
         }
 
+        // The content area owns everything below the controls, so the rows start at the top of
+        // that area instead of being pushed to the bottom edge or floating over it.
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         when {
             state.error != null -> Message(state.emptyTitle, state.error, null)
             state.sections.isEmpty() && state.loading -> Loading()
@@ -224,6 +227,7 @@ fun MiraLibrary(
                 onOpen = onOpen,
                 onLongPress = onLongPress,
             )
+            }
         }
     }
 }

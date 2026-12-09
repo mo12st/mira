@@ -65,6 +65,7 @@ import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import com.mira.app.databinding.FragmentHomeBinding
 import com.mira.app.databinding.HomeEpisodesExpandedBinding
@@ -692,6 +693,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
      * hold up the page or empty it, so each is read on its own and a failure costs only that
      * provider's rows.
      */
+    /** How long the other sources get to join the page before it is shown without them. */
+    private val OtherSourcesBudgetMs = 6_000L
+
     private suspend fun otherSourceSections(current: String?): List<HomeSection> =
         withContext(Dispatchers.IO) {
             val others = apis
@@ -1237,14 +1241,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             }
                             val selectedSource = homeViewModel.apiName.value
                             homeComposeState.sourceName = selectedSource
-                            // The selected source leads, and every other source he has enabled
-                            // follows it, so the page is not whatever one provider happens to
-                            // lead with. Both reads happen off the main thread, then the page is
-                            // ordered and published once.
+                            // The selected source's page goes up the moment it is here. Waiting on
+                            // every other provider first is what left this screen on skeletons
+                            // forever: one dead source held the whole page.
+                            homeComposeState.sections = sections
+                            homeComposeState.screenState = screenStateFor(sections.isEmpty())
+                            publishMiraHome(sections, homeComposeState.screenState)
+
                             viewLifecycleOwner.lifecycleScope.launch {
-                                val everySource = orderSections(
-                                    sections + otherSourceSections(selectedSource)
-                                )
+                                // The other sources join it, but a provider that will not answer
+                                // costs its own rows and nothing else.
+                                val extras = withTimeoutOrNull(OtherSourcesBudgetMs) {
+                                    otherSourceSections(selectedSource)
+                                } ?: emptyList()
+                                if (extras.isEmpty()) return@launch
+                                val everySource = orderSections(sections + extras)
                                 val shown = if (hideWeakTitles()) {
                                     // Ratings may come from a network source, so this is suspend.
                                     QualityFilter.filterSections(everySource, ratingSource)
