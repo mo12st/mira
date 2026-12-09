@@ -7,7 +7,7 @@
  */
 package com.lagradost.cloudstream3.utils
 
-import com.lagradost.cloudstream3.BuildConfig
+import com.mira.app.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
