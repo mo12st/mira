@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -63,6 +64,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mira.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -174,6 +176,8 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
 
             if (state.failedProviders.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
+                    // Its own band, with the room its ascenders need: the line used to be cut at
+                    // the top because it sat flush against the chips above it.
                     MiraText(
                         text = stringResource(
                             R.string.mira_discover_failed_sources,
@@ -181,6 +185,9 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                         ),
                         style = MiraType.Meta,
                         color = Muted,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = MiraScale.s3, bottom = MiraScale.s1),
                     )
                 }
             }
@@ -295,22 +302,24 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
                 )
             }
         }
+        // One control at the trailing edge, never two stacked on the same corner: with text in
+        // the field the clear mark takes the mic's place, because dictating and clearing at the
+        // same moment is not a thing anyone does.
         if (state.query.isNotBlank()) {
             Icon(
                 painter = painterResource(R.drawable.ic_mira_close),
                 contentDescription = stringResource(R.string.mira_discover_clear),
                 tint = Muted,
-                modifier = Modifier.size(18.dp).clickable { actions.onClear() }
+                modifier = Modifier.size(20.dp).clickable { actions.onClear() }
             )
-            Spacer(Modifier.width(12.dp))
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_mira_mic),
+                contentDescription = stringResource(R.string.mira_discover_voice),
+                tint = Muted,
+                modifier = Modifier.size(20.dp).clickable { actions.onVoice() }
+            )
         }
-        // The sheet ends the field with the mic.
-        Icon(
-            painter = painterResource(R.drawable.ic_mira_mic),
-            contentDescription = stringResource(R.string.mira_discover_voice),
-            tint = Muted,
-            modifier = Modifier.size(20.dp).clickable { actions.onVoice() }
-        )
     }
 }
 
@@ -318,14 +327,12 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
 
 @Composable
 private fun TypeChips(state: MiraDiscoverState, actions: MiraDiscoverActions) {
-    Row(
-        // The padding sits inside the scroll, so the first and last chip keep the screen margin
-        // instead of one of them sitting flush against the edge and reading as clipped.
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = MiraScale.ScreenMargin),
+    // Chips wrap instead of scrolling. A scrolling row always cuts its last chip at the edge,
+    // which reads as a broken chip rather than as "there is more to the side".
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s2),
     ) {
         Chip(
             text = stringResource(R.string.mira_discover_chip_all),
@@ -485,12 +492,14 @@ private fun ResultRow(
         Spacer(Modifier.height(8.dp))
         MiraText(
             text = item.name,
-            style = MiraType.CardTitle,
+            // Sized for a card in a two-column grid, not for a hero: at the screen's card width
+            // this fits a title and its year inside two lines, so the year is never cut off.
+            style = MiraType.CardTitle.copy(fontSize = 16.sp, lineHeight = 19.sp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            // Two lines are reserved whether the title needs them or not, so the line under it
-            // does not jump from card to card.
-            modifier = Modifier.heightIn(min = 40.dp),
+            // Two real lines are reserved whether the title needs them or not, so the line under
+            // it does not jump from card to card.
+            modifier = Modifier.heightIn(min = 38.dp),
         )
         // The kind of title, and nothing about where it came from: no source is named on the
         // search surface.
