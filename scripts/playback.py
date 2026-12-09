@@ -169,14 +169,19 @@ def open_a_stream():
     # the walk on the search screen for all four frames.
     chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
              "أنت", "اكتشف")
+    # The chips sit above the grid, and "Documentary" is a chip that reads like a title, so a
+    # length test alone picked it and the walk never left the search screen. Only the lower part
+    # of the screen holds results, and a real result carries a year.
     cards = [n for n in nodes
-             if height * 0.25 < n["cy"] < height * 0.9
-             and len(bare(n["text"]).strip()) > 10
-             and bare(n["text"]).strip().lower() not in chips]
-    if not cards:
+             if n["cy"] > height * 0.45
+             and len(bare(n["text"]).strip()) > 6
+             and bare(n["text"]).strip().lower() not in chips
+             and not re.search(r"من المصادر|sources", bare(n["text"]))]
+    dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
+    if not (dated or cards):
         SAID.append("results: no card to open")
         return False
-    card = cards[0]
+    card = (dated or cards)[0]
     SAID.append("opening result: %s" % bare(card["text"])[:60])
     tap(card["cx"], card["cy"])
     time.sleep(10)
@@ -184,8 +189,12 @@ def open_a_stream():
 
     nodes = dump()
     # The details page lists the sources that have this title; the first one is a real source.
-    rows = [n for n in nodes if height * 0.2 < n["cy"] < height * 0.95
-            and len(bare(n["text"]).strip()) > 2]
+    # The page's own actions (share, my list, download) sit high; the sources and episodes are
+    # below them. Tapping an action would leave the app for a share sheet.
+    actions = ("مشاركة", "تحميل", "my list", "share", "download", "رجوع", "back")
+    rows = [n for n in nodes if height * 0.45 < n["cy"] < height * 0.95
+            and len(bare(n["text"]).strip()) > 2
+            and bare(n["text"]).strip().lower() not in actions]
     if not rows:
         SAID.append("details: nothing listed")
         return False
