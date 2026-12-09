@@ -40,6 +40,22 @@ def shot(name):
     png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
     (OUT / ("%02d-%s.png" % (STEP[0], name))).write_bytes(png)
 
+def screen_size():
+    out = subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout
+    m = re.search(r"(\d+)x(\d+)", out)
+    return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
+
+
+def find_tab(nodes, label, height):
+    """A tab label is the exact word, sitting in the bar at the bottom. Anything else that
+    contains the word (the search hint, a section title) is not the tab."""
+    want = label.strip().lower()
+    for n in nodes:
+        if n["text"].strip().lower() == want and n["cy"] >= height * 0.8:
+            return n
+    return None
+
+
 def find(nodes, *texts):
     for n in nodes:
         for t in texts:
@@ -61,14 +77,21 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
+    width, height = screen_size()
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
-        n = find(dump(), tab.capitalize(), arabic)
+        nodes = dump()
+        n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
         if n is None:
             continue
         tap(n["cx"], n["cy"])
-        time.sleep(6)
+        time.sleep(5)
         shot(tab)
+        # The screen's own title, so the file name says what was actually on screen.
+        for node in dump():
+            if node["cy"] < height * 0.2 and len(node["text"]) > 2:
+                print("tab", tab, "->", node["text"])
+                break
 
 if __name__ == "__main__":
     main()
