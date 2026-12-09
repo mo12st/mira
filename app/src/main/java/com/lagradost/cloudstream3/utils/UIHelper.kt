@@ -255,7 +255,8 @@ object UIHelper {
                     val navController = navHostFragment?.navController
                     if (navController == null) {
                         // The silent case: no controller to navigate, so the tap does nothing.
-                        Log.e(tag, "Navigation to destination $navigationId failed: no nav controller")
+                        // Usually a lifecycle race rather than a fault.
+                        Log.w(tag, "Navigation to destination $navigationId failed: no nav controller")
                     } else {
                         Log.i(tag, "Navigating to fragment: $navigationId")
                         navController.navigate(navigationId, args, navOptions)
@@ -268,9 +269,10 @@ object UIHelper {
                 Log.e(
                     tag,
                     "Navigation to destination $navigationId failed: " +
-                        "${t.javaClass.simpleName}: ${t.message}",
-                    t
+                        "${t.javaClass.simpleName}: ${t.message}"
                 )
+                // logError prints the stack for this same throwable; the line above adds the
+                // destination id, which the stack alone does not name.
                 logError(t)
             }
         }

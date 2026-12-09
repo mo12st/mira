@@ -63,7 +63,9 @@ import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
@@ -686,6 +688,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     /** Home as the concept's page reads it. Rebuilt whenever the sections change. */
     private val miraLookup = mutableMapOf<String, SearchResponse>()
     private val miraState = mutableStateOf(MiraHomeState(loading = true))
+
+    /** Owns the "other sources join the page" pass so a new load can cancel the old one. */
+    private var homeExtrasJob: Job? = null
+
+    /** Monotonic load id: a publish only lands if its load is still the current one. */
+    private var homeLoadId = 0
     private var miraSections: List<HomeSection> = emptyList()
 
     /**
@@ -702,7 +710,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 .filter { it.name != current && it.supportedTypes.isNotEmpty() }
                 .take(8)
             others.flatMap { api ->
-                runCatching {
+                try {
                     when (val res = APIRepository(api).getMainPage(1)) {
                         is Resource.Success -> res.value.filterNotNull().flatMap { home ->
                             home.items.orEmpty().mapNotNull { list ->
@@ -727,7 +735,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         }
                         else -> emptyList()
                     }
-                }.getOrDefault(emptyList())
+                } catch (cancelled: CancellationException) {
+                    // The budget fired. Stop now instead of walking the rest of the list.
+                    throw cancelled
+                } catch (e: Exception) {
+                    // One dead provider costs its own rows and nothing else.
+                    emptyList()
+                }
             }
         }
 
@@ -1248,20 +1262,30 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             homeComposeState.screenState = screenStateFor(sections.isEmpty())
                             publishMiraHome(sections, homeComposeState.screenState)
 
-                            viewLifecycleOwner.lifecycleScope.launch {
+                            // This pass owns itself: a new load cancels it, and the id makes a
+                            // late result from an old load unable to paint over a newer page.
+                            val loadId = ++homeLoadId
+                            homeExtrasJob?.cancel()
+                            homeExtrasJob = viewLifecycleOwner.lifecycleScope.launch {
                                 // The other sources join it, but a provider that will not answer
                                 // costs its own rows and nothing else.
                                 val extras = withTimeoutOrNull(OtherSourcesBudgetMs) {
                                     otherSourceSections(selectedSource)
                                 } ?: emptyList()
                                 if (extras.isEmpty()) return@launch
-                                val everySource = orderSections(sections + extras)
+                                // Merging and deduping hundreds of rows is real work; it does
+                                // not belong on the frame thread.
+                                val everySource = withContext(Dispatchers.Default) {
+                                    orderSections(sections + extras)
+                                }
                                 val shown = if (hideWeakTitles()) {
                                     // Ratings may come from a network source, so this is suspend.
                                     QualityFilter.filterSections(everySource, ratingSource)
                                 } else {
                                     everySource
                                 }
+                                if (loadId != homeLoadId) return@launch
+                                if (homeViewModel.apiName.value != selectedSource) return@launch
                                 homeComposeState.sections = shown
                                 homeComposeState.screenState = screenStateFor(shown.isEmpty())
                                 publishMiraHome(shown, homeComposeState.screenState)

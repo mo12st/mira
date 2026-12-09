@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS
@@ -158,16 +159,7 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                 MiraLibrary(
                     state = miraLibraryState.value,
                     title = getString(R.string.library_title),
-                    onOpen = { item ->
-                        val syncName = libraryViewModel.currentSyncApi?.syncIdName
-                        if (syncName != null) {
-                            loadLibraryItem(syncName, item.syncId, item)
-                        } else {
-                            // No sync API selected. Opening the title is still the only right
-                            // answer; doing nothing is what made this a dead tap.
-                            activity?.loadSearchResult(item)
-                        }
-                    },
+                    onOpen = { item -> openLibraryItem(item) },
                     onLongPress = { item ->
                         (activity as? MainActivity)?.loadPopup(item, load = false)
                     },
@@ -566,6 +558,26 @@ class LibraryFragment : BaseFragment<FragmentLibraryBinding>(
                     view.descendantFocusability = FOCUS_BLOCK_DESCENDANTS
             }
         }
+    }
+
+    /**
+     * One way to open a saved title. The sync API is used when it is what opened this library,
+     * because it knows the item's own sync id. Otherwise the title opens through the result
+     * screen, which resolves the provider from the card itself, so it needs no active provider.
+     * A missing activity is a real state, not a reason to do nothing quietly.
+     */
+    private fun openLibraryItem(item: SyncAPI.LibraryItem) {
+        val syncName = libraryViewModel.currentSyncApi?.syncIdName
+        if (syncName != null) {
+            loadLibraryItem(syncName, item.syncId, item)
+            return
+        }
+        val host = activity
+        if (host == null) {
+            Log.w("MiraLibrary", "openLibraryItem: no activity, dropped ${item.name}")
+            return
+        }
+        host.loadSearchResult(item)
     }
 
     private fun loadLibraryItem(
