@@ -100,17 +100,39 @@ object PluginUiAudit {
         )
     }
 
-    /** Called from the app's activity global. App code returns on the first frame. */
+    private val known = listOf(
+        "java.", "javax.", "android.", "androidx.", "kotlin.", "kotlinx.",
+        "com.lagradost.cloudstream3", "dalvik.", "sun.", "libcore."
+    )
+
+    private fun looksForeign(className: String) = known.none { className.startsWith(it) }
+
+    /**
+     * Called from the app's activity global.
+     *
+     * The first version only looked at the immediate caller, and it recorded nothing for a run in
+     * which a source demonstrably posted over the app: a source that goes through one app-side
+     * helper is missed by that. So the whole stack is scanned for a class the app's loader cannot
+     * see, and the frames around it are kept, which is what names the path.
+     */
     fun onActivityRead() {
         val frames = Thread.currentThread().stackTrace
-        for (f in frames) {
-            if (f.className == PluginUiAudit::class.java.name) continue
-            if (f.className == "com.lagradost.cloudstream3.CommonActivity" ||
-                f.className == "com.lagradost.cloudstream3.CommonActivity\$activity\$1"
-            ) continue
-            if (isPluginClass(f.className)) record("activity-read", f)
-            return
+        // Cheap pass first: app code is the common case and costs only string prefixes.
+        if (frames.none { looksForeign(it.className) }) return
+        val foreign = frames.filter { looksForeign(it.className) && isPluginClass(it.className) }
+        if (foreign.isEmpty()) return
+        val top = foreign.first()
+        val source = sourceOf(top.className)
+        val trail = frames.take(8).joinToString(" <- ") {
+            "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}"
         }
+        if (!seen.add("activity-read|$source|$trail")) return
+        touched[source] = (touched[source] ?: 0) + 1
+        Log.i(
+            TAG,
+            "activity-read source=$source where=${top.className}.${top.methodName}:${top.lineNumber} " +
+                "phase=${phase()} at=${System.currentTimeMillis() - started}ms trail=$trail"
+        )
     }
 
     /** Called for a window manager the app hands out; only the attach calls are interesting. */
