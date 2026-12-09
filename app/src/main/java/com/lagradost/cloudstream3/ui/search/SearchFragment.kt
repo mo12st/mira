@@ -172,6 +172,12 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
     override fun onResume() {
         super.onResume()
         searchViewModel.clearSuggestions()
+        // Coming back from the Keys page with a key saved: ask again for what is already typed,
+        // so the suggestions appear without the person retyping the query.
+        if (MiraKeys.tmdbSource() != MiraKeys.Source.None) {
+            val typed = binding?.mainSearch?.query?.toString().orEmpty()
+            if (typed.length >= 2) searchViewModel.fetchSuggestions(typed)
+        }
         afterPluginsLoadedEvent += ::reloadRepos
     }
 
@@ -403,17 +409,20 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
                 MiraKeys.tmdbOfferPending() &&
                 isAdded && !isStateSaved
             ) {
-                MiraKeys.markTmdbOffered()
                 runCatching {
                     MaterialAlertDialogBuilder(requireContext())
                         .setMessage(R.string.keys_offer_body)
                         .setPositiveButton(R.string.keys_offer_open) { _, _ ->
                             runCatching {
+                                MiraKeys.requestKeysPage()
                                 requireView().findNavController().navigate(R.id.navigation_settings)
                             }
                         }
                         .setNegativeButton(R.string.keys_offer_later, null)
                         .show()
+                    // Only once it is on screen: a dialog that failed to show must not use up the
+                    // one offer the person gets.
+                    MiraKeys.markTmdbOffered()
                 }
             }
         }

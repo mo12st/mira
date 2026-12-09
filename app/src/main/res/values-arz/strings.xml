@@ -247,7 +247,6 @@
     <string name="keys_tmdb_help">بيستخدم في الأسماء والبوسترات واقتراحات البحث.</string>
     <string name="keys_tmdb_placeholder">الصق المفتاح هنا</string>
     <string name="keys_state_user">محفوظ على الجهاز</string>
-    <string name="keys_state_build">موجود جوه النسخة دي</string>
     <string name="keys_state_none">مش مضبوط</string>
     <string name="keys_offer_body">الاقتراحات في البحث محتاجة مفتاح TMDB. ضيف مفتاحك من شاشة المفاتيح وهيشتغل.</string>
     <string name="keys_offer_open">افتح المفاتيح</string>

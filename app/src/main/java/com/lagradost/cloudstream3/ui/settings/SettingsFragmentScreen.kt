@@ -85,6 +85,7 @@ import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.ui.mira.MiraPrefGroup
 import com.lagradost.cloudstream3.ui.mira.MiraPrefRow
 import com.lagradost.cloudstream3.ui.mira.MiraKeysPage
+import com.lagradost.cloudstream3.utils.MiraKeys
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPage
 import com.lagradost.cloudstream3.ui.mira.MiraSyncDialog
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPageState
@@ -472,7 +473,9 @@ object SettingsFragmentScreen : Screen {
             DataStoreHelper.getCurrentAccount() ?: DataStoreHelper.getDefaultAccount(context)
         }
         var showSync by remember { mutableStateOf(false) }
-        var showKeys by remember { mutableStateOf(false) }
+        // A request from the search screen's offer opens this screen on the Keys page itself,
+        // which is local state here and not a destination of its own.
+        var showKeys by remember { mutableStateOf(MiraKeys.consumeKeysPageRequest()) }
         // The account has a stored name, and the one the app creates for a new install is the
         // English word "Default". A person should read their account, not a variable.
         val accountLabel = remember(account.name) {

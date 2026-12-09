@@ -973,7 +973,6 @@
     <string name="keys_tmdb_help">بيستخدم في الأسماء والبوسترات واقتراحات البحث.</string>
     <string name="keys_tmdb_placeholder">الصق المفتاح هنا</string>
     <string name="keys_state_user">محفوظ على الجهاز</string>
-    <string name="keys_state_build">موجود جوه النسخة دي</string>
     <string name="keys_state_none">مش مضبوط</string>
     <string name="keys_offer_body">اقتراحات البحث تحتاج مفتاح TMDB. أضف مفتاحك من شاشة المفاتيح وستعمل.</string>
     <string name="keys_offer_open">افتح المفاتيح</string>

@@ -37,6 +37,21 @@ object MiraKeys {
 
     fun tmdbSource(): Source = if (stored().isNotEmpty()) Source.User else Source.None
 
+    @Volatile
+    private var keysPageRequested = false
+
+    /** Asks the settings screen to open on the Keys page, for the offer's "Open Keys". */
+    fun requestKeysPage() {
+        keysPageRequested = true
+    }
+
+    /** Read once by the settings screen, so the request does not survive the visit. */
+    fun consumeKeysPageRequest(): Boolean {
+        val asked = keysPageRequested
+        keysPageRequested = false
+        return asked
+    }
+
     /** True until the search screen has offered the Keys page once. One offer, not a nag. */
     fun tmdbOfferPending(): Boolean = !(getKey<Boolean>(TMDB_OFFERED_KEY) ?: false)
 
