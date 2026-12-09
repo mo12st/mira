@@ -126,6 +126,11 @@ def main():
         nodes = dump()
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
         if n is None:
+            # Nothing to tap: photograph where the walk actually is, and say what was on screen,
+            # so a stuck run explains itself instead of leaving a gap in the frames.
+            seen = [x["text"] for x in nodes if x["text"].strip()][:12]
+            print("tab", tab, "not found, screen says:", seen)
+            shot("no-" + tab)
             continue
         tap(n["cx"], n["cy"])
         time.sleep(5)
