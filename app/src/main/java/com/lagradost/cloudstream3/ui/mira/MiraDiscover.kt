@@ -151,8 +151,8 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     }
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
-            // Two columns: at this width a third one forces real titles onto two lines.
-            columns = GridCells.Fixed(2),
+            // Three columns: the sheet's grid reads as a shelf, not a list of two wide cards.
+            columns = GridCells.Fixed(3),
             contentPadding = PaddingValues(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
@@ -504,14 +504,14 @@ private fun ResultRow(
         Spacer(Modifier.height(8.dp))
         MiraText(
             text = item.name,
-            // Sized for a card in a two-column grid, not for a hero: at the screen's card width
-            // this fits a title and its year inside two lines, so the year is never cut off.
-            style = MiraType.CardTitle.copy(fontSize = 16.sp, lineHeight = 19.sp),
-            maxLines = 2,
+            // Sized for a card in a three-column grid. At this card width a title and its year
+            // need three short lines, so the card gives them three rather than cutting the year.
+            style = MiraType.CardTitle.copy(fontSize = 13.sp, lineHeight = 16.sp),
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            // Two real lines are reserved whether the title needs them or not, so the line under
-            // it does not jump from card to card.
-            modifier = Modifier.heightIn(min = 38.dp),
+            // Three real lines are reserved whether the title needs them or not, so the line
+            // under it does not jump from card to card.
+            modifier = Modifier.heightIn(min = 48.dp),
         )
         // The kind of title, and nothing about where it came from: no source is named on the
         // search surface.
