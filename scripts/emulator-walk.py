@@ -165,8 +165,15 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
-    # Settings, so the extensions list and the repository MIRA seeds are on the record.
+    # Settings, so the extensions list and the repository MIRA seeds are on the record. The row
+    # lives behind the You tab, and the walk usually arrives here on a screen without it.
+    width0, height0 = screen_size()
     nodes = dump()
+    you = find_tab(nodes, "أنت", height0) or find_tab(nodes, "you", height0)
+    if you is not None and find(nodes, "الإعدادات", "Settings") is None:
+        tap(you["cx"], you["cy"])
+        time.sleep(3)
+        nodes = dump()
     settings = find(nodes, "Settings", "الإعدادات")
     if settings is not None:
         tap(settings["cx"], settings["cy"])
@@ -186,6 +193,28 @@ def main():
                 shot("repository")
 
     width, height = screen_size()
+
+    # Home with no source chosen is an empty state, and a picture of an empty state proves
+    # nothing. If the app is offering to pick one, pick the first real source it lists.
+    home_tab = find_tab(dump(), "الرئيسية", height) or find_tab(dump(), "home", height)
+    if home_tab is not None:
+        tap(home_tab["cx"], home_tab["cy"])
+        time.sleep(3)
+    nodes = dump()
+    pick = find(nodes, "اختيار مصدر", "إضافة مصدر", "Add a source", "Choose a source")
+    if pick is not None:
+        tap(pick["cx"], pick["cy"])
+        time.sleep(4)
+        shot("source-list")
+        nodes = dump()
+        rows = [n for n in nodes
+                if height * 0.2 < n["cy"] < height * 0.85
+                and len(bare(n["text"]).strip()) > 2]
+        if rows:
+            tap(rows[0]["cx"], rows[0]["cy"])
+            time.sleep(10)
+            shot("home-with-source")
+
     # The settings detour ends inside the extensions list, not on a screen with the tab bar, and
     # every tab after it was filed as missing for that reason: the bar was not on the screen at
     # all. Come back out before looking for it.
