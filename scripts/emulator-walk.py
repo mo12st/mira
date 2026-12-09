@@ -82,6 +82,26 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
+    # Settings, so the extensions list and the repository MIRA seeds are on the record.
+    nodes = dump()
+    settings = find(nodes, "Settings", "الإعدادات")
+    if settings is not None:
+        tap(settings["cx"], settings["cy"])
+        time.sleep(5)
+        shot("settings")
+        nodes = dump()
+        ext = find(nodes, "Extensions", "الإضافات")
+        if ext is not None:
+            tap(ext["cx"], ext["cy"])
+            time.sleep(6)
+            shot("extensions")
+            nodes = dump()
+            repo = find(nodes, "MegaRepo", "Mega")
+            if repo is not None:
+                tap(repo["cx"], repo["cy"])
+                time.sleep(8)
+                shot("repository")
+
     width, height = screen_size()
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
