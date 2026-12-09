@@ -28,7 +28,6 @@ fun <T> ListPreferenceWidget(
         title = title,
         subtitle = subtitle,
         icon = icon,
-        value = entries[value]?.toString(),
         onPreferenceClick = { isDialogShown = true },
     )
 
