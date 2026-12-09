@@ -11,6 +11,7 @@ import android.app.Application
 import android.content.Context
 import android.util.Log
 import com.lagradost.cloudstream3.CommonActivity
+import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,11 @@ object MiraFirstRun {
     /** The repository MIRA adds for him. */
     const val MEGA_REPO_URL =
         "cloudstreamrepo://raw.githubusercontent.com/self-similarity/MegaRepo/builds/repo.json"
+
+    /** Only rebuild the screen this soon after launch, when nothing of the person's is on it. */
+    private const val REBUILD_WINDOW_MS = 120_000L
+
+    private val processStartedAt = System.currentTimeMillis()
 
     /** How long the whole fill may keep looking for repositories that are still arriving. */
     private const val INSTALL_BUDGET_MS = 90_000L
@@ -100,7 +106,18 @@ object MiraFirstRun {
                 // The last plugin to load can leave its own page on the screen; the app's chrome
                 // has to be what the person sees when the install is over.
                 withContext(Dispatchers.Main) {
-                    MiraPluginPromoGuard.closeForeignDialogs(currentActivity())
+                    val activity = currentActivity()
+                    MiraPluginPromoGuard.closeForeignDialogs(activity)
+                    // A source can also put a dialog up that is not a fragment, and it stays on
+                    // the window it was posted to. Rebuilding the activity this early takes the
+                    // whole stack with it: the person is a few seconds into a first launch, so
+                    // there is nothing of theirs to interrupt, and the fresh activity loads the
+                    // sources that were just installed.
+                    val early = System.currentTimeMillis() - processStartedAt < REBUILD_WINDOW_MS
+                    if (early && activity is MainActivity && !activity.isFinishing) {
+                        Log.i(TAG, "rebuilding the activity after the install")
+                        activity.recreate()
+                    }
                 }
             } finally {
                 _finished.value = true
