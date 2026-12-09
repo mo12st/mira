@@ -88,6 +88,7 @@
     <string name="mira_discover_searching">بيدوّر في مصادرك</string>
     <string name="mira_discover_subtitle">دوّر على أي عنوان</string>
     <string name="mira_discover_title">اكتشف</string>
+    <string name="mira_search_title">بحث</string>
     <string name="mira_discover_titles_count">%1$d عنوان</string>
     <string name="mira_discover_voice">بحث بالصوت</string>
     <string name="mira_intro_start">ابدأ</string>

@@ -165,7 +165,7 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
-                    MiraText(stringResource(R.string.mira_discover_title), style = MiraType.Screen)
+                    MiraText(stringResource(R.string.mira_search_title), style = MiraType.Screen)
                 }
             }
 

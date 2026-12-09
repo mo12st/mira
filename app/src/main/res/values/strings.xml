@@ -901,6 +901,7 @@
     <string name="home_empty_source_body">This source has no rows right now.</string>
     <string name="home_empty_try_source">Try another source</string>
     <string name="mira_discover_title">Discover</string>
+    <string name="mira_search_title">Search</string>
     <string name="mira_discover_subtitle">One search for every title</string>
     <string name="mira_discover_hint">Search title</string>
     <string name="mira_discover_clear">Clear</string>
