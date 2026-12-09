@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
+import com.lagradost.cloudstream3.plugins.MiraFirstRun
 import com.lagradost.cloudstream3.plugins.MiraPluginBootstrap
 import com.lagradost.cloudstream3.plugins.RepositoryManager
 import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
