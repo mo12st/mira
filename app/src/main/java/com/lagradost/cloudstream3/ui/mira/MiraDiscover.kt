@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -140,7 +141,8 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     val anyMore = remember(state.sections) { state.sections.any { it.hasNext } }
     Box(modifier = Modifier.fillMaxSize().background(Obsidian)) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(1),
+            // Two columns: at this width a third one forces real titles onto two lines.
+            columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(
                 start = MiraSpace.Screen,
                 end = MiraSpace.Screen,
@@ -154,11 +156,6 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     MiraText(stringResource(R.string.mira_discover_title), style = MiraType.Screen)
-                    Spacer(Modifier.height(4.dp))
-                    MiraText(
-                        stringResource(R.string.mira_discover_subtitle),
-                        style = MiraType.Body
-                    )
                 }
             }
 
@@ -212,7 +209,6 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
                         ResultRow(
                             item = item,
                             onOpen = { actions.onOpen(item) },
-                            onPlay = { actions.onPlay(item) },
                         )
                     }
                     if (anyMore) {
@@ -308,13 +304,6 @@ private fun SearchField(state: MiraDiscoverState, actions: MiraDiscoverActions) 
             )
             Spacer(Modifier.width(12.dp))
         }
-        Icon(
-            painter = painterResource(R.drawable.ic_mira_filter),
-            contentDescription = stringResource(R.string.mira_discover_filter),
-            tint = Muted,
-            modifier = Modifier.size(20.dp).clickable { actions.onOpenFilter() }
-        )
-        Spacer(Modifier.width(12.dp))
         // The sheet ends the field with the mic.
         Icon(
             painter = painterResource(R.drawable.ic_mira_mic),
@@ -468,71 +457,53 @@ private fun mergeSections(sections: List<MiraSearchSection>): List<Pair<String, 
     return out
 }
 
+/**
+ * One title in the grid: the poster, the title under it, and the kind of title below that in a
+ * quieter voice. The card carries no play control - the poster is the target and the tap opens
+ * the title, which is the only thing a result card can honestly promise before a source is
+ * chosen. The poster box has one fixed shape for every card, so every row is a clean rectangle
+ * and every title sits on the same baseline.
+ */
 @Composable
 private fun ResultRow(
     item: SearchResponse,
     onOpen: () -> Unit,
-    onPlay: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .clickable { onOpen() }
-            .padding(vertical = MiraScale.s2),
-        verticalAlignment = Alignment.CenterVertically,
+            .clip(MiraShape.Card)
+            .clickable { onOpen() },
     ) {
         MiraPoster(
             item = item,
-            modifier = Modifier.width(116.dp).aspectRatio(16f / 9f),
-            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f),
+            shape = MiraShape.Poster,
         )
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Spacer(Modifier.height(8.dp))
+        MiraText(
+            text = item.name,
+            style = MiraType.CardTitle,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            // Two lines are reserved whether the title needs them or not, so the line under it
+            // does not jump from card to card.
+            modifier = Modifier.heightIn(min = 40.dp),
+        )
+        // The kind of title, and nothing about where it came from: no source is named on the
+        // search surface.
+        val sub = item.type?.let { typeLabel(it) } ?: ""
+        if (sub.isNotBlank()) {
+            Spacer(Modifier.height(2.dp))
             MiraText(
-                text = item.name,
-                style = MiraType.RowTitle,
-                maxLines = 2,
+                text = sub,
+                style = MiraType.Meta,
+                color = Muted,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // The kind of title, and nothing about where it came from: no source is named on
-            // the search surface.
-            val sub = item.type?.let { typeLabel(it) } ?: ""
-            if (sub.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-                MiraText(
-                    text = sub,
-                    style = MiraType.Meta,
-                    color = Muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        PlayCircle(onClick = onPlay)
-    }
-}
-
-/** The red circle at the end of a row: play this title now. */
-@Composable
-private fun PlayCircle(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(38.dp)
-            .clip(CircleShape)
-            .background(Red)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.size(13.dp)) {
-            val triangle = Path().apply {
-                moveTo(0f, 0f)
-                lineTo(size.width, size.height / 2f)
-                lineTo(0f, size.height)
-                close()
-            }
-            drawPath(triangle, Obsidian)
         }
     }
 }
