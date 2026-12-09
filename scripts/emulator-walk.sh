@@ -32,3 +32,6 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # whole run and none of the screens behind it were ever photographed.
 python3 scripts/emulator-walk.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
+# The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
+# tag on its own so the count and the timing survive whatever else the app logged.
+adb logcat -d -s MiraBootstrap > "$OUT/bootstrap.txt" || true
