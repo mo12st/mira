@@ -54,7 +54,11 @@ fun MiraBootstrapLine() {
     val progress by MiraPluginBootstrap.progress.collectAsState()
     val line = progress ?: return
     MiraText(
-        text = stringResource(R.string.mira_bootstrap_progress, line.done, line.total),
+        text = stringResource(
+            R.string.mira_bootstrap_progress,
+            line.installed,
+            (line.usedBytes / (1024L * 1024L)).toInt(),
+        ),
         style = MiraType.Meta,
         color = MiraColors.Ivory,
         modifier = Modifier.padding(bottom = MiraScale.s2),

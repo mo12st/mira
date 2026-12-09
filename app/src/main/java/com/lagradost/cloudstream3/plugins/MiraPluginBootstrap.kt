@@ -38,33 +38,35 @@ object MiraPluginBootstrap {
     private val DEFAULT_LANGUAGES = setOf("ar", "arz", "en")
 
     /**
-     * The providers a first run installs, so the first search has something to search.
-     *
-     * Installing every provider the 40 repositories offer is 745 extensions and 160 MB, which is
-     * not a first run, it is a download. These twelve are general film and series providers, the
-     * Arabic ones first because that is the audience, and the whole set is about 1.5 MB. The rest
-     * stays one press away: install all, on the repository screen.
+     * The order the cap is spent in: the Arabic general and streaming providers first, then the
+     * English general ones, then everything else by size so the budget buys the most extensions
+     * rather than one fat one. Names here are the curated head of each group; the rest of the
+     * group follows by size.
      */
-    private val STARTER_PROVIDERS = listOf(
-        "EgyBest",
-        "Faselhd",
-        "MyCimaProvider",
-        "Shahid4u",
-        "Wecima",
-        "Cimalight",
-        "StarDima",
-        "cinemana",
-        "Anime4up",
-        "SuperStream",
-        "CineStream",
-        "JustPlay",
+    private val PREFERRED_ARABIC = listOf(
+        "EgyBest", "Faselhd", "MyCimaProvider", "Shahid4u", "Wecima", "Cimalight",
+        "StarDima", "cinemana", "Anime4up",
     )
+
+    private val PREFERRED_ENGLISH = listOf("SuperStream", "CineStream", "JustPlay")
+
+    private fun rankOf(plugin: SitePlugin): Int {
+        val language = plugin.language?.lowercase()?.trim()
+        val name = plugin.internalName
+        return when {
+            name in PREFERRED_ARABIC -> 0
+            language == "ar" || language == "arz" -> 1
+            name in PREFERRED_ENGLISH -> 2
+            language == "en" -> 3
+            else -> 4
+        }
+    }
 
     /** How long to wait for the repositories the Mega extension adds before giving up on them. */
     private const val REPOSITORY_WAIT_MS = 25_000L
 
-    /** One provider's place in the run, for the line on the setup screens. */
-    data class Progress(val done: Int, val total: Int)
+    /** Where the run is, for the line on the setup screens: extensions in, bytes of the cap used. */
+    data class Progress(val installed: Int, val usedBytes: Long)
 
     private val _progress = MutableStateFlow<Progress?>(null)
 
@@ -108,39 +110,63 @@ object MiraPluginBootstrap {
     }
 
     /**
-     * The twelve providers, installed in the background once the repositories exist.
+     * The providers, installed in the background once the repositories exist, until the cap is
+     * full.
      *
-     * A provider that is already on the device from an earlier run is not downloaded again, so a
-     * launch after a partial run finishes only what is missing.
+     * Nothing here blocks the screen: the setup completes, the app stays usable, and the only
+     * trace is [progress]. An extension that is already on the device is never downloaded again
+     * and never counted twice, a failure is skipped and retried on the next launch, and the run
+     * stops cleanly at [MiraPluginBudget.MAX_BYTES] instead of overrunning it.
      *
-     * @return how many providers were installed by this call.
+     * @return how many extensions were installed by this call.
      */
-    suspend fun installStarterProviders(activity: Activity): Int {
+    suspend fun installProviders(activity: Activity): Int {
         val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val alreadyDone = prefs.starterDone()
-        val missing = STARTER_PROVIDERS.filterNot { it in alreadyDone }
-        if (missing.isEmpty()) return 0
-
-        val repositories = waitForRepositories()
-        val wanted = LinkedHashMap<String, Pair<RepositoryData, PluginWrapper>>()
-        repositories.forEach { repository ->
-            runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
-                ?.forEach { wrapper ->
-                    val name = wrapper.plugin.internalName
-                    if (name in missing && name !in wanted) wanted[name] = repository to wrapper
-                }
-        }
-        if (wanted.isEmpty()) {
-            Log.i(TAG, "none of the ${missing.size} starter providers are in the repositories yet")
+        val usedAlready = MiraPluginBudget.installedBytes(activity)
+        if (usedAlready >= MiraPluginBudget.MAX_BYTES) {
+            Log.i(TAG, "the cap is already full: $usedAlready bytes installed")
             return 0
         }
 
+        val repositories = waitForRepositories()
+        val candidates = ArrayList<Pair<RepositoryData, SitePlugin>>()
+        repositories.forEach { repository ->
+            runCatching { RepositoryManager.getRepoPlugins(repository) }.getOrNull()
+                ?.forEach { wrapper ->
+                    val plugin = wrapper.plugin
+                    // status 0 is the repository saying the extension is down
+                    if (plugin.status == 0) return@forEach
+                    if (MiraPluginBudget.isInstalled(activity, plugin.internalName, repository.url)) {
+                        return@forEach
+                    }
+                    if (plugin.internalName in prefs.starterDone()) return@forEach
+                    candidates.add(repository to plugin)
+                }
+        }
+        if (candidates.isEmpty()) {
+            Log.i(TAG, "no provider is waiting to be installed")
+            return 0
+        }
+
+        val ordered = candidates.sortedWith(
+            compareBy(
+                { rankOf(it.second) },
+                { it.second.fileSize ?: Long.MAX_VALUE },
+            )
+        )
+
+        var used = usedAlready
         var installed = 0
-        val total = wanted.size
-        _progress.value = Progress(0, total)
-        wanted.forEach { (name, pair) ->
-            val (repository, wrapper) = pair
-            val plugin = wrapper.plugin
+        var skipped = 0
+        _progress.value = Progress(installed, used)
+        for ((repository, plugin) in ordered) {
+            val size = plugin.fileSize ?: 0L
+            if (size > 0 && used + size > MiraPluginBudget.MAX_BYTES) {
+                // Does not fit. Keep going: what is left in the list is smaller, and the cap is
+                // meant to buy the most extensions it can.
+                skipped++
+                continue
+            }
             val ok = runCatching {
                 PluginManager.downloadPlugin(
                     activity = activity,
@@ -153,16 +179,21 @@ object MiraPluginBootstrap {
             }.getOrDefault(false)
             if (ok) {
                 installed++
-                prefs.edit().putStringSet(
-                    STARTER_DONE,
-                    prefs.starterDone() + name
-                ).apply()
+                // Read the total off the device instead of adding up what was attempted, so a
+                // retry or a half-written file can never be counted twice.
+                used = MiraPluginBudget.installedBytes(activity)
+                prefs.edit().putStringSet(STARTER_DONE, prefs.starterDone() + plugin.internalName)
+                    .apply()
             }
-            _progress.value = Progress(installed, total)
-            Log.i(TAG, "$name: $ok ($installed/$total)")
+            _progress.value = Progress(installed, used)
+            Log.i(TAG, "${plugin.internalName}: $ok ($installed in, $used bytes)")
         }
         _progress.value = null
-        Log.i(TAG, "installed $installed of $total starter providers")
+        Log.i(
+            TAG,
+            "installed $installed of ${ordered.size} providers, $used bytes of " +
+                "${MiraPluginBudget.MAX_BYTES}, $skipped did not fit"
+        )
         return installed
     }
 

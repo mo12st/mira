@@ -2199,9 +2199,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // of an empty box and a button to press. This runs on every launch until the set is
             // complete: a provider that failed last time is the only thing downloaded now.
             val starters = runCatching {
-                MiraPluginBootstrap.installStarterProviders(this@MainActivity)
+                MiraPluginBootstrap.installProviders(this@MainActivity)
             }.getOrDefault(0)
-            Log.i("MiraBootstrap", "first run installed $starters starter providers")
+            Log.i("MiraBootstrap", "first run installed $starters providers")
         }
     }
 

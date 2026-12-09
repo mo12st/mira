@@ -327,6 +327,25 @@ object ExtensionsScreen : Screen {
         )
     }
 
+    /** How many extensions are on the device and how much of the cap they use. */
+    @Composable
+    fun BudgetLine(state: ExtensionsState) {
+        val installed = state.plugins.data.values.filter { it.downloadLocation != null }
+        val bytes = installed.sumOf { it.source?.size ?: 0L }
+        val capMb = (AndroidRepositoryManager.maxPluginBytes / (1024L * 1024L)).toInt()
+        val usedMb = (bytes / (1024L * 1024L)).toInt()
+        Text(
+            text = stringResource(R.string.mira_plugins_budget, installed.size, usedMb, capMb),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(
+                start = MaterialTheme.padding.medium,
+                end = MaterialTheme.padding.medium,
+                top = MaterialTheme.padding.small,
+            ),
+        )
+    }
+
     @Composable
     fun TopActionRow(state: ExtensionsState, onAction: (ExtensionsAction) -> Unit) {
         val scope = rememberCoroutineScope()
@@ -687,6 +706,11 @@ object ExtensionsScreen : Screen {
             item(key = "header") {
                 Spacer(modifier = Modifier.height(MaterialTheme.padding.medium))
                 SettingsFragmentScreen.SettingsSearch(textState)
+            }
+            // What the extensions take, against the cap, where he can see it rather than in a
+            // log: the number that decides what install-all can still fit.
+            item(key = "budget") {
+                BudgetLine(state)
             }
             if (state.searchPlugins) {
                 item(key = "filter") {
@@ -1456,6 +1480,16 @@ object ExtensionsScreen : Screen {
                         Text(
                             text =
                                 stringResource(R.string.plugins_not_downloaded, dialog.failed)
+                        )
+                    }
+                    // The cap, said out loud: what did not fit and what it would take.
+                    if (dialog.skipped > 0) {
+                        Text(
+                            text = stringResource(
+                                R.string.mira_plugins_cap_skipped,
+                                dialog.skipped,
+                                (dialog.skippedBytes / (1024L * 1024L)).toInt(),
+                            )
                         )
                     }
                     if (!finished) {

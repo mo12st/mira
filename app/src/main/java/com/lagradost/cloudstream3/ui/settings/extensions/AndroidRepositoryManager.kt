@@ -9,6 +9,7 @@ import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.cmap
 import com.lagradost.cloudstream3.plugins.PLUGIN_VERSION_NOT_SET
+import com.lagradost.cloudstream3.plugins.MiraPluginBudget
 import com.lagradost.cloudstream3.plugins.PluginData
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.plugins.PluginManager.deletePlugin
@@ -279,4 +280,15 @@ object AndroidRepositoryManager : RepositoryManager {
             repository.toData()
         )
     }
+
+    /**
+     * The cap is on everything installed, and this is what is actually on the device, so a
+     * half-written file or a retried download can never be counted twice.
+     */
+    override fun installedPluginBytes(): Long {
+        val context = CommonActivity.activity ?: return 0L
+        return MiraPluginBudget.installedBytes(context)
+    }
+
+    override val maxPluginBytes: Long get() = MiraPluginBudget.MAX_BYTES
 }

@@ -382,6 +382,9 @@ data class PluginsUpdatingDialog(
     val total: Int,
     val downloaded: Int,
     val failed: Int,
+    /** What the cap did not leave room for, so the screen can say so instead of just stopping. */
+    val skipped: Int = 0,
+    val skippedBytes: Long = 0L,
 ) {
     val progress get() = downloaded + failed
 }
@@ -423,6 +426,12 @@ interface RepositoryManager {
     ): String
 
     suspend fun updateRepositoryInfo(repository: RepositoryInfo)
+
+    /** What the installed extensions take on the device right now, in bytes. */
+    fun installedPluginBytes(): Long = 0L
+
+    /** The hard cap the installed extensions may not pass, in bytes. Zero means no cap. */
+    val maxPluginBytes: Long get() = 0L
 }
 
 @Immutable
@@ -907,6 +916,12 @@ class ExtensionsViewModel2(
             val updateMutex = Mutex()
             var failed = 0
             var downloaded = 0
+            var skipped = 0
+            var skippedBytes = 0L
+            // The cap is on everything installed, so it is read off the device once and then
+            // kept current as each extension lands.
+            var used = manager.installedPluginBytes()
+            val cap = manager.maxPluginBytes
 
             updateState {
                 copy(
@@ -919,6 +934,13 @@ class ExtensionsViewModel2(
             }
 
             for (plugin in plugins) {
+                val size = plugin.source?.size ?: 0L
+                if (cap > 0L && size > 0L && used + size > cap) {
+                    skipped += 1
+                    skippedBytes += size
+                    continue
+                }
+                used += size
                 downloadDispatcher.launch(plugin.uuid) {
                     val isSuccess = downloadPlugin(plugin)
                     if (!isActive) {
@@ -930,17 +952,33 @@ class ExtensionsViewModel2(
                             downloaded += 1
                         } else {
                             failed += 1
+                            used -= size
                         }
                         updateState {
                             copy(
                                 updateAllPluginsDialog = PluginsUpdatingDialog(
                                     total = total,
                                     failed = failed,
-                                    downloaded = downloaded
+                                    downloaded = downloaded,
+                                    skipped = skipped,
+                                    skippedBytes = skippedBytes
                                 )
                             )
                         }
                     }
+                }
+            }
+            if (skipped > 0) {
+                updateState {
+                    copy(
+                        updateAllPluginsDialog = PluginsUpdatingDialog(
+                            total = total,
+                            failed = failed,
+                            downloaded = downloaded,
+                            skipped = skipped,
+                            skippedBytes = skippedBytes
+                        )
+                    )
                 }
             }
         }
