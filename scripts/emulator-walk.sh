@@ -46,3 +46,8 @@ adb logcat -d -s MiraBootstrap > "$OUT/bootstrap.txt" || true
 # The plugin loader names every plugin it refuses (the ones carrying the ad vendor's announcer),
 # and a tail of the whole buffer loses those lines, so read that tag on its own too.
 adb logcat -d -s PluginManager > "$OUT/plugins.txt" || true
+# The same list, from the app's own files, because the log buffer rolls: this is the copy that
+# cannot be evicted by the walk's own noise.
+adb shell run-as com.mira.app cat files/refused-plugins.txt > "$OUT/refused-plugins.txt" 2>&1 || true
+adb shell run-as com.mira.app ls files/Extensions > "$OUT/installed-plugins.txt" 2>&1 || true
+echo "installed files: $(adb shell run-as com.mira.app ls files/Extensions 2>/dev/null | wc -l)" >> "$OUT/installed-plugins.txt"
