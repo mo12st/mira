@@ -19,6 +19,7 @@ import com.lagradost.cloudstream3.ui.APIRepository
 import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.DataStoreHelper.currentAccount
+import com.lagradost.cloudstream3.utils.ProviderHealth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -360,13 +361,22 @@ class SearchViewModel : ViewModel() {
                 }.amap { a -> // Parallel
                     // A provider that hangs used to hold the whole search open until its own
                     // timeout ran out. Each one now gets a fixed window and is reported if it misses it.
+                    val startedAt = System.currentTimeMillis()
                     val search = try {
                         withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
                             if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
+                        }.also { result ->
+                            val took = System.currentTimeMillis() - startedAt
+                            if (result == null) {
+                                ProviderHealth.timeout(a.name, took)
+                            } else {
+                                ProviderHealth.success(a.name, took)
+                            }
                         }
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (t: Throwable) {
+                        ProviderHealth.failure(a.name, System.currentTimeMillis() - startedAt, t)
                         null
                     }
                     if (currentSearchIndex != currentIndex) return@amap

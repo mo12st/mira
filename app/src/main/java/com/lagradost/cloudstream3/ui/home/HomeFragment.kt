@@ -112,6 +112,7 @@ import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.EmptyEvent
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getFlagFromIso
 import com.lagradost.cloudstream3.utils.TvChannelUtils
+import com.lagradost.cloudstream3.utils.ProviderHealth
 import com.lagradost.cloudstream3.utils.UIHelper.dismissSafe
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
 import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
@@ -710,9 +711,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 .filter { it.name != current && it.supportedTypes.isNotEmpty() }
                 .take(8)
             others.flatMap { api ->
+                val startedAt = System.currentTimeMillis()
                 try {
-                    when (val res = APIRepository(api).getMainPage(1)) {
-                        is Resource.Success -> res.value.filterNotNull().flatMap { home ->
+                    val page = APIRepository(api).getMainPage(1)
+                    val took = System.currentTimeMillis() - startedAt
+                    if (page is Resource.Success) {
+                        ProviderHealth.success(api.name, took)
+                    } else {
+                        ProviderHealth.failure(api.name, took, null)
+                    }
+                    when (page) {
+                        is Resource.Success -> page.value.filterNotNull().flatMap { home ->
                             home.items.orEmpty().mapNotNull { list ->
                                 val items = list.list.filter { !isHiddenItem(it) }
                                 if (items.isEmpty()) {
@@ -737,9 +746,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     }
                 } catch (cancelled: CancellationException) {
                     // The budget fired. Stop now instead of walking the rest of the list.
+                    ProviderHealth.timeout(api.name, System.currentTimeMillis() - startedAt)
                     throw cancelled
                 } catch (e: Exception) {
                     // One dead provider costs its own rows and nothing else.
+                    ProviderHealth.failure(api.name, System.currentTimeMillis() - startedAt, e)
                     emptyList()
                 }
             }
@@ -1289,6 +1300,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                     everySource
                                 }
                                 if (loadId != homeLoadId) return@launch
+                                // One line naming the slowest or dead source, so a slow page can
+                                // be traced to a provider instead of to the app.
+                                android.util.Log.i("MiraHome", ProviderHealth.summaryLine())
                                 if (homeViewModel.apiName.value != selectedSource) return@launch
                                 homeComposeState.sections = shown
                                 homeComposeState.screenState = screenStateFor(shown.isEmpty())
