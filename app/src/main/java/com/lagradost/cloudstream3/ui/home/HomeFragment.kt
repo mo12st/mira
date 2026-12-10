@@ -739,18 +739,24 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
      * both have kept once. Sections keep their provider's own order within a rank.
      */
     private fun orderSections(sections: List<HomeSection>): List<HomeSection> {
-        val seen = HashSet<String>()
+        // One set per rail, not one for the whole page. A title's identity inside a rail is its
+        // name, so two sources offering the same film into "Trending" is one card; the same film
+        // in "Trending" and in "New" is two cards, because those are two different shelves and
+        // dropping it from the second one is a title quietly missing from the page.
+        val seenByRail = HashMap<String, HashSet<String>>()
         val merged = LinkedHashMap<String, HomeSection>()
         sections
             .sortedBy { sectionRank(it.name) }
             .forEach { section ->
+                val rail = section.name.trim().lowercase()
+                val seen = seenByRail.getOrPut(rail) { HashSet() }
                 val fresh = section.items.filter { item ->
                     seen.add(item.name.trim().lowercase())
                 }
                 if (fresh.isEmpty()) return@forEach
                 // Bands with the same name from different providers become one band, so the page
                 // never splits itself by provider.
-                val key = section.name.trim().lowercase()
+                val key = rail
                 val existing = merged[key]
                 merged[key] = if (existing == null) {
                     HomeSection(
