@@ -166,6 +166,30 @@ def main():
         print("focus at the end:", focus())
         return
 
+    if MODE == "probe":
+        # Which plugin files are on the device, and what the filter refused. The advert came back on
+        # a build that carries the filter, so the files themselves are the evidence, not a guess at
+        # which repository served it.
+        time.sleep(15)
+        for label, cmd in (
+            ("files", ["shell", "run-as", APP, "ls", "-lR", "files"]),
+            ("refused", ["shell", "run-as", APP, "cat", "files/refused-plugins.txt"]),
+        ):
+            out = adb(*cmd)
+            (OUT / ("probe-" + label + ".txt")).write_text(
+                ((out.stdout or "") + (out.stderr or ""))[:200000])
+        jars = (adb("shell", "run-as", APP, "find", "files", "-name", "*.jar").stdout or "").split()
+        jars += (adb("shell", "run-as", APP, "find", "files", "-name", "*.cs3").stdout or "").split()
+        (OUT / "probe-jars.txt").write_text("\n".join(jars))
+        for index, jar in enumerate(jars[:12]):
+            blob = subprocess.run(["adb", "exec-out", "run-as", APP, "cat", jar],
+                                  capture_output=True).stdout
+            name = re.sub(r"[^A-Za-z0-9_.-]", "_", jar.split("/")[-1])
+            (OUT / ("probe-%02d-%s" % (index, name))).write_bytes(blob)
+            print("pulled", jar, len(blob), "bytes")
+        shot("probe")
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
