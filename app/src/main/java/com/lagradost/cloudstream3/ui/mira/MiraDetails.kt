@@ -24,18 +24,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -176,6 +179,16 @@ fun MiraDetailsScreen(
  * The artwork and the way back, nothing else. The title does not sit on the art: over a bright
  * backdrop it fought the poster, so the art ends and the words begin on the page itself.
  */
+/**
+ * A short label sits at the block's reading edge, whichever way its own script runs: the words
+ * keep their script's direction, the line itself starts where the block starts.
+ */
+private fun TextStyle.atReadingEdge(text: String): TextStyle =
+    copy(
+        textDirection = if (text.hasArabicScript()) TextDirection.Rtl else TextDirection.Ltr,
+        textAlign = TextAlign.Left
+    )
+
 /**
  * A paragraph reads in its own script's direction and from its own edge, whatever the screen's
  * direction is. Latin copy set as an RTL paragraph breaks its lines from the wrong side.
@@ -324,17 +337,21 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
             modifier = Modifier.fillMaxWidth(),
         )
         if (state.secondary.isNotEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = MiraScale.s4),
-                horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
-            ) {
-                state.secondary.forEach { action ->
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.Start
-                    ) {
+            // The secondaries start where the words start. This page's copy decides that edge:
+            // Latin copy reads from the left, so the row does too, even on an Arabic screen.
+            val edge = if (state.title.hasArabicScript()) LayoutDirection.Rtl else LayoutDirection.Ltr
+            CompositionLocalProvider(LocalLayoutDirection provides edge) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = MiraScale.s4),
+                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
+                ) {
+                    state.secondary.forEach { action ->
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.Start
+                        ) {
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
@@ -353,11 +370,12 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
                         Spacer(Modifier.height(MiraScale.s1))
                         MiraText(
                             text = action.label,
-                            style = MiraTypeTokens.Tab.forScriptDirection(action.label),
+                            style = MiraTypeTokens.Tab.atReadingEdge(action.label),
                             color = MiraToken.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        }
                     }
                 }
             }
