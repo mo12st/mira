@@ -210,6 +210,7 @@
     <string name="mira_library_tab_collections">المجموعات</string>
     <string name="mira_library_search">دوّر في مكتبتك</string>
     <string name="mira_library_search_hint">دوّر في مكتبتك</string>
+    <string name="mira_library_search_close">اقفل البحث</string>
     <string name="mira_library_no_results">مفيش عنوان اسمه &quot;%1$s&quot;</string>
     <string name="mira_library_count">%1$d عنوان</string>
     <string name="mira_library_sort_recent">الأحدث</string>

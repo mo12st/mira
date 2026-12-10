@@ -42,6 +42,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -178,7 +180,10 @@ fun MiraLibrary(
                     label = stringResource(R.string.mira_library_search),
                 ) { tint -> SearchMark(tint) }
                 if (onDownloads != null) {
-                    RoundIconButton(onClick = onDownloads, label = null) { tint ->
+                    RoundIconButton(
+                        onClick = onDownloads,
+                        label = stringResource(R.string.mira_downloads_title),
+                    ) { tint ->
                         DownloadMark(tint)
                     }
                 }
@@ -327,11 +332,13 @@ private fun LibrarySearchField(
                 )
             }
         }
+        val closeLabel = stringResource(R.string.mira_library_search_close)
         if (query.isNotEmpty()) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .clickable(onClick = onClose)
+                    .clickable(onClickLabel = closeLabel, onClick = onClose)
+                    .semantics { contentDescription = closeLabel }
                     .padding(MiraScale.s1)
             ) {
                 CloseMark(MiraToken.textSecondary)
@@ -762,7 +769,8 @@ private fun RoundIconButton(
             .size(38.dp)
             .clip(RoundedCornerShape(50))
             .background(MiraColors.Graphite)
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = label, onClick = onClick)
+            .semantics { label?.let { contentDescription = it } },
         contentAlignment = Alignment.Center,
     ) {
         content(MiraColors.Ivory)

@@ -1042,6 +1042,7 @@
     <string name="mira_library_tab_collections">Collections</string>
     <string name="mira_library_search">Search your library</string>
     <string name="mira_library_search_hint">Search your library</string>
+    <string name="mira_library_search_close">Close the search</string>
     <string name="mira_library_no_results">No title matches &quot;%1$s&quot;</string>
     <string name="mira_library_count">%1$d titles</string>
     <string name="mira_library_sort_recent">Recent</string>
