@@ -738,6 +738,10 @@ class PlayerView @JvmOverloads constructor(
         Log.e(TAG, "playback failed, kind=${playbackFailureKind(exception)}, detail=$detail")
         if (findViewById<View>(MIRA_ERROR_VIEW_ID) != null) return
 
+        // The video is a SurfaceView, which draws in its own layer above everything in this
+        // view. Hiding it is what lets the message be seen instead of a black rectangle.
+        exoPlayerView?.isGone = true
+
         val overlay = ComposeView(context).apply {
             id = MIRA_ERROR_VIEW_ID
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
