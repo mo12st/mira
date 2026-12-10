@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -106,12 +106,11 @@ fun MiraDetailsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = MiraScale.s7),
             ) {
-                item { DetailsArtwork(state, handlers.onBack) }
-                item { DetailsTitleRow(state) }
-                item { DetailsActions(state, handlers) }
+                item { DetailsHero(state, handlers.onBack) }
                 state.plot?.takeIf { it.isNotBlank() }?.let { plot ->
                     item { Synopsis(plot) }
                 }
+                item { DetailsActions(state, handlers) }
 
                 if (state.seasons.size > 1) {
                     item {
@@ -175,179 +174,210 @@ fun MiraDetailsScreen(
  * The artwork and the way back, nothing else. The title does not sit on the art: over a bright
  * backdrop it fought the poster, so the art ends and the words begin on the page itself.
  */
-@Composable
-private fun DetailsArtwork(state: MiraDetailsState, onBack: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(16f / 9f)
-    ) {
-        AsyncImage(
-            model = state.backdrop ?: state.poster,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        // A fade into the page at the bottom, so the art ends instead of stopping at a hard edge.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.45f to MiraToken.bgCanvas.copy(alpha = 0f),
-                        1f to MiraToken.bgCanvas
-                    )
-                )
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(MiraScale.s4)
-                .size(38.dp)
-                .clip(RoundedCornerShape(50))
-                .background(MiraToken.bgCanvas.copy(alpha = 0.55f))
-                .clickable(onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
-                contentDescription = null,
-                tint = MiraToken.textPrimary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
-}
+/** A line reads from its own script's edge: Arabic from the right, Latin from the left. */
+private fun scriptAlign(text: String): TextAlign =
+    if (text.hasArabicScript()) TextAlign.Right else TextAlign.Left
 
 /**
- * The poster and the words about the title, on one grid under the art: a real poster at its own
- * 2:3 shape, the text column starting at the same top edge, the title at a size that holds two
- * lines, then one metadata line holding the kind and the year together.
+ * The hero and the title block as one piece, the way the concept page has it: backdrop at the
+ * top, the poster overlapping its lower edge, and the words beside the poster starting at the
+ * poster's own top edge. The poster is the anchor, so the block cannot float away from the art.
  */
 @Composable
-private fun DetailsTitleRow(state: MiraDetailsState) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s2),
-        verticalAlignment = Alignment.Top
-    ) {
-        Box(
-            modifier = Modifier
-                .width(112.dp)
-                .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(MiraRadius.Poster))
-                .background(MiraToken.bgSurface2)
-                .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(MiraRadius.Poster))
-        ) {
-            AsyncImage(
-                model = state.poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
+    val posterWidth = 100.dp
+    val posterHeight = posterWidth * 1.5f
+    val posterOverlap = 48.dp
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val artHeight = maxWidth * 9f / 16f
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(artHeight)
+            ) {
+                AsyncImage(
+                    model = state.backdrop ?: state.poster,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // A fade into the page at the bottom, so the art ends instead of stopping at a
+                // hard edge and the poster's overhang has something to sit on.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.40f to MiraToken.bgCanvas.copy(alpha = 0f),
+                                1f to MiraToken.bgCanvas
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(MiraScale.s4)
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MiraToken.bgCanvas.copy(alpha = 0.55f))
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
+                        contentDescription = null,
+                        tint = MiraToken.textPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            // The part of the poster that hangs below the art, so the block below starts clear.
+            Spacer(Modifier.height(posterHeight - posterOverlap))
         }
-        Column(
+        Row(
             modifier = Modifier
-                .weight(1f)
-                .padding(start = MiraScale.s4),
-            verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+                .fillMaxWidth()
+                .padding(top = artHeight - posterOverlap)
+                .padding(horizontal = MiraScale.ScreenMargin),
+            verticalAlignment = Alignment.Top
         ) {
-            MiraText(
-                text = state.title,
-                // A title, not a headline: two lines at this size, so the artwork stays the
-                // loudest thing on the page.
-                style = MiraTypeTokens.List.copy(
-                    fontSize = 20.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            // Kind and year are one line, not two: they are the same kind of fact.
-            val metaLine = listOfNotNull(
-                state.kind?.takeIf { it.isNotBlank() },
-                state.meta?.takeIf { it.isNotBlank() },
-            ).joinToString(" · ")
-            if (metaLine.isNotBlank()) {
+            // First child, so in Arabic it lands on the right, mirroring the concept's poster.
+            Box(
+                modifier = Modifier
+                    .width(posterWidth)
+                    .height(posterHeight)
+                    .clip(RoundedCornerShape(MiraRadius.Poster))
+                    .background(MiraToken.bgSurface2)
+                    .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(MiraRadius.Poster))
+            ) {
+                AsyncImage(
+                    model = state.poster,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = MiraScale.s4),
+                verticalArrangement = Arrangement.spacedBy(MiraScale.s1)
+            ) {
                 MiraText(
-                    text = metaLine,
-                    style = MiraTypeTokens.Caption,
-                    color = MiraToken.textSecondary,
+                    text = state.title,
+                    // A title beside a poster, not a headline over it: two lines at most.
+                    style = MiraTypeTokens.List.copy(
+                        fontSize = 19.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Start,
+                    textAlign = scriptAlign(state.title),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // Kind and year are one line, not two: they are the same kind of fact.
+                val metaLine = listOfNotNull(
+                    state.kind?.takeIf { it.isNotBlank() },
+                    state.meta?.takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (metaLine.isNotBlank()) {
+                    MiraText(
+                        text = metaLine,
+                        style = MiraTypeTokens.Caption,
+                        color = MiraToken.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = scriptAlign(metaLine),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * One action row: the primary action on one side, every secondary action on the same line. The
- * secondaries are icon-only here, because four labelled columns plus a pill do not fit on a
- * phone and the row was clipping the last of them.
+ * The page's controls: the primary action on its own full-width line so it reads as the page's
+ * main control, then the secondary actions on a line of their own, one even column each. A pill
+ * and one circle on the same line never balance.
  */
 @Composable
 private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandlers) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s4, bottom = MiraScale.s2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
+            .padding(top = MiraScale.s4, bottom = MiraScale.s2)
     ) {
-        Box(modifier = Modifier.weight(1f)) {
-            MiraPillButton(
-                text = state.primaryLabel,
-                onClick = handlers.onPlay,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        state.secondary.forEach { action ->
-            Box(
+        MiraPillButton(
+            text = state.primaryLabel,
+            onClick = handlers.onPlay,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.secondary.isNotEmpty()) {
+            Row(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(MiraToken.bgSurface)
-                    .clickable(onClick = action.onClick),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(top = MiraScale.s4),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
             ) {
-                Icon(
-                    painter = painterResource(action.icon),
-                    contentDescription = action.label,
-                    tint = MiraToken.textPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
+                state.secondary.forEach { action ->
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(MiraToken.bgSurface)
+                                .clickable(onClick = action.onClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(action.icon),
+                                contentDescription = action.label,
+                                tint = MiraToken.textPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(MiraScale.s1))
+                        MiraText(
+                            text = action.label,
+                            style = MiraTypeTokens.Tab,
+                            color = MiraToken.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = scriptAlign(action.label),
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-/** The synopsis: its own block, padded, with room under it before whatever comes next. */
+/** The synopsis: full width, on the screen margins, read from its own script's edge. */
 @Composable
 private fun Synopsis(plot: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s4, bottom = MiraScale.s6)
+            .padding(top = MiraScale.s2, bottom = MiraScale.s1)
     ) {
         MiraText(
             text = plot,
             style = MiraTypeTokens.Body,
             color = MiraToken.textSecondary,
+            textAlign = scriptAlign(plot),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-/** Season tabs: the concept's tab shape, text with a 2px Signal underline, never a pill. */
 @Composable
 private fun SeasonTabs(seasons: List<String>, selected: Int, onSeason: (Int) -> Unit) {
     LazyRow(
