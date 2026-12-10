@@ -19,6 +19,7 @@
     <string name="mira_profile_row_settings">الإعدادات</string>
     <string name="mira_profile_row_accounts">الحسابات</string>
     <string name="mira_history_title">سجل المشاهدة</string>
+    <string name="mira_history_untitled">بدون عنوان</string>
     <string name="mira_history_empty_title">مفيش حاجة اتفرجت عليها لسه</string>
     <string name="mira_history_empty_body">أي فيلم أو حلقة تفتحها هتظهر هنا بآخر وقت شفتها فيه.</string>
     <string name="mira_watch_watching">بشاهدها</string>

@@ -73,7 +73,10 @@ class HistoryFragment : Fragment() {
             val state = DataStoreHelper.getResultWatchState(id)
             MiraHistoryRow(
                 id = id,
-                name = entry.name,
+                // A record whose title never arrived still belongs in the history: he watched the
+                // thing. The row opens as usual, it just does not pretend to know the name.
+                name = entry.name?.takeIf { it.isNotBlank() }
+                    ?: stringResource(R.string.mira_history_untitled),
                 poster = entry.posterUrl,
                 detail = listOfNotNull(
                     entry.year?.let { NumberFormat.getIntegerInstance().format(it) },

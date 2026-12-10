@@ -988,4 +988,5 @@
     <string name="keys_clear">امسحه</string>
     <string name="settings_group_keys">المفاتيح</string>
     <string name="settings_group_keys_desc">TMDB ومفاتيح تانية</string>
+    <string name="mira_history_untitled">بدون عنوان</string>
 </resources>

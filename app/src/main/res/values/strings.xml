@@ -878,6 +878,7 @@
     <string name="mira_profile_row_settings">Settings</string>
     <string name="mira_profile_row_accounts">Accounts</string>
     <string name="mira_history_title">Watch history</string>
+    <string name="mira_history_untitled">Untitled</string>
     <string name="mira_history_empty_title">Nothing watched yet</string>
     <string name="mira_history_empty_body">Any film or episode you open shows up here with the last time you watched it.</string>
     <string name="mira_watch_watching">Watching</string>

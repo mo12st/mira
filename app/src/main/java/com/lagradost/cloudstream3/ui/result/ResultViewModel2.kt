@@ -785,7 +785,9 @@ class ResultViewModel2 : ViewModel() {
                         current?.bookmarkedTime ?: unixTimeMS,
                         currentId,
                         unixTimeMS,
-                        response.name,
+                        // A blank title is stored blank, so the screen can fall back to a neutral
+                        // label instead of showing an empty line as if it were a name.
+                        response.name?.takeIf { it.isNotBlank() } ?: "",
                         response.url,
                         response.apiName,
                         response.type,
