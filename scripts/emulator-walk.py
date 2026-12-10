@@ -49,6 +49,10 @@ def dump():
             "text": attr("text"),
             "cx": (int(b.group(1)) + int(b.group(3))) // 2,
             "cy": (int(b.group(2)) + int(b.group(4))) // 2,
+            # A card is a clickable view with an area; a section heading is not clickable at all,
+            # so the area and the click flag are what tell a poster from a label.
+            "clickable": attr("clickable") == "true",
+            "area": (int(b.group(3)) - int(b.group(1))) * (int(b.group(4)) - int(b.group(2))),
         })
     return nodes
 
@@ -202,16 +206,15 @@ def main():
             # frames: a search for a word some sources do not carry can land on an empty page.
             opened = None
             nodes = dump()
-            # A card's title sits under its poster, low on the page. The poster is what opens the
-            # title, so tap above the title rather than on a section heading halfway down.
-            for node in nodes:
-                text = node["text"].strip()
-                if 3 < len(text) <= 60 and height * 0.70 < node["cy"] < height * 0.90:
-                    opened = node
-                    break
+            # The biggest clickable thing on the page that is not the tab bar is a poster card.
+            cards = [n for n in nodes
+                     if n.get("clickable") and n.get("area", 0) > 8000
+                     and height * 0.20 < n["cy"] < height * 0.88]
+            if cards:
+                opened = max(cards, key=lambda n: n["area"])
             if opened is not None:
-                print("opening a title:", opened["text"][:40])
-                tap(opened["cx"], max(0, opened["cy"] - 55))
+                print("opening a card at", opened["cx"], opened["cy"], "area", opened["area"])
+                tap(opened["cx"], opened["cy"])
                 time.sleep(9)
                 shot("details")
                 for index in range(2):
