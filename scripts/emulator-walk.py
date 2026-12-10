@@ -268,5 +268,52 @@ def main():
                 time.sleep(8)
                 shot("repository")
 
+def diagnostics():
+    """What the app can tell us about itself, written where the run keeps it.
+
+    A person using the app reports lag and ads; these are the numbers behind that, taken from
+    the same session: a cold start timed by the system, the frame statistics, the heap, and the
+    inventory of installed plugins with the ones the advert filter refused.
+    """
+    report = []
+
+    def run(args, label=None):
+        result = subprocess.run(["adb"] + args, capture_output=True, text=True)
+        text = (result.stdout or "") + (result.stderr or "")
+        report.append("$ adb " + " ".join(args))
+        report.append(text.strip())
+        report.append("")
+        return text
+
+    # Cold start, three times: the first is the one a person feels when they open the app.
+    for index in range(3):
+        adb("shell", "am", "force-stop", "com.mira.app")
+        time.sleep(2)
+        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/.MainActivity"])
+        total = re.search(r"TotalTime:\s*(\d+)", text)
+        report.append("cold start %d: %s ms" % (index + 1, total.group(1) if total else "not reported"))
+        report.append("")
+        time.sleep(3)
+
+    # Scroll the feed the way a person does, then read the frame statistics.
+    adb("shell", "dumpsys", "gfxinfo", "com.mira.app", "reset")
+    for _ in range(6):
+        adb("shell", "input", "swipe", "160", "560", "160", "180", "250")
+        time.sleep(1)
+    run(["shell", "dumpsys", "gfxinfo", "com.mira.app"])
+
+    # The heap, and the plugins on disk with the ones the filter refused.
+    run(["shell", "dumpsys", "meminfo", "com.mira.app"])
+    run(["shell", "run-as", "com.mira.app", "ls", "-l", "files/plugins"])
+    run(["shell", "run-as", "com.mira.app", "cat", "files/refused-plugins.txt"])
+
+    (OUT / "diagnostics.txt").write_text("\n".join(report), encoding="utf-8")
+    print("diagnostics written to", OUT / "diagnostics.txt")
+
+
 if __name__ == "__main__":
     main()
+    try:
+        diagnostics()
+    except Exception as error:  # a diagnostics failure must not lose the frames
+        print("diagnostics failed:", error)
