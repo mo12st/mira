@@ -36,6 +36,11 @@ object MiraPluginFilter {
         "com/allforu/Announcer",
         "Keep The Repo Alive",
         "allforu-goal.pages.dev",
+        // A second vendor, found the same way: a dialog naming the phisher repo led to its plugin,
+        // whose dex carries this donation manager and the "Support Phisher Repo" copy.
+        "com/phisher98/donation/DonationManager",
+        "Support Phisher Repo",
+        "extensions alive",
     ).map { it.toByteArray(Charsets.UTF_8) }
 
     /** True when any dex in the plugin carries the advert's code or its own copy. */
