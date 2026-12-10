@@ -89,6 +89,26 @@ object ProviderHealth {
             .thenBy { it.name }
     )
 
+    /**
+     * True when this source has failed more than once and has never answered in this session.
+     *
+     * Home asks every installed source for its front page, and 212 of 223 on a real device were
+     * dead: the page spent its whole budget waiting on sources that had nothing to give. One
+     * failure proves nothing, so a single failure never sets a source aside, and a source that has
+     * answered even once is never set aside either. Nothing is removed from the app: a source set
+     * aside here is still searched, still opened from its own page, and comes back the moment it
+     * answers anything.
+     */
+    fun setAsideForHome(name: String): Boolean = stats[name]?.let { s ->
+        synchronized(s) { s.successes == 0 && (s.failures + s.timeouts) >= 2 }
+    } ?: false
+
+    /** The sources Home is not asking, so the count can be shown instead of felt. */
+    fun setAsideNames(): List<String> = stats.entries
+        .filter { (_, s) -> synchronized(s) { s.successes == 0 && (s.failures + s.timeouts) >= 2 } }
+        .map { it.key }
+        .sorted()
+
     /** One line for the log: how many providers answered, how many did not, and who was worst. */
     fun summaryLine(): String {
         val all = snapshot()

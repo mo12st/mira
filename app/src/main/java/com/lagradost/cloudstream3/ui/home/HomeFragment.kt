@@ -1417,17 +1417,36 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 // that has arrived is ever thrown away because something else was
                                 // slow: a source that misses its deadline contributes nothing.
                                 val others = apis.filter {
-                                    it.name != selectedSource && it.supportedTypes.isNotEmpty()
+                                    it.name != selectedSource &&
+                                        it.supportedTypes.isNotEmpty() &&
+                                        !ProviderHealth.setAsideForHome(it.name)
+                                }
+                                val setAside = apis.count { ProviderHealth.setAsideForHome(it.name) }
+                                if (setAside > 0) {
+                                    android.util.Log.i(
+                                        "MiraHome",
+                                        "not asking $setAside sources that have not answered this session"
+                                    )
                                 }
                                 var page = firstPage
                                 val mergeLock = Any()
                                 val jobs = others.map { api ->
                                     async(Dispatchers.IO) {
                                         val startedAt = System.currentTimeMillis()
+                                        // The deadline has to be the caller's, not the callee's: a
+                                        // blocking network call ignores cancellation, and a source
+                                        // that took 13.4 s against an 8 s budget held the page.
+                                        // The work runs on its own coroutine, so the wait ends on
+                                        // time whether or not the call comes back.
                                         val result = runCatching {
-                                            withTimeoutOrNull(PerSourceBudgetMs) {
+                                            val work = async(Dispatchers.IO) {
                                                 APIRepository(api).getMainPage(1)
                                             }
+                                            val answered = withTimeoutOrNull(PerSourceBudgetMs) {
+                                                work.await()
+                                            }
+                                            if (answered == null) work.cancel()
+                                            answered
                                         }.getOrNull()
                                         val took = System.currentTimeMillis() - startedAt
                                         when {
