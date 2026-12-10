@@ -172,6 +172,16 @@ def main():
                 print("chip tapped:", chip["text"])
                 tap(chip["cx"], chip["cy"])
                 time.sleep(5)
+                # A provider can put its own dialog up when the filtered page asks it for its front
+                # page. Clear it, then photograph the page underneath: the frame has to show the
+                # filter, not somebody's donation pitch.
+                for _ in range(2):
+                    dialog = find(dump(), "Maybe Later", "Maybe later", "Not now", "لا شكرا",
+                                  "لاحقا", "Donate")
+                    if dialog is None:
+                        break
+                    tap(dialog["cx"], dialog["cy"])
+                    time.sleep(3)
                 shot("home-chip")
                 # A chip that filters leaves Home in place; one that navigates does not. Only go
                 # back when the bar is gone, so a filtering build is not walked out of the app.
