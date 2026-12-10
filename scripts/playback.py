@@ -406,10 +406,6 @@ def main():
         check_legacy_failure_surface()
     except Exception as exc:
         SAID.append("legacy surface check failed: %r" % (exc,))
-    try:
-        find_no_poster_title()
-    except Exception as exc:
-        SAID.append("no poster step failed: %r" % (exc,))
     runCatchingLibrary = True
     if runCatchingLibrary:
         try:
