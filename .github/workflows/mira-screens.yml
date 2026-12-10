@@ -13,6 +13,10 @@ on:
         description: asset pattern on that tag, so one build can be probed from a staging tag
         required: false
         default: '*.apk'
+      network:
+        description: on or off; off cuts the emulator's wifi and data so a walk cannot reach a provider
+        required: false
+        default: 'on'
       frame:
         description: one frame per run (cast or error); leave empty for the full walk
         required: false
@@ -57,7 +61,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             chmod +x scripts/emulator-walk.sh
-            ./scripts/emulator-walk.sh shots
+            ./scripts/emulator-walk.sh shots ${{ inputs.network }}
 
       - name: Keep the screenshots
         if: always()

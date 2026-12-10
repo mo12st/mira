@@ -3,8 +3,18 @@
 # runner hands each line to sh separately, so loops and functions must live in this file.
 set -x
 OUT="${1:-shots}"
+NETWORK="${2:-on}"
 mkdir -p "$OUT"
 adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
+# A walk with the network cut is the control: same build, same taps, and no provider can be reached,
+# so a hang that needs a provider request cannot happen.
+if [ "$NETWORK" = "off" ]; then
+  adb shell svc wifi disable > "$OUT/network.txt" 2>&1 || true
+  adb shell svc data disable >> "$OUT/network.txt" 2>&1 || true
+  adb shell settings put global airplane_mode_on 1 >> "$OUT/network.txt" 2>&1 || true
+  adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >> "$OUT/network.txt" 2>&1 || true
+fi
+echo "network $NETWORK" >> "$OUT/network.txt"
 # The buffers wrap: on a long walk the app's own first lines are pushed out before the dump at the
 # end, and a guard that logs once at launch then looks like it never logged. Keep the stream.
 adb logcat -v time > "$OUT/logcat-live.txt" 2>&1 &
