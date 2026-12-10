@@ -228,6 +228,53 @@ def open_a_stream():
     return True
 
 
+def save_a_title_and_open_library():
+    """Save one real title through the app, then photograph the library with its toggles on it.
+
+    An empty library has no view toggles, so the icon set cannot be judged from it: the sweep
+    needs a library that actually holds something.
+    """
+    width, height = screen_size()
+    for _ in range(4):
+        nodes = dump()
+        if any(n["cy"] >= height * 0.8 and bare(n["text"]).strip() in
+               ("الرئيسية", "بحث", "مكتبتي", "أنت") for n in nodes):
+            break
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+
+    go_search("avatar")
+    nodes = dump()
+    dated = [n for n in nodes if n["cy"] > height * 0.45
+             and re.search(r"\(\d{4}\)", bare(n["text"]))]
+    if not dated:
+        SAID.append("library: no card to save")
+        return False
+    tap(dated[0]["cx"], dated[0]["cy"])
+    time.sleep(10)
+
+    nodes = dump()
+    save = find(nodes, "قائمتي", "my list", "أضف")
+    if save is None:
+        SAID.append("library: no save control on the details page")
+        return False
+    tap(save["cx"], save["cy"])
+    time.sleep(4)
+    shot("saved")
+
+    nodes = dump()
+    tab = find([n for n in nodes if n["cy"] >= height * 0.8], "مكتبتي", "library")
+    if tab is None:
+        SAID.append("library: no library tab in the bar")
+        return False
+    tap(tab["cx"], tab["cy"])
+    time.sleep(6)
+    shot("library")
+    nodes = dump()
+    SAID.append("library says: %s" % [bare(n["text"]) for n in nodes if n["text"].strip()][:14])
+    return True
+
+
 def main():
     width, height = screen_size()
     nodes = dump()
@@ -240,6 +287,12 @@ def main():
         nodes = dump()
 
     open_a_stream()
+    runCatchingLibrary = True
+    if runCatchingLibrary:
+        try:
+            save_a_title_and_open_library()
+        except Exception as exc:  # the sweep is a report, not a reason to lose the walk
+            SAID.append("library step failed: %r" % (exc,))
     (OUT / "playback.txt").write_text("\n".join(SAID) + "\n")
 
 
