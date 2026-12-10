@@ -192,8 +192,10 @@ def open_a_stream():
     # The page's own actions (share, my list, download) sit high; the sources and episodes are
     # below them. Tapping an action would leave the app for a share sheet.
     actions = ("مشاركة", "تحميل", "my list", "share", "download", "رجوع", "back")
+    # A synopsis is prose, not a row: it sits in the same band as the sources and was tapped as
+    # one after the details page moved the plot above the controls.
     rows = [n for n in nodes if height * 0.45 < n["cy"] < height * 0.95
-            and len(bare(n["text"]).strip()) > 2
+            and 2 < len(bare(n["text"]).strip()) < 60
             and bare(n["text"]).strip().lower() not in actions]
     if not rows:
         SAID.append("details: nothing listed")
@@ -203,7 +205,9 @@ def open_a_stream():
     shot("streams")
 
     nodes = dump()
-    play = find(nodes, "play", "تشغيل", "شاهد", "watch", "hd")
+    # The page's own control says "شغّل", with a shadda. Without it here the walk tapped whatever
+    # else was in the band and never pressed play at all.
+    play = find(nodes, "play", "تشغيل", "شغّل", "شغل", "شاهد", "watch", "hd")
     if play is not None:
         tap(play["cx"], play["cy"])
     else:
