@@ -415,29 +415,48 @@ def save_a_title_and_open_library():
     return True
 
 
-YOU_ROWS = ("سجل المشاهدة", "الحسابات", "الملف الشخصي", "Watch history", "Accounts")
+# Only the You screen carries these. "Accounts" is no marker: the Settings page
+# has an Accounts row too, and that is how a Settings screen got photographed as
+# the You screen once already.
+YOU_ROWS = ("سجل المشاهدة", "الملف الشخصي")
 
 
 def on_you_root(nodes):
-    texts = [bare(n["text"]) for n in nodes]
-    return any(t.strip() in YOU_ROWS for t in texts)
+    texts = [bare(n["text"]).strip() for n in nodes]
+    return any(t in YOU_ROWS for t in texts)
+
+
+def dismiss_key_offer(nodes):
+    """A fresh start can come up on the keys offer before anything else."""
+    for n in nodes:
+        if bare(n["text"]).strip() in ("مش دلوقتي", "Not now"):
+            tap(n["cx"], n["cy"])
+            time.sleep(2)
+            return True
+    return False
 
 
 def open_you_tab():
     """Photograph the You screen, which carries the drawn row chevrons."""
-    height = screen_size()[1]
+    # A restart clears the tab stacks. Tapping أنت in a session that has been
+    # through Extensions and Settings restores whatever that tab was last left
+    # on (setRestoreState in MainActivity), which is never the You root.
+    adb("shell", "am", "force-stop", "com.mira.app")
+    time.sleep(2)
+    adb("shell", "am", "start", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity")
+    time.sleep(10)
     nodes = dump()
+    dismiss_key_offer(nodes)
+    nodes = dump()
+    height = screen_size()[1]
     you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
     if you is None:
-        SAID.append("you: no You tab in the bar")
+        SAID.append("you: no You tab in the bar after a restart")
         return False
     tap(you["cx"], you["cy"])
     time.sleep(6)
     nodes = dump()
-    # The tab restores the page it was last left on, so a walk that visited
-    # Extensions earlier comes back there instead of the You root. Say so and
-    # come back up, rather than photographing a plugin list as the You screen.
-    for _ in range(6):
+    for _ in range(4):
         if on_you_root(nodes):
             break
         shown = [bare(n["text"]) for n in nodes if n["text"].strip()][:6]
