@@ -437,7 +437,7 @@ def open_you_tab():
     # The tab restores the page it was last left on, so a walk that visited
     # Extensions earlier comes back there instead of the You root. Say so and
     # come back up, rather than photographing a plugin list as the You screen.
-    for _ in range(3):
+    for _ in range(6):
         if on_you_root(nodes):
             break
         shown = [bare(n["text"]) for n in nodes if n["text"].strip()][:6]
@@ -445,6 +445,10 @@ def open_you_tab():
         adb("shell", "input", "keyevent", "4")
         time.sleep(3)
         nodes = dump()
+    if not on_you_root(nodes):
+        # Do not hand back another screen wearing the You frame's name.
+        SAID.append("you: never reached the You root, no frame taken")
+        return False
     shot("you")
     SAID.append("you says: %s" % [bare(n["text"]) for n in nodes if n["text"].strip()][:14])
     return True
