@@ -1494,6 +1494,25 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
     private val miraSimilarLookup = HashMap<String, SearchResponse>()
     private var miraSeasonList: List<Pair<UiText?, Int>> = emptyList()
 
+/** Some providers put a raw media URL where the name goes. A link is not a title. */
+private fun String.isUrlLike(): Boolean {
+    val s = trim().lowercase()
+    return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("www.") ||
+        s.startsWith("magnet:")
+}
+
+/** A provider's placeholder is not a plot. Treating the known ones as empty keeps the provider's
+ * own words off the page instead of printing them in the synopsis. */
+private val PLACEHOLDER_PLOTS = setOf(
+    "no plot found", "no plot", "no description", "no description found", "no overview",
+    "no synopsis", "no summary", "plot unknown", "n/a", "na", "none", "null", "-",
+)
+
+private fun String?.asRealPlot(): String? {
+    val s = this?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return s.takeIf { it.trim('.', ' ', ':', '…').lowercase() !in PLACEHOLDER_PLOTS }
+}
+
     private fun setupMiraDetails(binding: FragmentResultSwipeBinding) {
         if (!MIRA_DETAILS_SHOWN) return
         // The Compose host lives in fragment_result.xml, and this fragment does not inflate that
@@ -1631,7 +1650,8 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
                 title = rec.name,
                 poster = rec.posterUrl,
                 backdrop = rec.posterUrl,
-                meta = rec.apiName,
+                // No source name under a poster either: the same rule as the meta line.
+                meta = null,
             )
         }
 
@@ -1693,9 +1713,10 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             }
         }
 
+        // The source name is not part of the page: it never appears on the surface, so the kind
+        // line carries the kind alone and the meta line the year, runtime and rating.
         val kind = listOfNotNull(
             page?.typeText?.asStringNull(ctx),
-            page?.apiName?.asStringNull(ctx),
         )
         val meta = listOfNotNull(
             page?.metaText?.asStringNull(ctx),
@@ -1704,14 +1725,24 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             page?.contentRatingText?.asStringNull(ctx),
         ).distinct()
 
+        // A title that is a link is not a title. Some providers put a raw media URL where the name
+        // goes, so fall back to the provider's own text for the name, and to nothing after that.
+        val pageTitle = page?.title?.trim().orEmpty()
+        val providerTitle = page?.titleText?.asStringNull(ctx)?.trim()
+        val title = when {
+            pageTitle.isNotEmpty() && !pageTitle.isUrlLike() -> pageTitle
+            !providerTitle.isNullOrEmpty() && !providerTitle.isUrlLike() -> providerTitle
+            else -> ""
+        }
+
         miraDetails.value = MiraDetailsState(
-            title = page?.title ?: "",
+            title = title,
             poster = page?.posterImage,
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
             meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),
-            plot = page?.plotText?.asStringNull(ctx),
+            plot = page?.plotText?.asStringNull(ctx).asRealPlot(),
             primaryLabel = primaryLabel,
             secondary = secondary,
             seasons = seasons.mapIndexed { index, pair ->
