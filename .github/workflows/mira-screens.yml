@@ -60,4 +60,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mira-screens
-          path: shots/
+          path: |
+            shots/
+            !shots/app.apk

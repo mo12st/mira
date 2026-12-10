@@ -236,6 +236,25 @@ def main():
         shot("probe3")
         return
 
+    if MODE == "probe4":
+        # The dialog's own footer named the repository it came from: the raghav repo. Only two
+        # plugins were installed from it, and neither is on the refused list, so the filter's
+        # Announcer test does not see whatever they do. Pull both and read them.
+        time.sleep(15)
+        out = adb("shell", "run-as", APP, "sh", "-c",
+                  "find files/Extensions -path *raghav* -name *.cs3")
+        listing = ((out.stdout or "") + (out.stderr or ""))
+        print("PROBE4 listing:", listing[:2000])
+        paths = [p for p in listing.split() if p.endswith(".cs3")]
+        for index, jar in enumerate(paths[:6]):
+            blob = subprocess.run(["adb", "exec-out", "run-as", APP, "cat", jar],
+                                  capture_output=True).stdout
+            name = re.sub(r"[^A-Za-z0-9_.-]", "_", jar.split("/")[-1])
+            (OUT / ("suspect-%02d-%s" % (index, name))).write_bytes(blob)
+            print("pulled", jar, len(blob), "bytes")
+        shot("probe4")
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
