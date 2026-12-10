@@ -43,6 +43,7 @@ import com.google.android.material.chip.Chip
 import com.lagradost.api.Log
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.HomePageList
+import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
@@ -713,9 +714,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     private val PerSourceBudgetMs = 8_000L
 
     /** One source's front page as sections, with the titles the content filter hides taken out. */
-    private fun sectionsOf(page: List<HomePageList?>): List<HomeSection> =
-        page.filterNotNull().flatMap { home ->
-            home.items.orEmpty().mapNotNull { list ->
+    private fun sectionsOf(page: List<HomePageResponse?>): List<HomeSection> =
+        page.filterNotNull().flatMap { response ->
+            response.items.mapNotNull { list ->
                 val items = list.list.filter { !isHiddenItem(it) }
                 if (items.isEmpty()) {
                     null
