@@ -445,18 +445,20 @@ def open_you_tab():
     time.sleep(2)
     adb("shell", "am", "start", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity")
     time.sleep(10)
-    nodes = dump()
-    dismiss_key_offer(nodes)
     height = screen_size()[1]
     you = None
-    for _ in range(4):
+    # A cold start loads the plugin list before it draws the bar, and the keys
+    # offer can sit on top of it. Give it a minute, and keep clearing the offer.
+    for _ in range(14):
         nodes = dump()
+        dismiss_key_offer(nodes)
         you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
         if you is not None:
             break
         time.sleep(5)
     if you is None:
-        SAID.append("you: no You tab in the bar after a restart")
+        SAID.append("you: no You tab in the bar after a restart, screen says: %s"
+                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:8])
         return False
     tap(you["cx"], you["cy"])
     time.sleep(6)
