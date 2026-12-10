@@ -415,6 +415,14 @@ def save_a_title_and_open_library():
     return True
 
 
+YOU_ROWS = ("سجل المشاهدة", "الحسابات", "الملف الشخصي", "Watch history", "Accounts")
+
+
+def on_you_root(nodes):
+    texts = [bare(n["text"]) for n in nodes]
+    return any(t.strip() in YOU_ROWS for t in texts)
+
+
 def open_you_tab():
     """Photograph the You screen, which carries the drawn row chevrons."""
     height = screen_size()[1]
@@ -425,8 +433,19 @@ def open_you_tab():
         return False
     tap(you["cx"], you["cy"])
     time.sleep(6)
-    shot("you")
     nodes = dump()
+    # The tab restores the page it was last left on, so a walk that visited
+    # Extensions earlier comes back there instead of the You root. Say so and
+    # come back up, rather than photographing a plugin list as the You screen.
+    for _ in range(3):
+        if on_you_root(nodes):
+            break
+        shown = [bare(n["text"]) for n in nodes if n["text"].strip()][:6]
+        SAID.append("you tab restored another page: %s" % shown)
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(3)
+        nodes = dump()
+    shot("you")
     SAID.append("you says: %s" % [bare(n["text"]) for n in nodes if n["text"].strip()][:14])
     return True
 
