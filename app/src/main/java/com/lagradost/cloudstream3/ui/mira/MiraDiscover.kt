@@ -140,7 +140,11 @@ fun MiraDiscover(state: MiraDiscoverState, actions: MiraDiscoverActions) {
     // The merge runs off the composition thread: with a full cap of sources it is hundreds of
     // titles, and doing that work inside composition janks the first frame of every search.
     val merged by produceState(initialValue = emptyList<Pair<String, SearchResponse>>(), state.sections) {
-        value = withContext(Dispatchers.Default) { mergeSections(state.sections) }
+        value = withContext(Dispatchers.Default) {
+            // An entry with no name is junk a provider returned, not a title. It is dropped where
+            // the results are read, so no grid draws it and Details can never be opened on it.
+            mergeSections(state.sections).filter { it.second.name.hasVisibleTitle() }
+        }
     }
     val anyMore = remember(state.sections) { state.sections.any { it.hasNext } }
     // The chips are the kinds of title on screen, plus whatever is selected so a filter can

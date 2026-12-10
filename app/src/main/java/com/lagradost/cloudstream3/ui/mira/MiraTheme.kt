@@ -59,6 +59,14 @@ private val ArabicRanges = listOf(
 fun String.hasArabicScript(): Boolean = any { char -> ArabicRanges.any { char.code in it } }
 
 /**
+ * A title is a name, and a name has a letter or a digit in it. Some providers return entries whose
+ * name is empty, whitespace, or only bidi control marks: a frame at 01:52 held a title node with
+ * nothing but an isolate pair in it. That is not a title, and it is not something a list or a page
+ * should present, so every place that shows a name asks this first.
+ */
+fun String.hasVisibleTitle(): Boolean = any { it.isLetterOrDigit() }
+
+/**
  * Page 10 of the identity: the Latin faces are for Latin names, numbers and letters only, and
  * Arabic text is Cairo or Tajawal. Every text call goes through this, so a mixed screen stays right.
  */

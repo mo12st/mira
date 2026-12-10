@@ -62,6 +62,7 @@ import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
 import com.lagradost.cloudstream3.ui.mira.MiraCastMember
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
 import com.lagradost.cloudstream3.ui.mira.hasArabicScript
+import com.lagradost.cloudstream3.ui.mira.hasVisibleTitle
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsHandlers
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsScreen
@@ -1753,9 +1754,17 @@ private fun String?.asRealPlot(): String? {
         // the page then paints whole and the hero wraps across the art in two scripts. Take the
         // localised half when it is there, the only half when there is one, and nothing invented.
         val titleParts = rawTitle.split('|').map { it.trim() }.filter { it.isNotEmpty() }
-        val title = when {
+        val chosenTitle = when {
             titleParts.size <= 1 -> rawTitle.trim()
             else -> titleParts.firstOrNull { it.hasArabicScript() } ?: titleParts.first()
+        }
+        // A name with no letter or digit in it is not a name: an entry whose title is empty or only
+        // bidi marks reads as a blank hero, so it falls through to the provider's own text and
+        // then to nothing at all. Nothing is invented to fill the gap.
+        val title = when {
+            chosenTitle.hasVisibleTitle() -> chosenTitle
+            providerTitle?.hasVisibleTitle() == true -> providerTitle.trim()
+            else -> ""
         }
 
         miraDetails.value = MiraDetailsState(
