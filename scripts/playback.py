@@ -415,6 +415,22 @@ def save_a_title_and_open_library():
     return True
 
 
+def open_you_tab():
+    """Photograph the You screen, which carries the drawn row chevrons."""
+    height = screen_size()[1]
+    nodes = dump()
+    you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
+    if you is None:
+        SAID.append("you: no You tab in the bar")
+        return False
+    tap(you["cx"], you["cy"])
+    time.sleep(6)
+    shot("you")
+    nodes = dump()
+    SAID.append("you says: %s" % [bare(n["text"]) for n in nodes if n["text"].strip()][:14])
+    return True
+
+
 def main():
     width, height = screen_size()
     nodes = dump()
@@ -431,6 +447,10 @@ def main():
         check_legacy_failure_surface()
     except Exception as exc:
         SAID.append("legacy surface check failed: %r" % (exc,))
+    try:
+        open_you_tab()
+    except Exception as exc:
+        SAID.append("you step failed: %r" % (exc,))
     runCatchingLibrary = True
     if runCatchingLibrary:
         try:
