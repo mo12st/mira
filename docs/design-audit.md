@@ -99,3 +99,22 @@ The single highest-value change is not a screen: it is collapsing the three toke
 ## 10. Known limitations, recorded rather than worked around
 
 **A provider can hand us its own error text as a title.** One history record on the emulator is named "Login Diperlukan", which is the provider's Indonesian login wall, parsed as the title of a search result. History stores what the provider returned, and at save time the app has only the provider's word that the string is a name. There is no reliable way to tell an error string from a real title, so no rule tries to: a guess would blank real titles too. What the app does instead is handle the case it can be sure of. A blank title is stored blank (`ResultViewModel2`, the bookmark write), and the history screen shows `بدون عنوان` for it while the row still opens (`HistoryFragment`). A title that arrives as an error string is a known limitation, not a defect with a hidden fix. Catching it would need a rule at the provider boundary, and that rule is the product's call, not a heuristic to invent.
+
+## 11. The Extensions toggle, and what it can honestly switch
+
+Concept page 29 asks for one thing the app does not have: each repository has one toggle. Stock CloudStream has no per-repository switch at all. What it shows as "disabled" is the provider author marking a plugin down (`PROVIDER_STATUS_DOWN`), which is not the user's choice and must not be repurposed as one. So the toggle is new state, and this is where it has to live for it to mean anything.
+
+**What the toggle owns.** A set of repository URLs the user has turned off, stored as one key in the app's own preferences (`MIRA_DISABLED_REPOS`), next to the other MIRA settings. Default empty, so an existing install changes nothing on update.
+
+**Why a repository is knowable for an installed plugin.** Installed plugins are files under `filesDir/<ONLINE_PLUGINS_FOLDER>/<sanitized repositoryUrl>/<plugin>.cs3` (`PluginManager.getPluginPath`). The repository a plugin came from is therefore already on disk in its path: `getPluginSanitizedFileName(repositoryUrl)` names the folder. A disabled repository's installed plugins are the ones whose `filePath` contains that folder, so the toggle can act on real files rather than on a guess about which site belongs where.
+
+**What "off" means, in order of what a person expects.**
+1. The repository's sites do not appear as sources anywhere the app asks a provider for content: Home, Search, Discover, Library lookups. This is the visible half and the reason the toggle exists.
+2. Its plugins stop being offered for update and stop being installed by "install all".
+3. Nothing is deleted. Turning the toggle back on restores the sites without a re-download.
+
+**What it must not do.** It must not uninstall, must not touch the plugin files, and must not be conflated with the provider's own down status: a site the author marked down stays down whatever the toggle says, and the screen should not claim otherwise.
+
+**Where the filter belongs.** One place, at the point the app turns installed plugin files into providers, not scattered across screens. If it is applied in more than one place the app will disagree with itself about which sources exist, which is the failure mode this whole stage is trying to remove.
+
+**The screen itself.** Header with the title and the add action in it, no floating button over the list. One row per repository: name, how many of its sites are installed, one switch. The note at the bottom is the plainest text on the screen and carries the warning in a person's words: sites come from the repositories you add, add only the ones you trust. No legend row, no progress bar: both are stock shapes that report bookkeeping the screen does not need, and the progress bar is broken in the stock layout anyway. The repository page and the plugin pages that share these components follow the same rules.
