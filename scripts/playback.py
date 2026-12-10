@@ -436,19 +436,41 @@ def dismiss_key_offer(nodes):
     return False
 
 
+def press_you():
+    """Press the You tab from whatever tab screen is on show."""
+    height = screen_size()[1]
+    nodes = dump()
+    you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
+    if you is None:
+        SAID.append("you: no You tab in the bar")
+        return False
+    tap(you["cx"], you["cy"])
+    time.sleep(6)
+    return True
+
+
 def open_you_tab():
-    """Photograph the You screen, which carries the drawn row chevrons."""
-    # A restart clears the tab stacks. Tapping أنت in a session that has been
-    # through Extensions and Settings restores whatever that tab was last left
-    # on (setRestoreState in MainActivity), which is never the You root.
+    """Two frames: the page the You tab restores, then the You root after a clean start.
+
+    The first one is the tab-bar case: a page inside the You tab must show أنت as the
+    selected tab, not whichever tab was marked before. The second is the You screen
+    itself, which carries the drawn row chevrons.
+    """
+    if not press_you():
+        return False
+    nodes = dump()
+    if not on_you_root(nodes):
+        shot("you-restored")
+        SAID.append("you-restored says: %s"
+                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
+
+    # A cold start clears the tab stacks, so the tab opens on its root.
     adb("shell", "am", "force-stop", "com.mira.app")
     time.sleep(2)
     adb("shell", "am", "start", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity")
     time.sleep(10)
     height = screen_size()[1]
     you = None
-    # A cold start loads the plugin list before it draws the bar, and the keys
-    # offer can sit on top of it. Give it a minute, and keep clearing the offer.
     for _ in range(14):
         nodes = dump()
         dismiss_key_offer(nodes)
@@ -466,13 +488,12 @@ def open_you_tab():
     for _ in range(4):
         if on_you_root(nodes):
             break
-        shown = [bare(n["text"]) for n in nodes if n["text"].strip()][:6]
-        SAID.append("you tab restored another page: %s" % shown)
+        SAID.append("you tab restored another page: %s"
+                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:6])
         adb("shell", "input", "keyevent", "4")
         time.sleep(3)
         nodes = dump()
     if not on_you_root(nodes):
-        # Do not hand back another screen wearing the You frame's name.
         SAID.append("you: never reached the You root, no frame taken")
         return False
     shot("you")
