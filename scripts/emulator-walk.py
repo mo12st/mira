@@ -295,12 +295,45 @@ def diagnostics():
         report.append("")
         time.sleep(3)
 
-    # Scroll the feed the way a person does, then read the frame statistics.
+    # Scroll the feed the way a person does, then read the frame statistics. A system trace runs
+    # across the scroll: scheduler states for every thread plus the app's view and gfx slices, so
+    # the stalls can be attributed to work on the main thread (or to it waiting, or being starved)
+    # instead of described.
+    time.sleep(10)  # let the first load settle the way it does for a person
+    config = """
+buffers { size_kb: 65536 fill_policy: RING_BUFFER }
+data_sources { config { name: "linux.ftrace" ftrace_config {
+  ftrace_events: "sched/sched_switch"
+  ftrace_events: "sched/sched_wakeup"
+  ftrace_events: "sched/sched_waking"
+  ftrace_events: "task/task_newtask"
+  ftrace_events: "task/task_rename"
+  atrace_categories: "view"
+  atrace_categories: "gfx"
+  atrace_categories: "dalvik"
+  atrace_categories: "input"
+  atrace_apps: "com.mira.app"
+} } }
+data_sources { config { name: "linux.process_stats" } }
+duration_ms: 16000
+"""
+    tracer = subprocess.Popen(
+        ["adb", "shell", "perfetto", "-c", "-", "--txt", "-o", "/data/misc/perfetto-traces/mira.pftrace"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    tracer.stdin.write(config)
+    tracer.stdin.close()
+    time.sleep(3)
     adb("shell", "dumpsys", "gfxinfo", "com.mira.app", "reset")
-    for _ in range(6):
+    for _ in range(8):
         adb("shell", "input", "swipe", "160", "560", "160", "180", "250")
-        time.sleep(1)
+        time.sleep(1.2)
     run(["shell", "dumpsys", "gfxinfo", "com.mira.app"])
+    try:
+        out, _ = tracer.communicate(timeout=40)
+        report.append("perfetto: " + (out or "").strip())
+    except Exception as error:
+        report.append("perfetto did not finish: %s" % error)
+    run(["pull", "/data/misc/perfetto-traces/mira.pftrace", str(OUT / "mira.pftrace")])
 
     # Back at the root: the app must go to the background with its process alive, not finish.
     adb("shell", "input", "keyevent", "4")
