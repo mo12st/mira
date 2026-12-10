@@ -382,11 +382,35 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
             .padding(horizontal = MiraScale.ScreenMargin)
             .padding(top = MiraScale.s4, bottom = MiraScale.s2)
     ) {
-        MiraPillButton(
-            text = state.primaryLabel,
-            onClick = handlers.onPlay,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        // The reference's play control: 46dp tall, 6dp corners, white fill, dark label. It is the
+        // strongest thing on the page, and a taller pill made it heavier than the picture.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(MiraToken.textPrimary)
+                .clickable(onClick = handlers.onPlay),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_baseline_play_arrow_24),
+                    contentDescription = null,
+                    tint = MiraToken.bgCanvas,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                MiraText(
+                    text = state.primaryLabel,
+                    style = MiraTypeTokens.Label.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MiraToken.bgCanvas,
+                )
+            }
+        }
         if (state.secondary.isNotEmpty()) {
             // The secondaries start where the words start. This page's copy decides that edge:
             // Latin copy reads from the left, so the row does too, even on an Arabic screen.
@@ -702,12 +726,39 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
             .fillMaxWidth()
             .height(300.dp)
     ) {
-        AsyncImage(
-            model = state.backdrop ?: state.poster,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+        val art = state.backdrop ?: state.poster
+        if (art.isNullOrBlank()) {
+            // No art: the hero is still the hero. The page's own surface fills the art's height and
+            // the title is set inside it, so the page has a face and everything under it sits where
+            // the reference puts it. The words "no picture" never reach the screen.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MiraToken.bgSurface2),
+                contentAlignment = Alignment.Center
+            ) {
+                MiraText(
+                    text = state.title,
+                    style = MiraTypeTokens.Display.copy(
+                        fontSize = 26.sp,
+                        lineHeight = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                    ).forScriptDirection(state.title),
+                    color = MiraToken.textPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+            }
+        } else {
+            AsyncImage(
+                model = art,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -735,20 +786,22 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
                 modifier = Modifier.size(22.dp)
             )
         }
-        MiraText(
-            text = state.title,
-            style = MiraTypeTokens.Display.copy(
-                fontSize = 34.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.Bold,
-            ).forScriptDirection(state.title),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(16.dp)
-                .fillMaxWidth()
-        )
+        if (!art.isNullOrBlank()) {
+            MiraText(
+                text = state.title,
+                style = MiraTypeTokens.Display.copy(
+                    fontSize = 34.sp,
+                    lineHeight = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                ).forScriptDirection(state.title),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp)
+                    .fillMaxWidth()
+            )
+        }
     }
 }
 
@@ -811,21 +864,14 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
             modifier = Modifier.fillMaxWidth(),
         )
 
-        // The plot. A page that sent none says so in one line instead of leaving a gap that reads
-        // as a page which failed to draw.
+        // No plot: nothing is drawn. The page never tells the person what a provider failed to
+        // send; a page that looks finished is the standard here.
         val plot = state.plot?.takeIf { it.isNotBlank() }
         if (plot != null) {
             Synopsis(
                 plot = plot,
                 moreLabel = state.showMoreLabel,
                 lessLabel = state.showLessLabel,
-            )
-        } else if (state.noSynopsisLabel.isNotBlank()) {
-            MiraText(
-                text = state.noSynopsisLabel,
-                style = MiraTypeTokens.Body.forScriptDirection(state.noSynopsisLabel),
-                color = MiraToken.textSecondary,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
 
