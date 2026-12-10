@@ -241,6 +241,23 @@ def disabled_repos():
     return m.group(1) if m else "(no key)"
 
 
+def PluginManager_folder(url):
+    """The folder name an installed plugin from this repository sits in.
+
+    PluginManager.getPluginSanitizedFileName: the url with everything but letters and digits
+    dropped, then a dot and the string hash. Good enough to find the repository's own plugins in
+    the loader log without running the app's code.
+    """
+    import re as _re
+    cleaned = _re.sub(r"[^A-Za-z0-9]", "", url)
+    h = 0
+    for ch in url:
+        h = (31 * h + ord(ch)) & 0xFFFFFFFF
+    if h >= 0x80000000:
+        h -= 0x100000000
+    return cleaned + "." + str(h)
+
+
 def switch_test():
     """Turn one repository off, restart, and show what that actually did.
 
@@ -280,15 +297,24 @@ def switch_test():
     shot("switch-off")
     SAID.append("switch test: disabled repos after the toggle: %s" % disabled_repos())
 
+    # The log buffer accumulates across the whole run, so counting it later would count plugins
+    # loaded long before the toggle. Clear it here: everything after this line belongs to the
+    # launch that follows the switch.
+    adb("shell", "logcat", "-c")
     adb("shell", "am", "force-stop", "com.mira.app")
     time.sleep(3)
     adb("shell", "monkey", "-p", "com.mira.app", "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(18)
+    time.sleep(20)
     shot("switch-restart-home")
     nodes = dump()
     SAID.append("switch test: after the restart the app shows %s" % said(nodes)[:8])
-    after_loaded = len(loaded_plugins())
-    SAID.append("switch test: plugins loaded after the restart: %d" % after_loaded)
+    lines = loaded_plugins()
+    SAID.append("switch test: plugins loaded after the restart: %d" % len(lines))
+    off = disabled_repos()
+    for url in re.findall(r'&quot;([^&]+)&quot;', off):
+        folder = PluginManager_folder(url)
+        hit = [l for l in lines if folder in l]
+        SAID.append("switch test: loaded plugins from the repository that is off: %d" % len(hit))
     SAID.append("switch test: disabled repos after the restart: %s" % disabled_repos())
 
     if press("أنت", below=560) and climb_to("الإعدادات") and press("الإعدادات") \
