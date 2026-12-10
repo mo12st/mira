@@ -447,16 +447,18 @@ def main():
         check_legacy_failure_surface()
     except Exception as exc:
         SAID.append("legacy surface check failed: %r" % (exc,))
-    try:
-        open_you_tab()
-    except Exception as exc:
-        SAID.append("you step failed: %r" % (exc,))
     runCatchingLibrary = True
     if runCatchingLibrary:
         try:
             save_a_title_and_open_library()
         except Exception as exc:  # the sweep is a report, not a reason to lose the walk
             SAID.append("library step failed: %r" % (exc,))
+    # The You tab lives in the bottom bar, so it can only be pressed from a tab
+    # screen. The library step leaves the walk there.
+    try:
+        open_you_tab()
+    except Exception as exc:
+        SAID.append("you step failed: %r" % (exc,))
     (OUT / "playback.txt").write_text("\n".join(SAID) + "\n")
 
 
