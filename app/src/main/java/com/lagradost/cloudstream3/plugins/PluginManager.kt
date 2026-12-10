@@ -246,7 +246,7 @@ object PluginManager {
     /** The plugin a class loader belongs to, so a plugin that misbehaves at runtime can be named. */
     fun pluginNameFor(loader: ClassLoader?): String? {
         val path = loader as? PathClassLoader ?: return null
-        return classLoaders[path]?.name
+        return classLoaders[path]?.javaClass?.simpleName
     }
 
     // Maps urls to plugin
