@@ -198,23 +198,18 @@ def main():
                     str(width // 2), str(int(height * 0.25)), "400")
                 time.sleep(3)
                 shot("home-shelves-" + str(index + 1))
-        if tab == "search":
-            # A query, so the walk photographs results and not only the empty screen.
+            # Open a title from Home, where the page always has cards, so the details screen gets
+            # frames: a search for a word some sources do not carry can land on an empty page.
+            opened = None
             nodes = dump()
-            field = next((x for x in nodes if x["cy"] < height * 0.35), None)
-            if field is not None:
-                tap(field["cx"], field["cy"])
-                time.sleep(2)
-                subprocess.run(["adb", "shell", "input", "text", "avatar"],
-                               capture_output=True)
-                time.sleep(2)
-                subprocess.run(["adb", "shell", "input", "keyevent", "66"],
-                               capture_output=True)
-                time.sleep(12)
-                shot("search-results")
-                # Open the first result so the walk reaches the details page, which is where the
-                # cast row and the synopsis live. The first card sits in the grid below the field.
-                tap(width // 2, int(height * 0.42))
+            for node in nodes:
+                text = node["text"].strip()
+                if 3 < len(text) <= 60 and height * 0.35 < node["cy"] < height * 0.78:
+                    opened = node
+                    break
+            if opened is not None:
+                print("opening a title:", opened["text"][:40])
+                tap(opened["cx"], opened["cy"])
                 time.sleep(9)
                 shot("details")
                 for index in range(2):
@@ -236,7 +231,7 @@ def main():
                 adb("shell", "svc", "wifi", "disable")
                 adb("shell", "svc", "data", "disable")
                 time.sleep(2)
-                tap(width // 2, int(height * 0.42))
+                tap(opened["cx"], opened["cy"])
                 time.sleep(10)
                 shot("details-error")
                 adb("shell", "svc", "wifi", "enable")
@@ -244,6 +239,20 @@ def main():
                 time.sleep(3)
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(3)
+        if tab == "search":
+            # A query, so the walk photographs results and not only the empty screen.
+            nodes = dump()
+            field = next((x for x in nodes if x["cy"] < height * 0.35), None)
+            if field is not None:
+                tap(field["cx"], field["cy"])
+                time.sleep(2)
+                subprocess.run(["adb", "shell", "input", "text", "avatar"],
+                               capture_output=True)
+                time.sleep(2)
+                subprocess.run(["adb", "shell", "input", "keyevent", "66"],
+                               capture_output=True)
+                time.sleep(12)
+                shot("search-results")
         # The screen's own title, so the file name says what was actually on screen.
         for node in dump():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
