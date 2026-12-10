@@ -49,6 +49,12 @@ class PosterCardShotTest {
             noPosterLabel = noPoster,
         )
 
+        // A fresh install asks for notification permission on first launch, and that dialog sat
+        // over the page in the first frame. Granted before the activity starts, so it never shows.
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand("pm grant " + context.packageName + " android.permission.POST_NOTIFICATIONS")
+            .close()
+
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { activity ->
             val host = ComposeView(activity).apply {
