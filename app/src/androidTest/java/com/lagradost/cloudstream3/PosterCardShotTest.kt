@@ -65,6 +65,7 @@ class PosterCardShotTest {
             .takeScreenshot()
         val out = File(context.getExternalFilesDir(null), "details-no-poster.png")
         FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        assertTrue("the frame was not written", out.length() > 0)
+        android.util.Log.i("PosterCardShotTest", "wrote " + out.absolutePath + " " + out.length())
+        assertTrue("the frame was not written to " + out.absolutePath, out.length() > 0)
     }
 }

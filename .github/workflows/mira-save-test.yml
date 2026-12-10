@@ -37,7 +37,9 @@ jobs:
         profile: Nexus 6
         script: |
           ./gradlew connectedPrereleaseDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.lagradost.cloudstream3.PosterCardShotTest
-          adb pull /sdcard/Android/data/com.mira.app/files/details-no-poster.png "$GITHUB_WORKSPACE/details-no-poster.png"
+          frame=$(adb shell find /sdcard/Android/data -name details-no-poster.png | tr -d '\r' | head -1)
+          echo "frame at: $frame"
+          adb pull "$frame" "$GITHUB_WORKSPACE/details-no-poster.png"
 
     - name: Upload the frame
       if: always()
