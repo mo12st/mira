@@ -95,3 +95,7 @@ Arabic is the default experience and it is not complete. 12 MIRA strings are mis
 ## 9. What this audit says to do first
 
 The single highest-value change is not a screen: it is collapsing the three token sets into one and building the shared row, switch, chip, field and sheet on top of it. That removes contradictions 1, 2 and 7 at once, and it is the prerequisite for every remaining screen. Everything else in section 3 is then a small, verifiable change per screen instead of a redesign.
+
+## 10. Known limitations, recorded rather than worked around
+
+**A provider can hand us its own error text as a title.** One history record on the emulator is named "Login Diperlukan", which is the provider's Indonesian login wall, parsed as the title of a search result. History stores what the provider returned, and at save time the app has only the provider's word that the string is a name. There is no reliable way to tell an error string from a real title, so no rule tries to: a guess would blank real titles too. What the app does instead is handle the case it can be sure of. A blank title is stored blank (`ResultViewModel2`, the bookmark write), and the history screen shows `بدون عنوان` for it while the row still opens (`HistoryFragment`). A title that arrives as an error string is a known limitation, not a defect with a hidden fix. Catching it would need a rule at the provider boundary, and that rule is the product's call, not a heuristic to invent.
