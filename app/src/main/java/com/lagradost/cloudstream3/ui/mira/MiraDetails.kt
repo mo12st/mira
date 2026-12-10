@@ -101,6 +101,8 @@ data class MiraDetailsState(
     val showLessLabel: String = "Show less",
     /** Read on the poster card when there is no poster to draw, so the card never reads as loading. */
     val noPosterLabel: String = "",
+    /** Read where the synopsis goes when the page sent none: the block says so instead of vanishing. */
+    val noSynopsisLabel: String = "",
     val loading: Boolean = false,
     val error: String? = null,
     val retryLabel: String = "Try again",
@@ -131,12 +133,27 @@ fun MiraDetailsScreen(
                 contentPadding = PaddingValues(bottom = MiraScale.s7),
             ) {
                 item { DetailsHero(state, handlers.onBack) }
-                state.plot?.takeIf { it.isNotBlank() }?.let { plot ->
-                    item {
+                // The block is always here. A page that sent no plot says so in one line at the
+                // reading edge; a gap where the synopsis should be reads as a page that failed to
+                // draw, which is a different and worse claim than "this title has no description".
+                item {
+                    val plot = state.plot?.takeIf { it.isNotBlank() }
+                    if (plot != null) {
                         Synopsis(
                             plot = plot,
                             moreLabel = state.showMoreLabel,
                             lessLabel = state.showLessLabel,
+                        )
+                    } else if (state.noSynopsisLabel.isNotBlank()) {
+                        MiraText(
+                            text = state.noSynopsisLabel,
+                            style = MiraTypeTokens.Body.forScriptDirection(state.noSynopsisLabel),
+                            color = MiraToken.textSecondary,
+                            modifier = Modifier.padding(
+                                start = MiraScale.ScreenMargin,
+                                end = MiraScale.ScreenMargin,
+                                top = MiraScale.s3,
+                            ),
                         )
                     }
                 }

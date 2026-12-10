@@ -1739,6 +1739,7 @@ private fun String?.asRealPlot(): String? {
             title = title,
             poster = page?.posterImage,
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
+            noSynopsisLabel = ctx.getString(R.string.mira_no_synopsis),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
             meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),
