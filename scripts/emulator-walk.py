@@ -149,20 +149,26 @@ def main():
                 t = node["text"].strip()
                 if 0 < len(t) <= 16 and height * 0.30 < node["cy"] < height * 0.80:
                     rows.setdefault(round(node["cy"] / 12), []).append(node)
-            chip = None
-            for key in sorted(rows):
-                group = rows[key]
-                if len(group) >= 3:
-                    chip = group[1]
-                    break
+            # A category chip is the one the frame has to show selected, so prefer it by name.
+            categories = ("أفلام", "مسلسلات", "أنمي", "بث مباشر")
+            chip = next((n for n in nodes if n["text"].strip() in categories), None)
+            if chip is None:
+                for key in sorted(rows):
+                    group = rows[key]
+                    if len(group) >= 3:
+                        chip = group[1]
+                        break
             if chip is not None:
                 print("chip tapped:", chip["text"])
                 tap(chip["cx"], chip["cy"])
                 time.sleep(5)
                 shot("home-chip")
-                # Back to the page the chip was on, so the bar is there for the next tab.
-                adb("shell", "input", "keyevent", "4")
-                time.sleep(3)
+                # A chip that filters leaves Home in place; one that navigates does not. Only go
+                # back when the bar is gone, so a filtering build is not walked out of the app.
+                after = dump()
+                if not any(find_tab(after, l, height) for l in ("Home", "Search", "Library", "You")):
+                    adb("shell", "input", "keyevent", "4")
+                    time.sleep(3)
             else:
                 print("no chip row found on home")
         if tab == "search":
@@ -200,9 +206,22 @@ def main():
         tap(settings["cx"], settings["cy"])
         time.sleep(5)
         shot("settings")
-        # The Credits row, and the page behind it: the TMDB mark and their notice.
+        # The Credits row, and the page behind it: the TMDB mark and their notice. The row sits
+        # below the first screenful, so scroll for it and photograph what a person sees on the way.
         nodes = dump()
         credits = find(nodes, "Credits", "شكر وتقدير", "الاعتمادات")
+        for step in range(4):
+            if credits is not None:
+                break
+            adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.8)),
+                str(width // 2), str(int(height * 0.3)), "400")
+            time.sleep(2)
+            nodes = dump()
+            credits = find(nodes, "Credits", "شكر وتقدير", "الاعتمادات")
+            if credits is None and step == 1:
+                shot("settings-scrolled")
+        if credits is None:
+            print("credits row not found after scrolling settings")
         if credits is not None:
             tap(credits["cx"], credits["cy"])
             time.sleep(4)
