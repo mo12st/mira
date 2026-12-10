@@ -521,10 +521,16 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 R.id.navigation_player
             ).contains(destination.id)
 
+        // An allowlist is the wrong shape for this: every screen added later loses the bar until
+        // someone remembers to add it here, and two MIRA screens had already been missed, the You
+        // root and watch history, so both drew without a bar. They are in the list now; the shape
+        // itself is worth inverting to "hidden only on pushed screens" when the sweep reaches it.
         val isNavVisible = listOf(
             R.id.navigation_home,
             R.id.navigation_search,
             R.id.navigation_library,
+            R.id.navigation_profile,
+            R.id.navigation_history,
             R.id.navigation_downloads,
             R.id.navigation_settings,
             R.id.navigation_download_child,

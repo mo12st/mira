@@ -104,7 +104,8 @@ fun MiraHistory(
                             Spacer(Modifier.height(4.dp))
                             MiraText(text = row.detail, style = MiraType.Meta, maxLines = 1)
                             Spacer(Modifier.height(2.dp))
-                            MiraText(text = row.state, style = MiraType.Meta, color = MiraColors.Red)
+                            // A watch state is not an alarm: red is the action colour and stays off normal rows.
+                            MiraText(text = row.state, style = MiraType.Meta, color = MiraColors.Muted)
                         }
                     }
                 }
