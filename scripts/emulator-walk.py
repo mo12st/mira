@@ -202,14 +202,16 @@ def main():
             # frames: a search for a word some sources do not carry can land on an empty page.
             opened = None
             nodes = dump()
+            # A card's title sits under its poster, low on the page. The poster is what opens the
+            # title, so tap above the title rather than on a section heading halfway down.
             for node in nodes:
                 text = node["text"].strip()
-                if 3 < len(text) <= 60 and height * 0.35 < node["cy"] < height * 0.78:
+                if 3 < len(text) <= 60 and height * 0.70 < node["cy"] < height * 0.90:
                     opened = node
                     break
             if opened is not None:
                 print("opening a title:", opened["text"][:40])
-                tap(opened["cx"], opened["cy"])
+                tap(opened["cx"], max(0, opened["cy"] - 55))
                 time.sleep(9)
                 shot("details")
                 for index in range(2):
