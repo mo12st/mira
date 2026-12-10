@@ -122,6 +122,15 @@ def main():
         tap(settings["cx"], settings["cy"])
         time.sleep(5)
         shot("settings")
+        # The Credits row, and the page behind it: the TMDB mark and their notice.
+        nodes = dump()
+        credits = find(nodes, "Credits", "شكر وتقدير", "الاعتمادات")
+        if credits is not None:
+            tap(credits["cx"], credits["cy"])
+            time.sleep(4)
+            shot("credits")
+            subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
+            time.sleep(3)
         nodes = dump()
         ext = find(nodes, "Extensions", "الإضافات")
         if ext is not None:
@@ -150,6 +159,20 @@ def main():
         tap(n["cx"], n["cy"])
         time.sleep(5)
         shot(tab)
+        if tab == "home":
+            # The chips row, tapped: the frame after it has to differ from the one before it.
+            nodes = dump()
+            chip = None
+            for node in nodes:
+                t = node["text"].strip()
+                if t and len(t) < 24 and node["cy"] > height * 0.25 and node["cy"] < height * 0.75:
+                    if t in ("Movies", "Shows", "Series", "أفلام", "مسلسلات"):
+                        chip = node
+                        break
+            if chip is not None:
+                tap(chip["cx"], chip["cy"])
+                time.sleep(5)
+                shot("home-chip")
         if tab == "search":
             # A query, so the walk photographs results and not only the empty screen.
             nodes = dump()
