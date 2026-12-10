@@ -4,7 +4,7 @@
 Text matching, not coordinates: the emulator changes resolution between runs, so a tap at a fixed
 point lands somewhere else every time.
 """
-import re, subprocess, sys, time, pathlib
+import os, re, subprocess, sys, time, pathlib
 
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 OUT.mkdir(parents=True, exist_ok=True)
@@ -386,10 +386,16 @@ duration_ms: 34000
     # What the memory is made of, taken with Home loaded and just after the scroll. The app is not
     # debuggable, so the emulator's userdebug adbd is restarted as root to dump its heap. A phone
     # cannot do this: it is evidence about composition, not about speed.
-    run(["root"])
-    time.sleep(4)
-    run(["wait-for-device"])
-    heap_pid = (adb("shell", "pidof", "com.mira.app").stdout or "").strip().split()
+    # Off unless asked for: the dump is a quarter of a gigabyte, and an artifact that size makes
+    # every later download of the frames slow for no gain.
+    heap_wanted = os.environ.get("MIRA_HEAP") == "1"
+    if not heap_wanted:
+        report.append("heap dump: skipped (set MIRA_HEAP=1 to take one)")
+    if heap_wanted:
+        run(["root"])
+        time.sleep(4)
+        run(["wait-for-device"])
+    heap_pid = (adb("shell", "pidof", "com.mira.app").stdout or "").strip().split() if heap_wanted else []
     heap_pid = heap_pid[-1] if heap_pid else ""
     report.append("pid for the heap dump: " + (heap_pid or "(none)"))
     if heap_pid:
@@ -406,9 +412,10 @@ duration_ms: 34000
             time.sleep(2)
         report.append("hprof bytes on device: " + heap_size)
         run(["pull", "/data/local/tmp/mira.hprof", str(OUT / "mira.hprof")])
-    run(["unroot"])
-    time.sleep(3)
-    run(["wait-for-device"])
+    if heap_wanted:
+        run(["unroot"])
+        time.sleep(3)
+        run(["wait-for-device"])
 
     # Back at the root: the app must go to the background with its process alive, not finish.
     adb("shell", "input", "keyevent", "4")
