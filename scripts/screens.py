@@ -156,20 +156,68 @@ def ensure_app():
     return False
 
 
+def sandbox(*cmd):
+    """One command inside the app's sandbox, as its own adb call.
+
+    No nested `sh -c`: the quoting does not survive adb, and a probe that quietly runs in the wrong
+    directory reports a missing file that is really a missing command.
+    """
+    r = adb("shell", "run-as", "com.mira.app", *cmd)
+    return (r.stdout or "") + (r.stderr or "")
+
+
+SETUP_FILE = "shared_prefs/rebuild_preference.xml"
+
+
 def prefs(name):
     """The app's settings, read from inside its sandbox, before and after a restart.
 
-    CloudStream keeps its keys in one SharedPreferences file, rebuild_preference.xml (PREFERENCES_NAME
-    in DataStore.kt), so this reads that file by name rather than globbing the directory, and prints
-    the setup flag on its own line so the answer does not depend on reading a whole XML dump.
+    CloudStream keeps every key in one SharedPreferences file, rebuild_preference.xml (PREFERENCES_NAME
+    in DataStore.kt), so this lists the directory and reads that file by name. The setup flag is
+    printed on its own line so the answer does not depend on reading a whole XML dump.
     """
-    r = adb("shell", "run-as", "com.mira.app", "sh", "-c",
-            "ls -l shared_prefs; echo ---; cat shared_prefs/rebuild_preference.xml 2>&1 | head -c 4000; "
-            "echo; echo ---FLAG---; "
-            "cat shared_prefs/rebuild_preference.xml 2>/dev/null | tr '>' '\\n' | grep -i -A1 HAS_DONE_SETUP")
-    text = (r.stdout or "") + (r.stderr or "")
+    lines = ["== ls -la shared_prefs", sandbox("ls", "-la", "shared_prefs").strip(), ""]
+    lines += ["== cat " + SETUP_FILE, sandbox("cat", SETUP_FILE).strip(), ""]
+    whole = sandbox("cat", SETUP_FILE)
+    m = re.search(r'name="HAS_DONE_SETUP"[^/]*?value="(true|false)"', whole)
+    lines.append("== HAS_DONE_SETUP = " + (m.group(1) if m else "ABSENT"))
+    text = "\n".join(lines) + "\n"
     (OUT / name).write_text(text)
     return text
+
+
+def setup_flag(text):
+    m = re.search(r"== HAS_DONE_SETUP = (\w+)", text or "")
+    return m.group(1) if m else "unknown"
+
+
+ADVANCE = ("اللي بعده", "التالي", "Done", "تم", "Next", "متابعة", "Continue", "ابدأ")
+
+
+def finish_setup():
+    """Walk the setup steps to their end, so the flag is written the way a person writes it.
+
+    The language step's next button writes nothing; only the final layout step's next does. The walk
+    therefore has to reach that step rather than stop when the labels it knows run out. Each control
+    pressed is recorded, so a run that stops early says which step it stopped on.
+    """
+    for _ in range(10):
+        nodes = dump()
+        if has_bar(nodes):
+            SAID.append("finish setup: already at the main screen")
+            return
+        nxt = None
+        for label in ADVANCE:
+            nxt = find(nodes, label)
+            if nxt is not None:
+                SAID.append("finish setup: pressed %s" % label)
+                break
+        if nxt is None:
+            SAID.append("finish setup: no advance control on this step, stopped")
+            return
+        tap(nxt["cx"], nxt["cy"])
+        time.sleep(4)
+        shot("setup")
 
 
 def setup_survives_restart():
@@ -179,9 +227,9 @@ def setup_survives_restart():
     answer is what a person would get on their own phone. The prefs are read on both sides of the
     restart so a missing flag can be told apart from a flag that was never written.
     """
+    finish_setup()
     before = prefs("prefs-before-restart.txt")
-    SAID.append("prefs before restart mention setup: %s"
-                % ("yes" if "setup" in before.lower() else "no"))
+    SAID.append("flag before the restart: %s" % setup_flag(before))
     adb("shell", "am", "force-stop", "com.mira.app")
     time.sleep(3)
     adb("shell", "monkey", "-p", "com.mira.app", "-c", "android.intent.category.LAUNCHER", "1")
@@ -192,8 +240,7 @@ def setup_survives_restart():
     SAID.append("after a force-stop and relaunch the app shows: %s"
                 % ("the setup language step" if on_setup else "the main screen"))
     after = prefs("prefs-after-restart.txt")
-    SAID.append("prefs after restart mention setup: %s"
-                % ("yes" if "setup" in after.lower() else "no"))
+    SAID.append("flag after the restart: %s" % setup_flag(after))
 
 
 def main():
