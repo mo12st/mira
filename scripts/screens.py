@@ -157,16 +157,16 @@ def ensure_app():
 
 
 def prefs(name):
-    """The app's own settings, read from inside its sandbox, before and after a restart.
+    """The app's settings, read from inside its sandbox, before and after a restart.
 
-    shared_prefs holds nothing on this app: CloudStream keeps its keys in DataStore, so reading
-    only shared_prefs answers "no setup flag" no matter what the app thinks. Both are read, and
-    the datastore files are grepped for the flag by name so the answer is about the flag itself.
+    CloudStream keeps its keys in one SharedPreferences file, rebuild_preference.xml (PREFERENCES_NAME
+    in DataStore.kt), so this reads that file by name rather than globbing the directory, and prints
+    the setup flag on its own line so the answer does not depend on reading a whole XML dump.
     """
     r = adb("shell", "run-as", "com.mira.app", "sh", "-c",
-            "ls -R shared_prefs files/datastore files 2>/dev/null | head -60; echo ---; "
-            "cat shared_prefs/*.xml 2>/dev/null; echo ---; "
-            "for f in files/datastore/*; do echo \"== $f\"; cat \"$f\" 2>/dev/null; done")
+            "ls -l shared_prefs; echo ---; cat shared_prefs/rebuild_preference.xml 2>&1 | head -c 4000; "
+            "echo; echo ---FLAG---; "
+            "cat shared_prefs/rebuild_preference.xml 2>/dev/null | tr '>' '\\n' | grep -i -A1 HAS_DONE_SETUP")
     text = (r.stdout or "") + (r.stderr or "")
     (OUT / name).write_text(text)
     return text
