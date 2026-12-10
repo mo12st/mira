@@ -47,11 +47,12 @@ import com.lagradost.cloudstream3.HomePageResponse
 import com.lagradost.cloudstream3.APIHolder.apis
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.APIHolder.unixTimeMS
+import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.mira.MiraHomeActions
-import com.lagradost.cloudstream3.ui.mira.MiraCategory
 import com.lagradost.cloudstream3.ui.mira.MiraChip
+import com.lagradost.cloudstream3.ui.mira.MiraCategory
 import com.lagradost.cloudstream3.ui.mira.MiraHomeItem
 import com.lagradost.cloudstream3.ui.mira.MiraHomeRail
 import com.lagradost.cloudstream3.ui.mira.MiraHomeScreen
@@ -831,7 +832,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 id = key,
                 title = src.name,
                 poster = src.posterUrl,
-                backdrop = src.posterUrl,
+                // The wide image when the source has one, and null when it does not: the hero
+                // falls back to the two-column poster rather than stretching a portrait across
+                // the page.
+                backdrop = (src as? LoadResponse)?.backgroundPosterUrl,
                 category = categoryOf(src, null),
                 // Never the source. This printed the provider's name under the hero poster, which
                 // is a source name on the surface: the identity allows the title and nothing about

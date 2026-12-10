@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -253,58 +254,112 @@ private fun SectionHeading(title: String, seeAll: String?, onSeeAll: () -> Unit)
 /** The hero: one title, its metadata, and the page's one primary action. */
 @Composable
 private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: () -> Unit, onOpen: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f)) {
-            AsyncImage(
-                model = item.backdrop ?: item.poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.45f to MiraToken.bgCanvas.copy(alpha = 0f),
-                            1f to MiraToken.bgCanvas
-                        )
-                    )
-            )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = MiraScale.ScreenMargin, end = MiraScale.ScreenMargin),
-                verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
-            ) {
-                if (label != null) {
-                    MiraText(
-                        text = label,
-                        style = MiraTypeTokens.Label,
-                        color = MiraToken.textSecondary,
-                        maxLines = 1,
-                    )
-                }
-                MiraText(
-                    text = item.title,
-                    style = MiraTypeTokens.Display,
-                    color = MiraToken.textPrimary,
-                    // A long title at the display size needs three lines on a narrow phone; two
-                    // cut "You Can See Everything" down to "You Can See Ever...".
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
+    // A wide backdrop gets a wide hero with the words in their own band underneath. A source that
+    // has only a portrait poster gets the poster beside the words, at poster size, never stretched
+    // across the page. Either way the title sits on the canvas and not on the artwork, and it is
+    // measured against the page width, so a long Arabic title wraps inside the margin instead of
+    // being cut at both edges.
+    val wide = !item.backdrop.isNullOrBlank()
+    Column(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
+    ) {
+        if (wide) {
+            Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
+                AsyncImage(
+                    model = item.backdrop,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
                 )
-                if (item.meta != null) {
-                    MiraText(
-                        text = item.meta,
-                        style = MiraTypeTokens.Caption,
-                        color = MiraToken.textSecondary,
-                        maxLines = 1,
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.5f to MiraToken.bgCanvas.copy(alpha = 0f),
+                                1f to MiraToken.bgCanvas
+                            )
+                        )
+                )
+            }
+            HeroWords(
+                item = item,
+                label = label,
+                playLabel = playLabel,
+                onPlay = onPlay,
+                modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin)
+            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MiraScale.ScreenMargin),
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s4),
+                verticalAlignment = Alignment.Top
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(124.dp)
+                        .aspectRatio(2f / 3f)
+                        .clip(RoundedCornerShape(MiraRadius.Poster))
+                        .background(MiraToken.bgSurface2)
+                ) {
+                    AsyncImage(
+                        model = item.poster,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
-                MiraPillButton(text = playLabel, onClick = onPlay)
+                HeroWords(
+                    item = item,
+                    label = label,
+                    playLabel = playLabel,
+                    onPlay = onPlay,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
+    }
+}
+
+/** The hero's words, in a column of their own so nothing is drawn over the picture. */
+@Composable
+private fun HeroWords(
+    item: MiraHomeItem,
+    label: String?,
+    playLabel: String,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+    ) {
+        if (label != null) {
+            MiraText(
+                text = label,
+                style = MiraTypeTokens.Label,
+                color = MiraToken.textSecondary,
+                maxLines = 1,
+            )
+        }
+        MiraText(
+            text = item.title,
+            style = MiraTypeTokens.Display,
+            color = MiraToken.textPrimary,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Start,
+        )
+        if (item.meta != null) {
+            MiraText(
+                text = item.meta,
+                style = MiraTypeTokens.Caption,
+                color = MiraToken.textSecondary,
+                maxLines = 1,
+            )
+        }
+        MiraPillButton(text = playLabel, onClick = onPlay)
     }
 }
 
