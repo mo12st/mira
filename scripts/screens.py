@@ -156,6 +156,38 @@ def ensure_app():
     return False
 
 
+def prefs(name):
+    """The app's own shared prefs, read from inside its sandbox, before and after a restart."""
+    r = adb("shell", "run-as", "com.mira.app", "sh", "-c",
+            "ls shared_prefs 2>/dev/null; echo ---; cat shared_prefs/*.xml 2>/dev/null")
+    (OUT / name).write_text((r.stdout or "") + (r.stderr or ""))
+    return (r.stdout or "")
+
+
+def setup_survives_restart():
+    """Does a finished setup survive a force-stop and relaunch, on one install?
+
+    Nothing is reinstalled here: this is the same APK that was set up earlier in the run, so the
+    answer is what a person would get on their own phone. The prefs are read on both sides of the
+    restart so a missing flag can be told apart from a flag that was never written.
+    """
+    before = prefs("prefs-before-restart.txt")
+    SAID.append("prefs before restart mention setup: %s"
+                % ("yes" if "setup" in before.lower() else "no"))
+    adb("shell", "am", "force-stop", "com.mira.app")
+    time.sleep(3)
+    adb("shell", "monkey", "-p", "com.mira.app", "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(15)
+    nodes = dump()
+    shot("after-restart")
+    on_setup = find(nodes, "لغة التطبيق") is not None or find(nodes, "ابدأ") is not None
+    SAID.append("after a force-stop and relaunch the app shows: %s"
+                % ("the setup language step" if on_setup else "the main screen"))
+    after = prefs("prefs-after-restart.txt")
+    SAID.append("prefs after restart mention setup: %s"
+                % ("yes" if "setup" in after.lower() else "no"))
+
+
 def main():
     try:
         run()
@@ -212,6 +244,8 @@ def run():
                     SAID.append("sync: no sync row on the settings screen, says %s" % said(dump()))
         else:
             SAID.append("settings: never reached the You root, says %s" % said(dump()))
+    # Last, because it deliberately kills the session the frames above needed.
+    setup_survives_restart()
 
 
 if __name__ == "__main__":
