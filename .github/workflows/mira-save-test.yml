@@ -37,10 +37,7 @@ jobs:
         profile: Nexus 6
         script: |
           ./gradlew connectedPrereleaseDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.lagradost.cloudstream3.PosterCardShotTest
-          pkg=$(adb shell pm list packages | tr -d '\r' | sed -n 's/package:\(com\.mira\.app[^ ]*\)/\1/p' | head -1)
-          echo "package: $pkg"
-          adb exec-out run-as "$pkg" cat files/details-no-poster.png > "$GITHUB_WORKSPACE/details-no-poster.png"
-          ls -l "$GITHUB_WORKSPACE/details-no-poster.png"
+          pkg=$(adb shell pm list packages | tr -d '\r' | sed -n 's/package:\(com\.mira\.app[^ ]*\)/\1/p' | head -1); echo "package: $pkg"; adb exec-out run-as "$pkg" cat files/details-no-poster.png > "$GITHUB_WORKSPACE/details-no-poster.png"; ls -l "$GITHUB_WORKSPACE/details-no-poster.png"
 
     - name: Upload the frame
       if: always()
