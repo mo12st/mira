@@ -78,7 +78,9 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.MIRA_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.MIRA_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.MIRA_KEY_PASSWORD }}
-        run: ./gradlew :app:assemblePrereleaseDebug
+        # The unit tests run in the same build, so a green release means the bar-selection test
+        # passed on the code that shipped rather than on a separate run nobody read.
+        run: ./gradlew :app:testPrereleaseDebugUnitTest :app:assemblePrereleaseDebug
 
       - name: Collect the APK and its checksum
         id: apk

@@ -1783,15 +1783,26 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 val item = barMenu.getItem(index)
                 item.itemId to item.title.toString()
             }
-            val barSelected = androidx.compose.runtime.mutableStateOf(b.navView.selectedItemId)
+            // The bar has to agree with the screen: a page inside a tab (Settings, a plugin page)
+            // is not a tab, and following the destination alone left the previous tab underlined.
+            val tabSelection = com.lagradost.cloudstream3.ui.mira.MiraTabSelection(
+                tabIds = barItems.map { it.first },
+                initialTabId = b.navView.selectedItemId,
+            )
+            val barSelected = androidx.compose.runtime.mutableStateOf(tabSelection.selectedTabId)
             navController.addOnDestinationChangedListener { _, destination, _ ->
-                barMenu.findItem(destination.id)?.let { barSelected.value = it.itemId }
+                tabSelection.onDestinationChanged(destination.id)
+                barSelected.value = tabSelection.selectedTabId
             }
             b.navBarCompose.setContent {
                 com.lagradost.cloudstream3.ui.mira.MiraBottomBar(
                     items = barItems,
                     selected = barSelected.value,
-                    onSelect = { id -> b.navView.selectedItemId = id },
+                    onSelect = { id ->
+                        tabSelection.onTabPressed(id)
+                        barSelected.value = tabSelection.selectedTabId
+                        b.navView.selectedItemId = id
+                    },
                 )
             }
         }
