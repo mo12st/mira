@@ -744,14 +744,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             line.append(",\"types\":[")
             line.append(api.supportedTypes.joinToString(",") { probeJson(it.toString()) })
             line.append("],\"lists\":[")
-            lists.forEachIndexed { index, home ->
+            lists.flatMap { it.items }.forEachIndexed { index, list ->
                 if (index > 0) line.append(',')
-                val items = home.items.orEmpty().flatMap { it.list }
+                val items = list.list
                 val types = items.groupingBy { it.type?.toString() ?: "null" }
                     .eachCount().entries.joinToString(",") {
                         probeJson(it.key) + ":" + it.value
                     }
-                line.append("{\"name\":").append(probeJson(home.name))
+                line.append("{\"name\":").append(probeJson(list.name))
                 line.append(",\"n\":").append(items.size)
                 line.append(",\"types\":{").append(types).append("}")
                 line.append(",\"samples\":[")
