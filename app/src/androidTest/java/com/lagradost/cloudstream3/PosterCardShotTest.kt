@@ -63,7 +63,9 @@ class PosterCardShotTest {
         val bitmap: Bitmap = InstrumentationRegistry.getInstrumentation()
             .uiAutomation
             .takeScreenshot()
-        val out = File(context.getExternalFilesDir(null), "details-no-poster.png")
+        // The app's own files dir: it is always writable, and a debug build lets the CI pull it
+        // with run-as, which a scoped external dir does not reliably allow.
+        val out = File(context.filesDir, "details-no-poster.png")
         FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         android.util.Log.i("PosterCardShotTest", "wrote " + out.absolutePath + " " + out.length())
         assertTrue("the frame was not written to " + out.absolutePath, out.length() > 0)
