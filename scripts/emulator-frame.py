@@ -263,6 +263,40 @@ def main():
         shot("probe4")
         return
 
+    if MODE == "sources":
+        # The parent asked for the app's own source count rather than arithmetic on the refused list.
+        # The count lives on the sources screen, so walk to it by label and photograph the header.
+        tab = None
+        nodes = dump()
+        for label in ("أنت", "You"):
+            tab = next((n for n in nodes
+                        if n["text"].strip() == label and n["cy"] >= height * 0.8), None)
+            if tab is not None:
+                break
+        if tab is None:
+            print("no You tab on the page")
+            shot("no-you-tab")
+            return
+        tap(tab["cx"], tab["cy"])
+        time.sleep(5)
+        page = dump()
+        print("you screen texts:", [n["text"] for n in page if n["text"]][:25])
+        row = None
+        for want in ("الإضافات", "المصادر", "الاضافات", "Extensions", "Providers", "Sources"):
+            row = find(page, want)
+            if row is not None:
+                break
+        if row is None:
+            print("no sources row on the You screen")
+            shot("no-sources-row")
+            return
+        print("opening", row["text"][:60])
+        tap(row["cx"], row["cy"])
+        time.sleep(8)
+        print("sources screen texts:", [n["text"] for n in dump() if n["text"]][:25])
+        shot("sources")
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
