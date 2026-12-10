@@ -1107,9 +1107,15 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
 
                 resultLoading.isVisible = data is Resource.Loading
 
-                resultLoadingError.isVisible = data is Resource.Failure
-                resultErrorText.isVisible = data is Resource.Failure
-                resultReloadConnectionOpenInBrowser.isVisible = data is Resource.Failure
+                // The old failure surface is the old page's, and the MIRA page owns this screen
+                // once it is attached. This observer runs on every page emission, so a Failure
+                // arriving after a Success (a retry, a failover, a background reload) used to
+                // paint "Retry connection..." behind the MIRA controls. Gated, and the view is
+                // removed from the hierarchy in setupMiraDetails, so no emission can bring it back.
+                val showLegacyFailure = !MIRA_DETAILS_SHOWN && data is Resource.Failure
+                resultLoadingError.isVisible = showLegacyFailure
+                resultErrorText.isVisible = showLegacyFailure
+                resultReloadConnectionOpenInBrowser.isVisible = showLegacyFailure
 
                 resultTitle.setOnLongClickListener {
                     clipboardHelper(
@@ -1515,7 +1521,13 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         binding.resultBookmarkFab.isGone = true
         resultBinding?.resultScroll?.isVisible = false
         resultBinding?.resultLoading?.isVisible = false
-        resultBinding?.resultLoadingError?.isVisible = false
+        // The old failure surface is a sibling of the MIRA page in this layout, not part of the
+        // old scroll, so hiding the scroll left it on screen. It leaves the hierarchy instead:
+        // a removed view cannot be shown by any later Resource.Failure emission.
+        resultBinding?.resultLoadingError?.let { legacyFailure ->
+            legacyFailure.isVisible = false
+            (legacyFailure.parent as? ViewGroup)?.removeView(legacyFailure)
+        }
 
         compose.setContent {
             MiraDetailsScreen(
