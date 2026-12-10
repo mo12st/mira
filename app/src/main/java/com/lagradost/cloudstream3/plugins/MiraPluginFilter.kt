@@ -11,30 +11,42 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * The one vendor class that put an advert over MIRA's own screen.
+ * The vendor's advert, refused wherever it is packaged.
  *
- * Measured, not assumed: 7 sources of 204 read the app's activity in a first run, and the stack
- * every one of them came through was com.allforu.Announcer - it reads the activity inside load()
- * and posts a dialog from a Handler a few milliseconds later. Refusing the activity to sources
- * would also have taken it away from live TV and M3U providers that need it to start playback, so
- * the answer is narrower: a plugin that carries this class is not installed at all, and the budget
- * it frees goes to the next candidates.
+ * The first rule named one class path, com/allforu/Announcer, and it stopped the eighteen sources
+ * that carried the class under that name. It did not stop AllOtt v14 from the same vendor's repo,
+ * which ships the same thing under its own package as com/allforu/allott/Announcer and puts a
+ * full-screen funding dialog over Home until somebody dismisses it.
  *
- * The test is on the plugin file itself, so it holds for every install path - the first run, a
- * later top-up, or a plugin the person adds by hand - and it does not care what the plugin's name
- * or repository claims.
+ * Measured against the 215 plugin files one device had actually loaded: a class named Announcer in
+ * any package matches exactly one file, AllOtt, and so does the vendor's donation payload. The
+ * vendor prefix com/allforu/ was tried and rejected for this rule because it also matches
+ * QuickPlay, a working provider from the same repo with no announcer in it, and taking a source
+ * away to catch an advert is the wrong trade.
+ *
+ * The test is on the plugin file itself, so it holds for every install path, and it does not care
+ * what the plugin's name or repository claims.
  */
 object MiraPluginFilter {
-    private val ANNOUNCER = "com/allforu/Announcer".toByteArray(Charsets.UTF_8)
+    /**
+     * Two marks, either of which is enough: a class named Announcer in any package, which is the
+     * thing that reads the activity and posts the dialog, and the vendor's funding page, which is
+     * what the dialog points at. Neither one is a name the vendor can keep and still show this.
+     */
+    private val ADVERT = listOf(
+        "/Announcer;",
+        "allforu-goal.pages.dev",
+    ).map { it.toByteArray(Charsets.UTF_8) }
 
-    /** True when any dex in the plugin carries the vendor's announcer class. */
+    /** True when any dex in the plugin carries the vendor's announcer or its funding page. */
     fun carriesAdvert(file: File): Boolean = runCatching {
         ZipFile(file).use { zip ->
             zip.entries().asSequence()
                 .filter { it.name.endsWith(".dex", ignoreCase = true) }
                 .any { entry ->
                     zip.getInputStream(entry).use { stream ->
-                        contains(stream.readBytes(), ANNOUNCER)
+                        val bytes = stream.readBytes()
+                        ADVERT.any { contains(bytes, it) }
                     }
                 }
         }
