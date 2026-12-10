@@ -994,4 +994,9 @@
     <string name="settings_group_keys">المفاتيح</string>
     <string name="settings_group_keys_desc">TMDB ومفاتيح تانية</string>
     <string name="mira_history_untitled">بدون عنوان</string>
+    <string name="mira_cat_all">الكل</string>
+    <string name="mira_cat_movies">أفلام</string>
+    <string name="mira_cat_series">مسلسلات</string>
+    <string name="mira_cat_anime">أنمي</string>
+    <string name="mira_cat_live">بث مباشر</string>
 </resources>

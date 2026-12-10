@@ -333,4 +333,9 @@
     <string name="mira_ext_installed_two">إضافتين متنزّلتين</string>
     <string name="mira_ext_installed_few">%d إضافات متنزّلة</string>
     <string name="mira_ext_installed_many">%d إضافة متنزّلة</string>
+    <string name="mira_cat_all">الكل</string>
+    <string name="mira_cat_movies">أفلام</string>
+    <string name="mira_cat_series">مسلسلات</string>
+    <string name="mira_cat_anime">أنمي</string>
+    <string name="mira_cat_live">بث مباشر</string>
 </resources>

@@ -1103,4 +1103,9 @@
     <string name="mira_ext_installed_two">two extensions installed</string>
     <string name="mira_ext_installed_few">%d extensions installed</string>
     <string name="mira_ext_installed_many">%d extensions installed</string>
+    <string name="mira_cat_all">All</string>
+    <string name="mira_cat_movies">Movies</string>
+    <string name="mira_cat_series">Series</string>
+    <string name="mira_cat_anime">Anime</string>
+    <string name="mira_cat_live">Live</string>
 </resources>

@@ -40,6 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 
+/** What kind of title this is, as far as the Home page needs to know. */
+enum class MiraCategory { Movie, Series, Anime, Live }
+
+/** One chip: the category it filters the page to, and the word the surface shows for it. */
+data class MiraChip(val label: String, val category: MiraCategory?)
+
 /** One title on the Home page. Plain data, so the screen can be drawn without the app. */
 data class MiraHomeItem(
     val id: String,
@@ -49,6 +55,7 @@ data class MiraHomeItem(
     val meta: String? = null,
     val progress: Float? = null,
     val remaining: String? = null,
+    val category: MiraCategory? = null,
 )
 
 /** One rail: a heading and its titles. */
@@ -72,8 +79,8 @@ data class MiraHomeState(
     val hero: MiraHomeItem? = null,
     val heroLabel: String? = null,
     val continueWatching: List<MiraHomeItem> = emptyList(),
-    val chips: List<String> = emptyList(),
-    val selectedChip: String? = null,
+    val chips: List<MiraChip> = emptyList(),
+    val selectedChip: MiraCategory? = null,
     val discovery: List<MiraHomeItem> = emptyList(),
     val band: MiraHomeBand? = null,
     val trending: List<MiraHomeItem> = emptyList(),
@@ -95,7 +102,7 @@ class MiraHomeActions(
     val onPlay: (MiraHomeItem) -> Unit = {},
     val onOpen: (MiraHomeItem) -> Unit = {},
     val onSeeAll: (String) -> Unit = {},
-    val onChip: (String) -> Unit = {},
+    val onChip: (MiraCategory?) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onEmptyAction: () -> Unit = {},
 )
@@ -302,13 +309,13 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
 }
 
 @Composable
-private fun Chips(labels: List<String>, selected: String?, onChip: (String) -> Unit) {
+private fun Chips(chips: List<MiraChip>, selected: MiraCategory?, onChip: (MiraCategory?) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
     ) {
-        items(labels) { label ->
-            val active = label == selected
+        items(chips) { chip ->
+            val active = chip.category == selected
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -318,11 +325,11 @@ private fun Chips(labels: List<String>, selected: String?, onChip: (String) -> U
                         if (active) MiraToken.bgAccent else MiraToken.borderStrong,
                         RoundedCornerShape(50)
                     )
-                    .clickable { onChip(label) }
+                    .clickable { onChip(chip.category) }
                     .padding(horizontal = MiraScale.s4, vertical = MiraScale.s2)
             ) {
                 MiraText(
-                    text = label,
+                    text = chip.label,
                     style = MiraTypeTokens.Caption,
                     color = MiraToken.textPrimary,
                     maxLines = 1,

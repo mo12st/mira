@@ -50,6 +50,8 @@ import com.lagradost.cloudstream3.APIHolder.unixTimeMS
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.ui.mira.MiraContentFilter
 import com.lagradost.cloudstream3.ui.mira.MiraHomeActions
+import com.lagradost.cloudstream3.ui.mira.MiraCategory
+import com.lagradost.cloudstream3.ui.mira.MiraChip
 import com.lagradost.cloudstream3.ui.mira.MiraHomeItem
 import com.lagradost.cloudstream3.ui.mira.MiraHomeRail
 import com.lagradost.cloudstream3.ui.mira.MiraHomeScreen
@@ -694,6 +696,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     private val miraLookup = mutableMapOf<String, SearchResponse>()
     private val miraState = mutableStateOf(MiraHomeState(loading = true))
 
+    /** Which category the chip row filters Home to, or null for the whole page. */
+    private var miraCategory: MiraCategory? = null
+
+    /** The state the page was last published in, so a chip can republish without a reload. */
+    private var miraScreenState: HomeScreenState = HomeScreenState.READY
+
     /** Owns the "other sources join the page" pass so a new load can cancel the old one. */
     private var homeExtrasJob: Job? = null
 
@@ -792,8 +800,28 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
     }
 
+    /**
+     * What kind of title this is, for the chip row. The type decides it; a source's own heading is
+     * used only where the type says nothing and the heading is an anime one, because several
+     * providers mark anime in the heading and nowhere else. This classifies a section, never a
+     * title: nothing here guesses whether a string is a name.
+     */
+    private fun categoryOf(src: SearchResponse, sectionName: String?): MiraCategory? {
+        val heading = sectionName?.lowercase().orEmpty()
+        val animeHeading = listOf("انمي", "أنمي", "anime").any { heading.contains(it) }
+        return when (src.type) {
+            TvType.Movie -> if (animeHeading) MiraCategory.Anime else MiraCategory.Movie
+            TvType.AnimeMovie, TvType.Anime, TvType.OVA -> MiraCategory.Anime
+            TvType.TvSeries, TvType.AsianDrama ->
+                if (animeHeading) MiraCategory.Anime else MiraCategory.Series
+            TvType.Live -> MiraCategory.Live
+            else -> if (animeHeading) MiraCategory.Anime else null
+        }
+    }
+
     private fun publishMiraHome(sections: List<HomeSection>, screenState: HomeScreenState) {
         miraSections = sections
+        miraScreenState = screenState
         miraLookup.clear()
         fun keyOf(src: SearchResponse) = src.url + "|" + src.apiName
         fun itemOf(src: SearchResponse): MiraHomeItem {
@@ -804,6 +832,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 title = src.name,
                 poster = src.posterUrl,
                 backdrop = src.posterUrl,
+                category = categoryOf(src, null),
                 // Never the source. This printed the provider's name under the hero poster, which
                 // is a source name on the surface: the identity allows the title and nothing about
                 // where it came from.
@@ -833,23 +862,64 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
 
         val noSource = screenState == HomeScreenState.NO_SOURCE
+
+        // The chip row filters the page in place. Every list comes from one pass with one "already
+        // on the page" set, and the set is applied to the first publish too: a title that appears
+        // in two of a source's rails shows once, which is what used to repeat rows.
+        val wanted = miraCategory
+        val seen = HashSet<String>()
+        fun keep(list: List<SearchResponse>, sectionName: String?): List<SearchResponse> =
+            list.filter { src ->
+                val cat = categoryOf(src, sectionName)
+                (wanted == null || cat == wanted) && seen.add(keyOf(src))
+            }
+
+        val heroSrc = sections.firstNotNullOfOrNull { section ->
+            section.items.firstOrNull { src ->
+                (wanted == null || categoryOf(src, section.name) == wanted) && seen.add(keyOf(src))
+            }
+        }
+        val firstSection = sections.firstOrNull()
+        val discoveryItems = keep(firstSection?.items.orEmpty(), firstSection?.name)
+        val secondSection = sections.getOrNull(1)
+        val trendingItems = keep(secondSection?.items.orEmpty(), secondSection?.name)
+        val rails = sections.drop(2)
+            .filterNot { it.name.equals(homeComposeState.sourceName, true) }
+            .mapNotNull { section ->
+                val items = keep(section.items, section.name)
+                if (items.isEmpty()) null else MiraHomeRail(section.name, items.map(::itemOf))
+            }
+
+        // Only the categories this page actually has become chips, and the word on a chip is the
+        // app's own string: a source's English heading is internal and never a label.
+        val present = sections.flatMap { section ->
+            section.items.map { categoryOf(it, section.name) }
+        }.toSet()
+        val chipLabels = listOfNotNull(
+            MiraChip(getString(R.string.mira_cat_all), null),
+            MiraChip(getString(R.string.mira_cat_movies), MiraCategory.Movie)
+                .takeIf { MiraCategory.Movie in present },
+            MiraChip(getString(R.string.mira_cat_series), MiraCategory.Series)
+                .takeIf { MiraCategory.Series in present },
+            MiraChip(getString(R.string.mira_cat_anime), MiraCategory.Anime)
+                .takeIf { MiraCategory.Anime in present },
+            MiraChip(getString(R.string.mira_cat_live), MiraCategory.Live)
+                .takeIf { MiraCategory.Live in present },
+        )
+
         miraState.value = MiraHomeState(
-            hero = sections.firstOrNull()?.items?.firstOrNull()?.let(::itemOf),
+            hero = heroSrc?.let(::itemOf),
             // The identity forbids a source name on the surface, and the empty source is
             // literally named "None", which is what this printed as a label above the hero.
             heroLabel = null,
             continueWatching = resume,
             // A section's name is the source's own heading, and one of them is the source itself:
             // anything that names the source is not a chip the surface may show.
-            chips = sections.drop(1).take(4).map { it.name }
-                .filterNot { it.equals(homeComposeState.sourceName, true) },
-            discovery = sections.firstOrNull()?.items.orEmpty().drop(1).map(::itemOf),
-            trending = sections.getOrNull(1)?.items.orEmpty().take(5).map(::itemOf),
-            rails = sections.drop(2)
-                .filterNot { it.name.equals(homeComposeState.sourceName, true) }
-                .map { section ->
-                    MiraHomeRail(section.name, section.items.map(::itemOf))
-                },
+            chips = chipLabels,
+            selectedChip = wanted,
+            discovery = discoveryItems.map(::itemOf),
+            trending = trendingItems.take(5).map(::itemOf),
+            rails = rails,
             loading = screenState == HomeScreenState.LOADING,
             error = if (screenState == HomeScreenState.ERROR) getString(R.string.home_error_title) else null,
             emptyTitle = when (screenState) {
@@ -1065,10 +1135,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 ?.let { actions.onSeeAll(it) }
                                 ?: actions.onSearch(name)
                         },
-                        onChip = { name ->
-                            miraSections.firstOrNull { it.name == name }
-                                ?.let { actions.onSeeAll(it) }
-                                ?: actions.onSearch(name)
+                        onChip = { category ->
+                            if (miraCategory != category) {
+                                miraCategory = category
+                                activity?.runOnUiThread {
+                                    publishMiraHome(miraSections, miraScreenState)
+                                }
+                            }
                         },
                         onRetry = { actions.onReload() },
                         onEmptyAction = { actions.onSwitchSource() },
