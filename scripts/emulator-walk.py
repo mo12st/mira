@@ -289,7 +289,7 @@ def diagnostics():
     for index in range(3):
         adb("shell", "am", "force-stop", "com.mira.app")
         time.sleep(2)
-        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/.MainActivity"])
+        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity"])
         total = re.search(r"TotalTime:\s*(\d+)", text)
         report.append("cold start %d: %s ms" % (index + 1, total.group(1) if total else "not reported"))
         report.append("")
