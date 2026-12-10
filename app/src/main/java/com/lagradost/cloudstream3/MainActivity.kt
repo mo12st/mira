@@ -1229,6 +1229,16 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         setNavigationBarColorCompat(R.attr.primaryGrayBackground)
         updateLocale()
         super.onCreate(savedInstanceState)
+
+        // Registered first, so every screen's own Back handling runs before it and it only
+        // answers when nothing else wanted the press: Back on the root of the app. That used to
+        // finish the activity and drop a person on the launcher, which looks the same as the app
+        // closing by itself. Now the app goes to the background and its state stays alive.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                moveTaskToBack(true)
+            }
+        })
         try {
             if (isCastApiAvailable()) {
                 CastContext.getSharedInstance(this) { it.run() }
