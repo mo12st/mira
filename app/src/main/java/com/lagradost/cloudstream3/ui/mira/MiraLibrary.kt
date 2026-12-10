@@ -354,33 +354,39 @@ private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = MiraSpace.Screen, end = MiraSpace.Screen, top = MiraScale.s2),
-        horizontalArrangement = Arrangement.spacedBy(MiraScale.s4),
+        horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
     ) {
         labels.forEach { (which, label) ->
             val active = which == tab
-            // Intrinsic width, so the underline is exactly as wide as its own label. With
-            // fillMaxWidth inside a Row each tab asked for the row's full width, which squeezed
-            // the row to a sliver, wrapped the labels and pushed the shelf off the screen.
-            Column(
+            // Three equal slots, so the row always fits the width instead of overflowing, and
+            // inside each slot the tab takes its label's own width so the underline matches the
+            // word rather than the slot.
+            Box(
                 modifier = Modifier
-                    .width(IntrinsicSize.Max)
+                    .weight(1f)
                     .clip(RoundedCornerShape(4.dp))
                     .clickable { onSelect(which) },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                contentAlignment = Alignment.Center,
             ) {
-                MiraText(
-                    text = label,
-                    style = MiraType.Body,
-                    color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
-                    fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                    modifier = Modifier.padding(bottom = MiraScale.s2),
-                )
-                Box(
-                    modifier = Modifier
-                        .height(2.dp)
-                        .fillMaxWidth()
-                        .background(if (active) MiraToken.interactivePrimary else Color.Transparent)
-                )
+                Column(
+                    modifier = Modifier.width(IntrinsicSize.Max),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    MiraText(
+                        text = label,
+                        style = MiraType.Body,
+                        color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
+                        fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                        maxLines = 1,
+                        modifier = Modifier.padding(bottom = MiraScale.s2),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .height(2.dp)
+                            .fillMaxWidth()
+                            .background(if (active) MiraToken.interactivePrimary else Color.Transparent)
+                    )
+                }
             }
         }
     }
