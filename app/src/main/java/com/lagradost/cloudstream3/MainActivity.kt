@@ -521,31 +521,22 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 R.id.navigation_player
             ).contains(destination.id)
 
-        // An allowlist is the wrong shape for this: every screen added later loses the bar until
-        // someone remembers to add it here, and two MIRA screens had already been missed, the You
-        // root and watch history, so both drew without a bar. They are in the list now; the shape
-        // itself is worth inverting to "hidden only on pushed screens" when the sweep reaches it.
-        val isNavVisible = listOf(
-            R.id.navigation_home,
-            R.id.navigation_search,
-            R.id.navigation_library,
-            R.id.navigation_profile,
-            R.id.navigation_history,
-            R.id.navigation_downloads,
-            R.id.navigation_settings,
-            R.id.navigation_download_child,
-            R.id.navigation_download_queue,
+        // A pushed screen hides the bar; everything else keeps it. This used to be an allowlist
+        // of the destinations that keep it, which meant every screen added later drew without a
+        // bar until someone remembered to add it, and two had already been missed: the You root
+        // and watch history. A hidden list cannot lose a screen by forgetting.
+        val isNavVisible = !listOf(
+            R.id.navigation_results,
+            R.id.navigation_results_phone,
+            R.id.navigation_results_tv,
+            R.id.navigation_player,
+            R.id.navigation_quick_search,
             R.id.navigation_subtitles,
             R.id.navigation_chrome_subtitles,
-            R.id.navigation_settings_player,
-            R.id.navigation_settings_updates,
-            R.id.navigation_settings_ui,
-            R.id.navigation_settings_account,
-            R.id.navigation_settings_providers,
-            R.id.navigation_settings_general,
-            R.id.navigation_settings_extensions,
-            R.id.navigation_settings_plugins,
-            R.id.navigation_test_providers,
+            R.id.navigation_setup_language,
+            R.id.navigation_setup_media,
+            R.id.navigation_setup_extensions,
+            R.id.navigation_setup_provider_languages,
         ).contains(destination.id)
 
 
