@@ -228,6 +228,29 @@ def open_a_stream():
     return True
 
 
+def open_first_card():
+    """Search, then open the first result card. The rule is the stream route's: a card is not a chip."""
+    width, height = screen_size()
+    go_search("avatar")
+    nodes = dump()
+    chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
+             "أنت", "اكتشف", "Documentary")
+    cards = [n for n in nodes
+             if n["cy"] > height * 0.45
+             and len(bare(n["text"]).strip()) > 6
+             and bare(n["text"]).strip().lower() not in chips
+             and not re.search(r"من المصادر|sources", bare(n["text"]))]
+    dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
+    picked = dated or cards
+    if not picked:
+        SAID.append("library: no card to save, screen said %s"
+                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
+        return False
+    tap(picked[0]["cx"], picked[0]["cy"])
+    time.sleep(10)
+    return True
+
+
 def dismiss_webview():
     """A provider's WebView can land on top of the details page and take the taps.
 
@@ -267,38 +290,26 @@ def save_a_title_and_open_library():
     needs a library that actually holds something.
     """
     width, height = screen_size()
-    for _ in range(4):
-        nodes = dump()
-        if any(n["cy"] >= height * 0.8 and bare(n["text"]).strip() in
-               ("الرئيسية", "بحث", "مكتبتي", "أنت") for n in nodes):
-            break
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(2)
-
-    go_search("avatar")
-    nodes = dump()
-    # The same rule the stream route uses: a result carries a year, a chip does not. If the
-    # second search returns cards without years, any card above the chips is still a card.
-    chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
-             "أنت", "اكتشف", "Documentary")
-    cards = [n for n in nodes
-             if n["cy"] > height * 0.45
-             and len(bare(n["text"]).strip()) > 6
-             and bare(n["text"]).strip().lower() not in chips
-             and not re.search(r"من المصادر|sources", bare(n["text"]))]
-    dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
-    picked = dated or cards
-    if not picked:
-        SAID.append("library: no card to save, screen said %s"
-                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
+    if not back_to_the_bar():
+        SAID.append("library: no bottom bar to start from")
         return False
-    tap(picked[0]["cx"], picked[0]["cy"])
-    time.sleep(10)
+
+    if not open_first_card():
+        return False
 
     cleared = dismiss_webview()
     SAID.append("library: webview cleared=%s" % cleared)
     nodes = dump()
     save = find(nodes, "قائمتي", "my list", "أضف")
+    if save is None:
+        # Clearing the WebView can take the back presses one screen too far. Open the card again
+        # and try once more rather than giving up on the library frame.
+        SAID.append("library: details page gone after clearing, reopening")
+        if not open_first_card():
+            return False
+        dismiss_webview()
+        nodes = dump()
+        save = find(nodes, "قائمتي", "my list", "أضف")
     if save is None:
         SAID.append("library: no save control on the details page")
         return False
