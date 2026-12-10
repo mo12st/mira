@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -270,7 +271,12 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
     // being cut at both edges.
     val wide = !item.backdrop.isNullOrBlank()
     Column(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        // The hero is the first thing on the page and the app draws under the status bar, so it
+        // keeps the top to itself: a title at heading size was being cut by the clock.
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = MiraScale.s6)
+            .clickable(onClick = onOpen),
         verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
     ) {
         if (wide) {
@@ -297,6 +303,7 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
                 label = label,
                 playLabel = playLabel,
                 onPlay = onPlay,
+                titleStyle = MiraTypeTokens.Display,
                 modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin)
             )
         } else {
@@ -324,6 +331,10 @@ private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: 
                     label = label,
                     playLabel = playLabel,
                     onPlay = onPlay,
+                    // Beside a poster the words have the width of the page minus the poster, so the
+                    // title takes the heading rank: at display size it ran to three enormous lines
+                    // and read as clipped even when it was whole.
+                    titleStyle = MiraTypeTokens.Section,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -338,6 +349,7 @@ private fun HeroWords(
     label: String?,
     playLabel: String,
     onPlay: () -> Unit,
+    titleStyle: TextStyle,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -354,7 +366,7 @@ private fun HeroWords(
         }
         MiraText(
             text = item.title,
-            style = MiraTypeTokens.Display,
+            style = titleStyle,
             color = MiraToken.textPrimary,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
