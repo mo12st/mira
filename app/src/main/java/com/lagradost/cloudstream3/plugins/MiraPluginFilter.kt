@@ -28,17 +28,17 @@ import java.util.zip.ZipFile
  * what the plugin's name or repository claims.
  */
 object MiraPluginFilter {
-    /**
-     * Two marks, either of which is enough: a class named Announcer in any package, which is the
-     * thing that reads the activity and posts the dialog, and the vendor's funding page, which is
-     * what the dialog points at. Neither one is a name the vendor can keep and still show this.
-     */
-    private val ADVERT = listOf(
-        "/Announcer;",
+    /** Markers measured on the device, not guessed. The first is the class AllOtt carried. The other
+     * two are the advert's own copy: a dialog that named the raghav repository led to its two
+     * plugins, and their dex carries these strings even though it carries no AllForU class, which
+     * is why the class test alone let them through. */
+    private val MARKERS = listOf(
+        "com/allforu/Announcer",
+        "Keep The Repo Alive",
         "allforu-goal.pages.dev",
     ).map { it.toByteArray(Charsets.UTF_8) }
 
-    /** True when any dex in the plugin carries the vendor's announcer or its funding page. */
+    /** True when any dex in the plugin carries the advert's code or its own copy. */
     fun carriesAdvert(file: File): Boolean = runCatching {
         ZipFile(file).use { zip ->
             zip.entries().asSequence()
@@ -46,7 +46,7 @@ object MiraPluginFilter {
                 .any { entry ->
                     zip.getInputStream(entry).use { stream ->
                         val bytes = stream.readBytes()
-                        ADVERT.any { contains(bytes, it) }
+                        MARKERS.any { contains(bytes, it) }
                     }
                 }
         }
