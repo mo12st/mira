@@ -36,11 +36,10 @@ object MiraPluginFilter {
         "com/allforu/Announcer",
         "Keep The Repo Alive",
         "allforu-goal.pages.dev",
-        // A second vendor, found the same way: a dialog naming the phisher repo led to its plugin,
-        // whose dex carries this donation manager and the "Support Phisher Repo" copy.
-        "com/phisher98/donation/DonationManager",
-        "Support Phisher Repo",
-        "extensions alive",
+        // The phisher vendor is not refused by text any more: its donation class sits in every
+        // plugin of that repository, so a text rule cost 81 extensions to stop one dialog. Those
+        // plugins now install, and the window watcher removes the page when a plugin actually
+        // tries to put one over MIRA, naming it. If the watcher misses, put the class back.
     ).map { it.toByteArray(Charsets.UTF_8) }
 
     /** True when any dex in the plugin carries the advert's code or its own copy. */

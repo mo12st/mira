@@ -243,6 +243,12 @@ object PluginManager {
     val plugins: MutableMap<String, BasePlugin> =
         LinkedHashMap<String, BasePlugin>()
 
+    /** The plugin a class loader belongs to, so a plugin that misbehaves at runtime can be named. */
+    fun pluginNameFor(loader: ClassLoader?): String? {
+        val path = loader as? PathClassLoader ?: return null
+        return classLoaders[path]?.javaClass?.simpleName
+    }
+
     // Maps urls to plugin
     val urlPlugins: MutableMap<String, BasePlugin> =
         LinkedHashMap<String, BasePlugin>()
