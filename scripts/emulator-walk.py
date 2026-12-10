@@ -299,7 +299,11 @@ def diagnostics():
     # across the scroll: scheduler states for every thread plus the app's view and gfx slices, so
     # the stalls can be attributed to work on the main thread (or to it waiting, or being starved)
     # instead of described.
-    time.sleep(10)  # let the first load settle the way it does for a person
+    # The trace has to cover the launch itself: the heaviest work happens while the page is still
+    # filling, and a window that starts after the page settles measures the wrong phase. Launch,
+    # let the page fill, then scroll inside the same window.
+    adb("shell", "am", "force-stop", "com.mira.app")
+    time.sleep(2)
     config = """
 buffers { size_kb: 65536 fill_policy: RING_BUFFER }
 data_sources { config { name: "linux.ftrace" ftrace_config {
@@ -315,21 +319,33 @@ data_sources { config { name: "linux.ftrace" ftrace_config {
   atrace_apps: "com.mira.app"
 } } }
 data_sources { config { name: "linux.process_stats" } }
-duration_ms: 16000
+duration_ms: 34000
 """
     tracer = subprocess.Popen(
         ["adb", "shell", "perfetto", "-c", "-", "--txt", "-o", "/data/misc/perfetto-traces/mira.pftrace"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     tracer.stdin.write(config)
     tracer.stdin.close()
-    time.sleep(3)
+    time.sleep(2)
+    run(["shell", "am", "start", "-W", "-n",
+         "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
+    time.sleep(15)
+    # A plugin's own interstitial can appear while the page fills. Clear it before the scroll so the
+    # scroll measures the app and not a vendor's donation pitch.
+    for _ in range(3):
+        nodes = dump()
+        later = find(nodes, "Maybe Later", "Maybe later", "Not now", "لا شكرا", "لاحقا")
+        if later is None:
+            break
+        tap(later["cx"], later["cy"])
+        time.sleep(2)
     adb("shell", "dumpsys", "gfxinfo", "com.mira.app", "reset")
     for _ in range(8):
         adb("shell", "input", "swipe", "160", "560", "160", "180", "250")
         time.sleep(1.2)
     run(["shell", "dumpsys", "gfxinfo", "com.mira.app"])
     try:
-        out, _ = tracer.communicate(timeout=40)
+        out, _ = tracer.communicate(timeout=45)
         report.append("perfetto: " + (out or "").strip())
     except Exception as error:
         report.append("perfetto did not finish: %s" % error)
