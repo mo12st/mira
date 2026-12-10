@@ -115,6 +115,16 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
+    # A plugin's own dialog ("Support My Work", "Maybe Later") can sit over the app right after
+    # setup and swallow every tap that follows. Dismiss it before the walk goes anywhere.
+    for _ in range(3):
+        nodes = dump()
+        later = find(nodes, "Maybe Later", "Maybe later", "Not now", "لا شكرا", "لاحقا", "تخطي")
+        if later is None:
+            break
+        tap(later["cx"], later["cy"])
+        time.sleep(3)
+
     width, height = screen_size()
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
