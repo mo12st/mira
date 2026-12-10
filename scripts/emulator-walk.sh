@@ -33,7 +33,7 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 python3 scripts/emulator-walk.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
 # The probe build writes one line per source as it answers; pull it even if the walk stopped early.
-adb pull /sdcard/Android/data/com.mira.app/files/home-probe.jsonl "$OUT/home-probe.jsonl" || true
+adb shell run-as com.mira.app cat files/home-probe.jsonl > "$OUT/home-probe.jsonl" 2>/dev/null || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
 adb logcat -d -s MiraBootstrap > "$OUT/bootstrap.txt" || true

@@ -714,7 +714,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
      */
     private fun probeLine(line: String) {
         runCatching {
-            val dir = context?.getExternalFilesDir(null) ?: return
+            // The app's own files dir: on Android 11 and later adb cannot read Android/data, so the
+            // walk reads this through `run-as` instead.
+            val dir = context?.filesDir ?: return
             File(dir, "home-probe.jsonl").appendText(line + "\n")
         }
     }
