@@ -29,6 +29,7 @@ import com.mira.shared.viewmodels.PluginDownloadSource
 import com.mira.shared.viewmodels.PluginInfo
 import com.mira.shared.viewmodels.PluginStatus
 import com.mira.shared.viewmodels.RepositoryInfo
+import com.mira.shared.viewmodels.normalizeRepositoryUrl
 import com.mira.shared.viewmodels.RepositoryManager
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -60,10 +61,16 @@ object AndroidRepositoryManager : RepositoryManager {
         )
 
     override fun getRepositories(): List<RepositoryInfo> {
+        // The same repository can be stored twice under two spellings, https and
+        // cloudstreamrepo://, which both resolve to the same repo.json. The add path refuses a
+        // second copy now, but a list that already has one would keep it forever: two rows with
+        // one name and two switches that do the same thing. Drop the later duplicate on read.
+        // Only the list is deduplicated; the plugins on disk are left exactly as they are.
+        val seen = mutableSetOf<String>()
         return ((getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES).map { info ->
-            info.toInfo()
-        }
+            ?: emptyArray()) + PREBUILT_REPOSITORIES)
+            .map { it.toInfo() }
+            .filter { info -> seen.add(normalizeRepositoryUrl(info.url)) }
     }
 
     override suspend fun getPlugins(

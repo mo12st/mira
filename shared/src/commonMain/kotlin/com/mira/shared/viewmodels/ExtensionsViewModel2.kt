@@ -820,7 +820,7 @@ class ExtensionsViewModel2(
  * lets the second copy in, and two rows with one name and two switches is worse than no switch:
  * the user cannot tell which one he turned off.
  */
-private fun normalizedRepoUrl(url: String): String =
+fun normalizeRepositoryUrl(url: String): String =
     url.trim().removePrefix("cloudstreamrepo://")
 
     private suspend fun downloadRepositoryWithDialog(action: ExtensionsAction.DownloadRepositoryWithDialog) {
@@ -829,7 +829,7 @@ private fun normalizedRepoUrl(url: String): String =
 
         val found =
             state.value.repositories.data.values.firstOrNull {
-                normalizedRepoUrl(it.info.url) == normalizedRepoUrl(trimmedUrl)
+                normalizeRepositoryUrl(it.info.url) == normalizeRepositoryUrl(trimmedUrl)
             }
         if (found != null) {
             postEffect { RepositoryAdded(found.info, found.uuid) }
