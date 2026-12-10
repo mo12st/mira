@@ -232,11 +232,8 @@ fun MiraLibrary(
                             style = MiraType.Meta,
                             color = MiraToken.textPrimary,
                         )
-                        MiraText(
-                            text = " ↓",
-                            style = MiraType.Meta,
-                            color = MiraToken.textSecondary,
-                        )
+                        Spacer(Modifier.size(MiraScale.s1))
+                        SortMark(MiraToken.textSecondary)
                     }
                 }
                 Spacer(Modifier.size(10.dp))
@@ -720,9 +717,9 @@ private fun GridMark(tint: Color) = IconCanvas(tint, 20) {
 /** The inverse of the grid mark: three rows, for the full-width card mode. */
 @Composable
 private fun RowsMark(tint: Color) = IconCanvas(tint, 20) {
-    mark("M5,6.6 H19", tint, 1.6f)
-    mark("M5,12 H19", tint, 1.6f)
-    mark("M5,17.4 H19", tint, 1.6f)
+    mark("M5,6.6 H19", tint)
+    mark("M5,12 H19", tint)
+    mark("M5,17.4 H19", tint)
 }
 
 /** The magnifier the header and the search field share. */
@@ -734,13 +731,19 @@ private fun SearchMark(tint: Color) = IconCanvas(tint, 20) {
         center = Offset(10.4f, 10.4f),
         style = Stroke(width = 1.75f, cap = StrokeCap.Round),
     )
-    mark("M14.4,14.4 L18.6,18.6", tint, 1.7f)
+    mark("M14.4,14.4 L18.6,18.6", tint)
+}
+
+/** The sort chip's arrow: the same geometry as every other mark on the screen, not a glyph. */
+@Composable
+private fun SortMark(tint: Color) = IconCanvas(tint, 12) {
+    mark("M6,9.6 L12,15.6 L18,9.6", tint)
 }
 
 @Composable
 private fun CloseMark(tint: Color) = IconCanvas(tint, 16) {
-    mark("M5,5 L19,19", tint, 1.6f)
-    mark("M19,5 L5,19", tint, 1.6f)
+    mark("M5,5 L19,19", tint)
+    mark("M19,5 L5,19", tint)
 }
 
 @Composable
