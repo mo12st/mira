@@ -68,6 +68,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import com.mira.app.databinding.FragmentHomeBinding
@@ -703,56 +705,31 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
      * hold up the page or empty it, so each is read on its own and a failure costs only that
      * provider's rows.
      */
-    /** How long the other sources get to join the page before it is shown without them. */
-    private val OtherSourcesBudgetMs = 6_000L
+    /**
+     * How long one source gets to answer before it is dropped from this page. It is a deadline per
+     * source, not a budget shared by all of them: one slow provider must never cost the others
+     * their rows, which is what a single timeout around a sequential walk used to do.
+     */
+    private val PerSourceBudgetMs = 8_000L
 
-    private suspend fun otherSourceSections(current: String?): List<HomeSection> =
-        withContext(Dispatchers.IO) {
-            val others = apis
-                .filter { it.name != current && it.supportedTypes.isNotEmpty() }
-                .take(8)
-            others.flatMap { api ->
-                val startedAt = System.currentTimeMillis()
-                try {
-                    val page = APIRepository(api).getMainPage(1)
-                    val took = System.currentTimeMillis() - startedAt
-                    if (page is Resource.Success) {
-                        ProviderHealth.success(api.name, took)
-                    } else {
-                        ProviderHealth.failure(api.name, took, null)
-                    }
-                    when (page) {
-                        is Resource.Success -> page.value.filterNotNull().flatMap { home ->
-                            home.items.orEmpty().mapNotNull { list ->
-                                val items = list.list.filter { !isHiddenItem(it) }
-                                if (items.isEmpty()) {
-                                    null
-                                } else {
-                                    // No provider name in a band title: the page reads as one server.
-                                    val name = list.name
-                                    HomeSection(
-                                        name = name,
-                                        items = items,
-                                        hasNext = false,
-                                        source = HomeViewModel.ExpandableHomepageList(
-                                            HomePageList(name, items),
-                                            1,
-                                            false,
-                                        ),
-                                    )
-                                }
-                            }
-                        }
-                        else -> emptyList()
-                    }
-                } catch (cancelled: CancellationException) {
-                    // The budget fired. Stop now instead of walking the rest of the list.
-                    ProviderHealth.timeout(api.name, System.currentTimeMillis() - startedAt)
-                    throw cancelled
-                } catch (e: Exception) {
-                    // One dead provider costs its own rows and nothing else.
-                    ProviderHealth.failure(api.name, System.currentTimeMillis() - startedAt, e)
-                    emptyList()
+    /** One source's front page as sections, with the titles the content filter hides taken out. */
+    private fun sectionsOf(page: List<HomePageList?>): List<HomeSection> =
+        page.filterNotNull().flatMap { home ->
+            home.items.orEmpty().mapNotNull { list ->
+                val items = list.list.filter { !isHiddenItem(it) }
+                if (items.isEmpty()) {
+                    null
+                } else {
+                    HomeSection(
+                        name = list.name,
+                        items = items,
+                        hasNext = false,
+                        source = HomeViewModel.ExpandableHomepageList(
+                            HomePageList(list.name, items),
+                            1,
+                            false,
+                        ),
+                    )
                 }
             }
         }
@@ -1306,44 +1283,77 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             // The selected source's page goes up the moment it is here. Waiting on
                             // every other provider first is what left this screen on skeletons
                             // forever: one dead source held the whole page.
-                            homeComposeState.sections = sections
-                            homeComposeState.screenState = screenStateFor(sections.isEmpty())
-                            publishMiraHome(sections, homeComposeState.screenState)
+                            // Merged and ordered here too: the chips row and the rails are built
+                            // from this list, and a source that repeats a section name used to put
+                            // the same name on screen twice until the other sources arrived.
+                            val firstPage = orderSections(sections)
+                            homeComposeState.sections = firstPage
+                            homeComposeState.screenState = screenStateFor(firstPage.isEmpty())
+                            publishMiraHome(firstPage, homeComposeState.screenState)
 
                             // This pass owns itself: a new load cancels it, and the id makes a
                             // late result from an old load unable to paint over a newer page.
                             val loadId = ++homeLoadId
                             homeExtrasJob?.cancel()
                             homeExtrasJob = viewLifecycleOwner.lifecycleScope.launch {
-                                // The other sources join it, but a provider that will not answer
-                                // costs its own rows and nothing else.
-                                val extras = withTimeoutOrNull(OtherSourcesBudgetMs) {
-                                    otherSourceSections(selectedSource)
-                                } ?: emptyList()
-                                if (extras.isEmpty()) return@launch
-                                // Merging and deduping hundreds of rows is real work; it does
-                                // not belong on the frame thread.
-                                val everySource = withContext(Dispatchers.Default) {
-                                    orderSections(sections + extras)
+                                // Every source is asked at once, each with its own deadline, and
+                                // each answer is merged into the page the moment it lands. Nothing
+                                // that has arrived is ever thrown away because something else was
+                                // slow: a source that misses its deadline contributes nothing.
+                                val others = apis.filter {
+                                    it.name != selectedSource && it.supportedTypes.isNotEmpty()
                                 }
-                                val shown = if (hideWeakTitles()) {
-                                    // Ratings may come from a network source, so this is suspend.
-                                    // It also walks every row, so it stays off the frame thread; a
-                                    // rating source must do its own IO inside ratingFor.
-                                    withContext(Dispatchers.Default) {
-                                        QualityFilter.filterSections(everySource, ratingSource)
+                                var page = firstPage
+                                val mergeLock = Any()
+                                val jobs = others.map { api ->
+                                    async(Dispatchers.IO) {
+                                        val startedAt = System.currentTimeMillis()
+                                        val result = runCatching {
+                                            withTimeoutOrNull(PerSourceBudgetMs) {
+                                                APIRepository(api).getMainPage(1)
+                                            }
+                                        }.getOrNull()
+                                        val took = System.currentTimeMillis() - startedAt
+                                        when {
+                                            result == null ->
+                                                ProviderHealth.timeout(api.name, took)
+                                            result is Resource.Success ->
+                                                ProviderHealth.success(api.name, took)
+                                            else ->
+                                                ProviderHealth.failure(api.name, took, null)
+                                        }
+                                        val fresh = (result as? Resource.Success)
+                                            ?.value?.let { sectionsOf(it) }
+                                            .orEmpty()
+                                        if (fresh.isEmpty()) return@async
+                                        val merged = synchronized(mergeLock) {
+                                            if (loadId != homeLoadId) return@async
+                                            page = orderSections(page + fresh)
+                                            page
+                                        }
+                                        val shown = withContext(Dispatchers.Default) {
+                                            if (hideWeakTitles()) {
+                                                QualityFilter.filterSections(merged, ratingSource)
+                                            } else {
+                                                merged
+                                            }
+                                        }
+                                        withContext(Dispatchers.Main) {
+                                            if (loadId != homeLoadId) return@withContext
+                                            if (homeViewModel.apiName.value != selectedSource) {
+                                                return@withContext
+                                            }
+                                            homeComposeState.sections = shown
+                                            homeComposeState.screenState =
+                                                screenStateFor(shown.isEmpty())
+                                            publishMiraHome(shown, homeComposeState.screenState)
+                                        }
                                     }
-                                } else {
-                                    everySource
                                 }
-                                if (loadId != homeLoadId) return@launch
+                                jobs.awaitAll()
                                 // One line naming the slowest or dead source, so a slow page can
                                 // be traced to a provider instead of to the app.
                                 android.util.Log.i("MiraHome", ProviderHealth.summaryLine())
-                                if (homeViewModel.apiName.value != selectedSource) return@launch
-                                homeComposeState.sections = shown
-                                homeComposeState.screenState = screenStateFor(shown.isEmpty())
-                                publishMiraHome(shown, homeComposeState.screenState)
                             }
                         }
                         homeLoadingShimmer.stopShimmer()
