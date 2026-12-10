@@ -351,22 +351,34 @@ def save_a_title_and_open_library():
         SAID.append("library: no bottom bar to start from")
         return False
 
-    if not open_first_card():
-        return False
-
-    cleared = dismiss_webview()
-    SAID.append("library: webview cleared=%s" % cleared)
-    nodes = dump()
-    save = find(nodes, "قائمتي", "my list", "أضف")
-    if save is None:
-        # Clearing the WebView can take the back presses one screen too far. Open the card again
-        # and try once more rather than giving up on the library frame.
-        SAID.append("library: details page gone after clearing, reopening")
-        if not open_first_card():
-            return False
-        dismiss_webview()
-        nodes = dump()
-        save = find(nodes, "قائمتي", "my list", "أضف")
+    # A provider overlay can take the back presses one screen too far, so this retries from the
+    # bar with a fresh card instead of assuming the first details page survives. It also stops
+    # pressing back the moment قائمتي is on screen.
+    save = None
+    for attempt in range(3):
+        if attempt > 0:
+            if not back_to_the_bar():
+                break
+            if not open_first_card(attempt % 2):
+                break
+        elif not open_first_card():
+            break
+        for _ in range(3):
+            nodes = dump()
+            save = find(nodes, "قائمتي", "my list", "أضف")
+            if save is not None:
+                break
+            covered = ("WebView" in ui_xml()
+                       or any(w in bare(n["text"]) for n in nodes
+                              for w in ("Retry connection", "Open In Browser", "إعادة")))
+            SAID.append("library: attempt %d, covered=%s" % (attempt + 1, covered))
+            if covered:
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(2)
+            else:
+                time.sleep(3)
+        if save is not None:
+            break
     if save is None:
         SAID.append("library: no save control on the details page")
         return False
