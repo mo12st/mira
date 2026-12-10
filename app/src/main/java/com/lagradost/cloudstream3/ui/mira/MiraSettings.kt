@@ -171,7 +171,7 @@ private fun AppearanceCard(
                 onCheckedChange = onHideWeakTitles,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MiraColors.Obsidian,
-                    checkedTrackColor = MiraColors.Red,
+                    checkedTrackColor = MiraToken.interactivePrimary,
                     uncheckedThumbColor = MiraColors.Ivory,
                     uncheckedTrackColor = MiraColors.Line,
                     uncheckedBorderColor = Color.Transparent,
@@ -235,7 +235,7 @@ private fun ContentFilterCard(
                 onCheckedChange = onEnabled,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = MiraColors.Obsidian,
-                    checkedTrackColor = MiraColors.Red,
+                    checkedTrackColor = MiraToken.interactivePrimary,
                     uncheckedThumbColor = MiraColors.Ivory,
                     uncheckedTrackColor = MiraColors.Line,
                     uncheckedBorderColor = Color.Transparent,

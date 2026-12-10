@@ -219,7 +219,7 @@ fun MiraProgressBar(fraction: Float, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
                 .fillMaxHeight()
-                .background(MiraColors.Red)
+                .background(MiraToken.interactivePrimary)
         )
     }
 }

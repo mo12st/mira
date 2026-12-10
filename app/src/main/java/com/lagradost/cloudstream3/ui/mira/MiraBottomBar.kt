@@ -121,12 +121,14 @@ private fun BarTab(
                 letterSpacing = 0.sp,
             )
             Spacer(Modifier.height(MiraScale.s1))
-            // the Signal underline: the label's own width, never the tab's
+            // The underline: the label's own width, never the tab's. It marks which tab you are
+            // on, which is a normal state, so it takes the app's accent rather than the signal
+            // red, the same call the library's tab underline got.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .background(if (active) MiraToken.signal else Color.Transparent)
+                    .background(if (active) MiraToken.interactivePrimary else Color.Transparent)
             )
         }
     }

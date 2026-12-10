@@ -551,7 +551,7 @@ private fun LoadingRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator(
-            color = Red,
+            color = MiraToken.textSecondary,
             strokeWidth = 2.dp,
             modifier = Modifier.size(20.dp)
         )
