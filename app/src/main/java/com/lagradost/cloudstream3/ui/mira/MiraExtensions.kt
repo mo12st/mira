@@ -93,6 +93,10 @@ fun MiraExtensions(
             items(repositories, key = { it.uuid.toString() }) { repository ->
                 RepositoryRow(
                     repository = repository,
+                    // Read here, in the parent, so the row is recomposed when the switch changes.
+                    // Read inside the row it would keep the value it was first composed with:
+                    // the switch's own state is not a snapshot value Compose can observe.
+                    on = MiraRepoSwitch.isEnabled(repository.info.url),
                     installed = installed.count { plugin ->
                         plugin.filePath.contains(
                             "/" + PluginManager.getPluginSanitizedFileName(repository.info.url) + "/"
@@ -109,9 +113,9 @@ fun MiraExtensions(
 private fun RepositoryRow(
     repository: Repository,
     installed: Int,
+    on: Boolean,
     onChange: () -> Unit,
 ) {
-    val on = MiraRepoSwitch.isEnabled(repository.info.url)
 
     Row(
         modifier = Modifier
