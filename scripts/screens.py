@@ -179,7 +179,10 @@ def prefs(name):
     lines = ["== ls -la shared_prefs", sandbox("ls", "-la", "shared_prefs").strip(), ""]
     lines += ["== cat " + SETUP_FILE, sandbox("cat", SETUP_FILE).strip(), ""]
     whole = sandbox("cat", SETUP_FILE)
-    m = re.search(r'name="HAS_DONE_SETUP"[^/]*?value="(true|false)"', whole)
+    # setKey stores the JSON literal as a string, so the flag lands as
+    # <string name="HAS_DONE_SETUP">true</string>, not as a boolean attribute.
+    m = re.search(r'name="HAS_DONE_SETUP">\s*(true|false)', whole) or \
+        re.search(r'name="HAS_DONE_SETUP"[^/>]*value="(true|false)"', whole)
     lines.append("== HAS_DONE_SETUP = " + (m.group(1) if m else "ABSENT"))
     text = "\n".join(lines) + "\n"
     (OUT / name).write_text(text)
