@@ -287,7 +287,19 @@ def main():
             if row is not None:
                 break
         if row is None:
-            print("no sources row on the You screen")
+            # The sources list lives behind Settings on this build, so open it rather than give up.
+            settings = find(page, "الإعدادات", "Settings")
+            if settings is not None:
+                tap(settings["cx"], settings["cy"])
+                time.sleep(6)
+                page = dump()
+                print("settings texts:", [n["text"] for n in page if n["text"]][:30])
+                for want in ("الإضافات", "المصادر", "الاضافات", "Extensions", "Providers", "Sources"):
+                    row = find(page, want)
+                    if row is not None:
+                        break
+        if row is None:
+            print("no sources row on the You screen or in settings")
             shot("no-sources-row")
             return
         print("opening", row["text"][:60])
