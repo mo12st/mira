@@ -228,6 +228,31 @@ def open_a_stream():
     return True
 
 
+def check_legacy_failure_surface():
+    """The old page's failure surface must never sit behind the MIRA controls.
+
+    The walk has just been through a real error path: the stream did not resolve. Come back to
+    the details page and read the tree. "Retry connection..." and its open-in-browser button are
+    the old page's, and the MIRA page owns this screen.
+    """
+    for _ in range(3):
+        nodes = dump()
+        if any(bare(n["text"]).strip() in ("شغّل", "قائمتي") for n in nodes):
+            break
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(3)
+    nodes = dump()
+    legacy = [bare(n["text"]) for n in nodes
+              if "Retry connection" in bare(n["text"])
+              or "Open In Browser" in bare(n["text"])
+              or "فتح في المتصفح" in bare(n["text"])]
+    controls = [bare(n["text"]).strip() for n in nodes
+                if bare(n["text"]).strip() in ("شغّل", "قائمتي")]
+    shot("details-no-legacy-failure")
+    SAID.append("legacy failure surface: nodes=%s controls=%s" % (legacy, controls))
+    return not legacy
+
+
 def open_first_card():
     """Search, then open the first result card. The rule is the stream route's: a card is not a chip."""
     width, height = screen_size()
@@ -345,6 +370,10 @@ def main():
         nodes = dump()
 
     open_a_stream()
+    try:
+        check_legacy_failure_surface()
+    except Exception as exc:
+        SAID.append("legacy surface check failed: %r" % (exc,))
     runCatchingLibrary = True
     if runCatchingLibrary:
         try:
