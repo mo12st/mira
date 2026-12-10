@@ -245,12 +245,22 @@ def save_a_title_and_open_library():
 
     go_search("avatar")
     nodes = dump()
-    dated = [n for n in nodes if n["cy"] > height * 0.45
-             and re.search(r"\(\d{4}\)", bare(n["text"]))]
-    if not dated:
-        SAID.append("library: no card to save")
+    # The same rule the stream route uses: a result carries a year, a chip does not. If the
+    # second search returns cards without years, any card above the chips is still a card.
+    chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
+             "أنت", "اكتشف", "Documentary")
+    cards = [n for n in nodes
+             if n["cy"] > height * 0.45
+             and len(bare(n["text"]).strip()) > 6
+             and bare(n["text"]).strip().lower() not in chips
+             and not re.search(r"من المصادر|sources", bare(n["text"]))]
+    dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
+    picked = dated or cards
+    if not picked:
+        SAID.append("library: no card to save, screen said %s"
+                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
         return False
-    tap(dated[0]["cx"], dated[0]["cy"])
+    tap(picked[0]["cx"], picked[0]["cy"])
     time.sleep(10)
 
     nodes = dump()
