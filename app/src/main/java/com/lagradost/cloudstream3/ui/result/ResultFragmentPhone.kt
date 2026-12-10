@@ -61,6 +61,7 @@ import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
 import com.lagradost.cloudstream3.ui.mira.MiraCastMember
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
+import com.lagradost.cloudstream3.ui.mira.hasArabicScript
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsHandlers
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsScreen
@@ -1682,6 +1683,19 @@ private fun String?.asRealPlot(): String? {
                         icon = R.drawable.arrow_circle_down_24px,
                     ) { downloadButton.performClick() }
                 )
+            } else {
+                // The movie's own download control is commented out in fragment_result.xml, so the
+                // lookup above finds nothing and the pair the page is meant to show lost its
+                // Download. Start the same download an episode row starts, on the entry Play opens.
+                val target = episodes.firstOrNull() ?: movie?.second
+                if (target != null) {
+                    add(
+                        MiraDetailsAction(
+                            label = ctx.getString(R.string.download),
+                            icon = R.drawable.arrow_circle_down_24px,
+                        ) { requirePathForActions(listOf(ACTION_DOWNLOAD_EPISODE to target)) }
+                    )
+                }
             }
             add(
                 MiraDetailsAction(
@@ -1730,10 +1744,18 @@ private fun String?.asRealPlot(): String? {
         // goes, so fall back to the provider's own text for the name, and to nothing after that.
         val pageTitle = page?.title?.trim().orEmpty()
         val providerTitle = page?.titleText?.asStringNull(ctx)?.trim()
-        val title = when {
+        val rawTitle = when {
             pageTitle.isNotEmpty() && !pageTitle.isUrlLike() -> pageTitle
             !providerTitle.isNullOrEmpty() && !providerTitle.isUrlLike() -> providerTitle
             else -> ""
+        }
+        // One title, not two. Some providers send "localised | original" as a single name, which
+        // the page then paints whole and the hero wraps across the art in two scripts. Take the
+        // localised half when it is there, the only half when there is one, and nothing invented.
+        val titleParts = rawTitle.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+        val title = when {
+            titleParts.size <= 1 -> rawTitle.trim()
+            else -> titleParts.firstOrNull { it.hasArabicScript() } ?: titleParts.first()
         }
 
         miraDetails.value = MiraDetailsState(

@@ -370,96 +370,6 @@ private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
 }
 
 /**
- * The page's controls: the primary action on its own full-width line so it reads as the page's
- * main control, then the secondary actions on a line of their own, one even column each. A pill
- * and one circle on the same line never balance.
- */
-@Composable
-private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandlers) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s4, bottom = MiraScale.s2)
-    ) {
-        // The reference's play control: 46dp tall, 6dp corners, white fill, dark label. It is the
-        // strongest thing on the page, and a taller pill made it heavier than the picture.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(MiraToken.textPrimary)
-                .clickable(onClick = handlers.onPlay),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_baseline_play_arrow_24),
-                    contentDescription = null,
-                    tint = MiraToken.bgCanvas,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                MiraText(
-                    text = state.primaryLabel,
-                    style = MiraTypeTokens.Label.copy(
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = MiraToken.bgCanvas,
-                )
-            }
-        }
-        if (state.secondary.isNotEmpty()) {
-            // The secondaries start where the words start. This page's copy decides that edge:
-            // Latin copy reads from the left, so the row does too, even on an Arabic screen.
-            val edge = if (state.title.hasArabicScript()) LayoutDirection.Rtl else LayoutDirection.Ltr
-            CompositionLocalProvider(LocalLayoutDirection provides edge) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = MiraScale.s4),
-                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
-                ) {
-                    state.secondary.forEach { action ->
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.Start
-                        ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(MiraToken.bgSurface)
-                                .clickable(onClick = action.onClick),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(action.icon),
-                                contentDescription = action.label,
-                                tint = MiraToken.textPrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(Modifier.height(MiraScale.s1))
-                        MiraText(
-                            text = action.label,
-                            style = MiraTypeTokens.Tab.atReadingEdge(action.label),
-                            color = MiraToken.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** The synopsis: full width, on the screen margins, read from its own script's edge. */
-/**
  * The plot, cut to four lines with the rest behind a control, because a long synopsis is what
  * pushed the controls off a phone screen. A short plot gets no control at all: a "show more" that
  * reveals nothing is worse than no control.
@@ -858,11 +768,36 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
             }
         }
 
-        MiraPillButton(
-            text = state.primaryLabel,
-            onClick = handlers.onPlay,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        // The reference's play control: 46dp tall, 6dp corners, white fill, dark label. Drawn
+        // here rather than through the pill helper, which is a stadium shape and reads as a
+        // different control: the frame measured a radius of half the height before this.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(MiraToken.textPrimary)
+                .clickable(onClick = handlers.onPlay),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_baseline_play_arrow_24),
+                    contentDescription = null,
+                    tint = MiraToken.bgCanvas,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                MiraText(
+                    text = state.primaryLabel,
+                    style = MiraTypeTokens.Label.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MiraToken.bgCanvas,
+                )
+            }
+        }
 
         // No plot: nothing is drawn. The page never tells the person what a provider failed to
         // send; a page that looks finished is the standard here.
