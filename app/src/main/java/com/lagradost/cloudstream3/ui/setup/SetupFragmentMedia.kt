@@ -12,6 +12,7 @@ import androidx.core.content.edit
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
 import com.mira.app.R
+import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.TvType
 import com.mira.app.databinding.FragmentSetupMediaBinding
 import com.lagradost.cloudstream3.mvvm.safe
@@ -92,6 +93,10 @@ class SetupFragmentMedia : BaseFragment<FragmentSetupMediaBinding>(
                     },
                     onNext = {
                         save()
+                        // This is the last step of the MIRA setup flow: it goes straight home, so it
+                        // is the step that has to record that setup is done. Without this the app
+                        // opens setup again on every launch.
+                        setKey(HAS_DONE_SETUP_KEY, true)
                         findNavController().navigate(R.id.navigation_home)
                     },
                     onBack = { findNavController().popBackStack() },
@@ -150,6 +155,7 @@ class SetupFragmentMedia : BaseFragment<FragmentSetupMediaBinding>(
                 }
 
                 nextBtt.setOnClickListener {
+                    setKey(HAS_DONE_SETUP_KEY, true)
                     findNavController().navigate(R.id.navigation_home)
                 }
 
