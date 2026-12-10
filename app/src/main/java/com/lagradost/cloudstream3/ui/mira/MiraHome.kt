@@ -551,6 +551,15 @@ fun MiraHomeScreen(
                     }
                 }
 
+                // The chip row is the page's filter, so it belongs to the page and not inside the
+                // discovery block: a source whose first section is only the hero left discovery
+                // empty, and the whole filter disappeared with it.
+                if (state.chips.isNotEmpty()) {
+                    item {
+                        Chips(state.chips, state.selectedChip, actions.onChip)
+                    }
+                }
+
                 if (state.continueWatching.isNotEmpty()) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
@@ -579,9 +588,6 @@ fun MiraHomeScreen(
                                 seeAll = state.seeAllLabel,
                                 onSeeAll = { actions.onSeeAll(state.discoverLabel) }
                             )
-                            if (state.chips.isNotEmpty()) {
-                                Chips(state.chips, state.selectedChip, actions.onChip)
-                            }
                         }
                     }
                     // The concept's discovery is a grid led by the chips, not a rail. Each row is
