@@ -126,7 +126,7 @@ def main():
         time.sleep(3)
 
     width, height = screen_size()
-    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
+    for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "مكتبتي"),
                         ("you", "أنت")):
         nodes = dump()
         n = find_tab(nodes, tab, height) or find_tab(nodes, arabic, height)
@@ -160,6 +160,9 @@ def main():
                 tap(chip["cx"], chip["cy"])
                 time.sleep(5)
                 shot("home-chip")
+                # Back to the page the chip was on, so the bar is there for the next tab.
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(3)
             else:
                 print("no chip row found on home")
         if tab == "search":
