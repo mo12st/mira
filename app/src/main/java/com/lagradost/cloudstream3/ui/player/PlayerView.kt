@@ -21,6 +21,7 @@ import android.text.format.DateUtils
 import android.util.AttributeSet
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
 import android.widget.FrameLayout
@@ -192,6 +193,9 @@ class PlayerView @JvmOverloads constructor(
     var playerBuffering: ProgressBar? = null
     /** The Media3/ExoPlayer [androidx.media3.ui.PlayerView] widget. */
     var exoPlayerView: androidx.media3.ui.PlayerView? = null
+
+    /** The fragment's own root. The error state replaces the player's content in here. */
+    private var rootView: View? = null
     var piphide: FrameLayout? = null
     var subtitleHolder: FrameLayout? = null
     internal var playerRew: View? = null
@@ -240,6 +244,7 @@ class PlayerView @JvmOverloads constructor(
      * remain null, all usage is null-safe.
      */
     fun bindViews(root: View) {
+        rootView = root
         exoDuration = root.findViewById(androidx.media3.ui.R.id.exo_duration)
         exoFfwdText = root.findViewById(R.id.exo_ffwd_text)
         exoPlayerView = root.findViewById(R.id.player_view)
@@ -738,9 +743,11 @@ class PlayerView @JvmOverloads constructor(
         Log.e(TAG, "playback failed, kind=${playbackFailureKind(exception)}, detail=$detail")
         if (findViewById<View>(MIRA_ERROR_VIEW_ID) != null) return
 
-        // The video is a SurfaceView, which draws in its own layer above everything in this
-        // view. Hiding it is what lets the message be seen instead of a black rectangle.
+        // Nothing is left to watch, so the player goes and the error takes its place in the
+        // fragment's own root. A view added inside the player's hierarchy is not even attached to
+        // the window: this class is a controller around the fragment's layout, not a container.
         exoPlayerView?.isGone = true
+        val container = rootView as? ViewGroup ?: return
 
         val overlay = ComposeView(context).apply {
             id = MIRA_ERROR_VIEW_ID
@@ -757,9 +764,13 @@ class PlayerView @JvmOverloads constructor(
                 )
             }
         }
-        addView(
+        // Last child of the fragment's root, so it covers the player's own chrome.
+        container.addView(
             overlay,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
         )
     }
 
