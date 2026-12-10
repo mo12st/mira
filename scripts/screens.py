@@ -141,7 +141,32 @@ def scroll_to(text, tries=5):
     return False
 
 
+def ensure_app():
+    """The step before this one can leave the app behind the launcher, so ask for it."""
+    focus = adb("shell", "dumpsys", "window").stdout or ""
+    if "mCurrentFocus" in focus and "com.mira.app" in focus.split("mCurrentFocus")[-1][:200]:
+        return True
+    adb("shell", "monkey", "-p", "com.mira.app", "-c", "android.intent.category.LAUNCHER", "1")
+    for _ in range(10):
+        time.sleep(4)
+        nodes = dump()
+        if has_bar(nodes):
+            return True
+    SAID.append("the app never came to the front, screen says %s" % said(dump()))
+    return False
+
+
 def main():
+    try:
+        run()
+    finally:
+        # Always leave a record, even when a step gives up: a missing frame has to explain itself.
+        (OUT / "screens.txt").write_text("\n".join(SAID) + "\n")
+
+
+def run():
+    if not ensure_app():
+        return
     if not back_to_bar():
         return
     # Downloads: the icon beside the library's search, leftmost of the two in the header.
@@ -187,7 +212,6 @@ def main():
                     SAID.append("sync: no sync row on the settings screen, says %s" % said(dump()))
         else:
             SAID.append("settings: never reached the You root, says %s" % said(dump()))
-    (OUT / "screens.txt").write_text("\n".join(SAID) + "\n")
 
 
 if __name__ == "__main__":
