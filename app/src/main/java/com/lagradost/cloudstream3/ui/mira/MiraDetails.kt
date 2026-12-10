@@ -31,9 +31,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mira.app.R
 
@@ -218,8 +220,9 @@ private fun DetailsArtwork(state: MiraDetailsState, onBack: () -> Unit) {
 }
 
 /**
- * The poster and the words about the title, in one block under the art: the poster on one side,
- * the kind, the title and the year stacked beside it. Nothing overlaps anything here.
+ * The poster and the words about the title, on one grid under the art: a real poster at its own
+ * 2:3 shape, the text column starting at the same top edge, the title at a size that holds two
+ * lines, then one metadata line holding the kind and the year together.
  */
 @Composable
 private fun DetailsTitleRow(state: MiraDetailsState) {
@@ -227,12 +230,12 @@ private fun DetailsTitleRow(state: MiraDetailsState) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s3),
+            .padding(top = MiraScale.s2),
         verticalAlignment = Alignment.Top
     ) {
         Box(
             modifier = Modifier
-                .width(92.dp)
+                .width(112.dp)
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(MiraRadius.Poster))
                 .background(MiraToken.bgSurface2)
@@ -251,28 +254,28 @@ private fun DetailsTitleRow(state: MiraDetailsState) {
                 .padding(start = MiraScale.s4),
             verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
         ) {
-            state.kind?.takeIf { it.isNotBlank() }?.let { kind ->
-                MiraText(
-                    text = kind,
-                    style = MiraTypeTokens.Label,
-                    color = MiraToken.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            // One edge for the whole block: every line starts at the same side, so the year sits
-            // under the title as part of it instead of floating in the middle of the column.
             MiraText(
                 text = state.title,
-                style = MiraTypeTokens.Heading,
-                maxLines = 3,
+                // A title, not a headline: two lines at this size, so the artwork stays the
+                // loudest thing on the page.
+                style = MiraTypeTokens.List.copy(
+                    fontSize = 20.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
             )
-            state.meta?.takeIf { it.isNotBlank() }?.let { meta ->
+            // Kind and year are one line, not two: they are the same kind of fact.
+            val metaLine = listOfNotNull(
+                state.kind?.takeIf { it.isNotBlank() },
+                state.meta?.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
+            if (metaLine.isNotBlank()) {
                 MiraText(
-                    text = meta,
+                    text = metaLine,
                     style = MiraTypeTokens.Caption,
                     color = MiraToken.textSecondary,
                     maxLines = 2,
@@ -296,7 +299,7 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = MiraScale.ScreenMargin)
-            .padding(top = MiraScale.s5, bottom = MiraScale.s2),
+            .padding(top = MiraScale.s4, bottom = MiraScale.s2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
     ) {
