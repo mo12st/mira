@@ -281,16 +281,23 @@ def open_first_card(index=0):
     """Search, then open a result card. The rule is the stream route's: a card is not a chip."""
     width, height = screen_size()
     go_search("avatar")
-    nodes = dump()
     chips = ("أفلام", "مسلسلات", "أنيمي", "الكل", "live", "others", "الرئيسية", "بحث", "مكتبتي",
              "أنت", "اكتشف", "Documentary")
-    cards = [n for n in nodes
-             if n["cy"] > height * 0.45
-             and len(bare(n["text"]).strip()) > 6
-             and bare(n["text"]).strip().lower() not in chips
-             and not re.search(r"من المصادر|sources", bare(n["text"]))]
-    dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
-    picked = dated or cards
+    # The grid fills after the query returns, and a dump taken too early shows the chips alone.
+    # That is what made this step report "no card to save" on a screen that had cards.
+    nodes, picked = [], []
+    for _ in range(4):
+        nodes = dump()
+        cards = [n for n in nodes
+                 if n["cy"] > height * 0.35
+                 and len(bare(n["text"]).strip()) > 6
+                 and bare(n["text"]).strip().lower() not in chips
+                 and not re.search(r"من المصادر|sources", bare(n["text"]))]
+        dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
+        picked = dated or cards
+        if len(picked) > index:
+            break
+        time.sleep(4)
     if len(picked) <= index:
         SAID.append("library: no card to save, screen said %s"
                     % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
