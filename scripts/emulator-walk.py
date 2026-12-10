@@ -131,27 +131,27 @@ def main():
         time.sleep(5)
         shot(tab)
         if tab == "home":
-            # The chips row, tapped: the frame after it has to differ from the one before it.
+            # The chips row: several short labels sharing one height, above the content. A tap
+            # anywhere else on this screen opens a title, which is what the first attempt did.
             nodes = dump()
-            chip = None
+            rows = {}
             for node in nodes:
                 t = node["text"].strip()
-                if t and len(t) < 24 and node["cy"] > height * 0.25 and node["cy"] < height * 0.75:
-                    if t in ("Movies", "Shows", "Series", "أفلام", "مسلسلات"):
-                        chip = node
-                        break
-            if chip is None:
-                # No chip by name: take the first short label in the middle band, so the frame
-                # still shows a chip that was actually pressed.
-                for node in nodes:
-                    t = node["text"].strip()
-                    if 0 < len(t) <= 14 and height * 0.30 < node["cy"] < height * 0.60:
-                        chip = node
-                        break
+                if 0 < len(t) <= 16 and height * 0.30 < node["cy"] < height * 0.80:
+                    rows.setdefault(round(node["cy"] / 12), []).append(node)
+            chip = None
+            for key in sorted(rows):
+                group = rows[key]
+                if len(group) >= 3:
+                    chip = group[1]
+                    break
             if chip is not None:
+                print("chip tapped:", chip["text"])
                 tap(chip["cx"], chip["cy"])
                 time.sleep(5)
                 shot("home-chip")
+            else:
+                print("no chip row found on home")
         if tab == "search":
             # A query, so the walk photographs results and not only the empty screen.
             nodes = dump()
