@@ -138,6 +138,9 @@ import com.mira.shared.state.SearchableData
 import com.mira.shared.state.SortByName
 import com.mira.shared.theme.CloudStreamPreviewTheme
 import com.mira.shared.viewmodels.AddRepositoryDialog
+import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
+import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
+import com.lagradost.cloudstream3.ui.mira.MiraExtensions
 import com.mira.shared.viewmodels.DerivedRepositoryState
 import com.mira.shared.viewmodels.ExtensionsAction
 import com.mira.shared.viewmodels.ExtensionsAction.CancelPluginDownloader
@@ -259,6 +262,18 @@ object ExtensionsScreen : Screen {
             viewModel.onAction(Init)
         }
         val state by viewModel.state.collectAsState()
+        // Phones get the MIRA screen: one list of repositories, one switch each.
+        if (isLayout(PHONE)) {
+            MiraExtensions(
+                repositories = state.repositories.sorted,
+                onAdd = {
+                    viewModel.onAction(
+                        ExtensionsAction.SetRepositoryDialog(AddRepositoryDialog())
+                    )
+                },
+            )
+            return
+        }
         val highLight = remember { mutableStateOf<Uuid?>(null) }
         ObserveEffect(viewModel.effect) { effect ->
             when (effect) {
