@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -259,11 +260,15 @@ private fun DetailsTitleRow(state: MiraDetailsState) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            // One edge for the whole block: every line starts at the same side, so the year sits
+            // under the title as part of it instead of floating in the middle of the column.
             MiraText(
                 text = state.title,
                 style = MiraTypeTokens.Heading,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
             )
             state.meta?.takeIf { it.isNotBlank() }?.let { meta ->
                 MiraText(
@@ -272,6 +277,8 @@ private fun DetailsTitleRow(state: MiraDetailsState) {
                     color = MiraToken.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
