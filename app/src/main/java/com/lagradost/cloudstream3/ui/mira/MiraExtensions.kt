@@ -22,6 +22,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +48,14 @@ fun MiraExtensions(
 ) {
     var generation by remember { mutableIntStateOf(0) }
     val installed = remember(generation) { PluginManager.getPluginsOnline().toList() }
+    // The switch belongs to the row, not to the url. Storage is keyed by url because that is what
+    // the plugin filter needs, but a control that two rows can share is a control that lies about
+    // which row it belongs to, so each row keeps its own state here.
+    val switches = remember {
+        mutableStateMapOf<String, Boolean>().apply {
+            repositories.forEach { put(it.uuid.toString(), MiraRepoSwitch.isEnabled(it.info.url)) }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -95,13 +104,17 @@ fun MiraExtensions(
                     // Read here, in the parent, so the row is recomposed when the switch changes.
                     // Read inside the row it would keep the value it was first composed with:
                     // the switch's own state is not a snapshot value Compose can observe.
-                    on = MiraRepoSwitch.isEnabled(repository.info.url),
+                    on = switches[repository.uuid.toString()]
+                        ?: MiraRepoSwitch.isEnabled(repository.info.url),
                     installed = installed.count { plugin ->
                         plugin.filePath.contains(
                             "/" + PluginManager.getPluginSanitizedFileName(repository.info.url) + "/"
                         )
                     },
-                    onChange = { generation++ },
+                    onChange = { on ->
+                        switches[repository.uuid.toString()] = on
+                        generation++
+                    },
                 )
             }
         }
@@ -130,7 +143,7 @@ private fun RepositoryRow(
     repository: Repository,
     installed: Int,
     on: Boolean,
-    onChange: () -> Unit,
+    onChange: (Boolean) -> Unit,
 ) {
 
     Row(
@@ -160,7 +173,7 @@ private fun RepositoryRow(
             checked = on,
             onCheckedChange = { checked ->
                 MiraRepoSwitch.set(repository.info.url, checked)
-                onChange()
+                onChange(checked)
             },
             colors = SwitchDefaults.colors(
                 checkedThumbColor = MiraColors.Obsidian,

@@ -1116,7 +1116,12 @@ class ExtensionsViewModel2(
     }
 
     private suspend fun init() {
-        val repos = manager.getRepositories()
+        // One repository, one row. The same repo.json can be stored under the plain https url and
+        // under the cloudstreamrepo:// spelling, and a refresh can rewrite one of them into the
+        // other, so the list is deduplicated here - where the state the screen reads is built -
+        // rather than only where it is stored. Nothing on disk is touched.
+        val seen = mutableSetOf<String>()
+        val repos = manager.getRepositories().filter { seen.add(normalizeRepositoryUrl(it.url)) }
 
         updateState {
             val oldRepositories = repositories.data.values.associate { repository ->
