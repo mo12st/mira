@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""One frame per run: cold start, drive straight to the screen that is owed, photograph it, stop.
+
+The long walk lost the app three runs in a row to a Back or a swipe, and every loss cost a whole
+build-and-walk cycle. Nothing here presses Back, opens the app drawer, or tries to recover: if the
+screen is not there, the run says so and keeps the frame it got, so a launcher frame can never be
+mistaken for the app.
+
+Usage: emulator-frame.py OUT cast|error
+"""
+import os, re, subprocess, sys, time, pathlib
+
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
+MODE = (sys.argv[2] if len(sys.argv) > 2 else "cast").strip().lower()
+OUT.mkdir(parents=True, exist_ok=True)
+STEP = [0]
+APP = "com.mira.app"
+LAUNCH = APP + "/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"
+CAST_LABEL = "طاقم العمل"
+
+
+def adb(*args):
+    return subprocess.run(["adb", *args], capture_output=True, text=True)
+
+
+def focus():
+    out = adb("shell", "dumpsys", "window").stdout or ""
+    m = re.search(r"mCurrentFocus=(\S+[^\n]*)", out)
+    return (m.group(1).strip() if m else "unknown")
+
+
+def app_in_front():
+    return APP in focus()
+
+
+def ui_xml():
+    for _ in range(4):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        r = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        if "dumped" in ((r.stdout or "") + (r.stderr or "")).lower():
+            raw = adb("shell", "cat", "/sdcard/ui.xml").stdout or ""
+            if raw.lstrip().startswith("<?xml"):
+                return raw
+        time.sleep(1.5)
+    return ""
+
+
+def dump():
+    nodes = []
+    for m in re.finditer(r"<node[^>]*>", ui_xml()):
+        t = m.group(0)
+
+        def attr(name):
+            a = re.search(name + r'="([^"]*)"', t)
+            return a.group(1) if a else ""
+
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+        if not b:
+            continue
+        nodes.append({
+            "text": attr("text"),
+            "cx": (int(b.group(1)) + int(b.group(3))) // 2,
+            "cy": (int(b.group(2)) + int(b.group(4))) // 2,
+            "clickable": attr("clickable") == "true",
+            "area": (int(b.group(3)) - int(b.group(1))) * (int(b.group(4)) - int(b.group(2))),
+        })
+    return nodes
+
+
+def tap(x, y):
+    adb("shell", "input", "tap", str(x), str(y))
+
+
+def find(nodes, *texts):
+    for n in nodes:
+        for t in texts:
+            if n["text"] and t in n["text"]:
+                return n
+    return None
+
+
+def shot(name):
+    STEP[0] += 1
+    png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+    stem = "%02d-%s" % (STEP[0], name)
+    (OUT / (stem + ".png")).write_bytes(png)
+    (OUT / (stem + "-ui.xml")).write_text(ui_xml())
+    (OUT / (stem + "-focus.txt")).write_text(focus() + "\n")
+    print("frame", stem, "focus:", focus())
+
+
+def screen_size():
+    m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size").stdout or "")
+    return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
+
+
+def main():
+    width, height = screen_size()
+    adb("shell", "am", "start", "-W", "-n", LAUNCH)
+    time.sleep(10)
+    # First run walks its own setup screens; tap the one control each screen offers and nothing
+    # else, so no step here can leave the app.
+    for _ in range(10):
+        nxt = find(dump(), "ابدأ", "اللي بعده", "تخطي الإعداد", "Next", "Skip", "Done", "تم",
+                   "متابعة", "Continue")
+        if nxt is None:
+            break
+        tap(nxt["cx"], nxt["cy"])
+        time.sleep(4)
+    # One dialog can sit over Home, and it is the only thing this script ever dismisses.
+    dialog = find(dump(), "Maybe Later", "Maybe later", "Not now", "لا شكرا", "لاحقا")
+    if dialog is not None:
+        tap(dialog["cx"], dialog["cy"])
+        time.sleep(3)
+    if not app_in_front():
+        print("the app is not in front before the frame:", focus())
+    shot("home")
+
+    if MODE == "error":
+        adb("shell", "svc", "wifi", "disable")
+        adb("shell", "svc", "data", "disable")
+        time.sleep(3)
+
+    nodes = dump()
+    cards = [n for n in nodes
+             if n["clickable"] and n["area"] > 8000
+             and height * 0.20 < n["cy"] < height * 0.88]
+    if not cards:
+        print("no card on the page, no frame to take")
+        shot("no-card")
+        return
+    card = max(cards, key=lambda n: n["area"])
+    print("opening the biggest card at", card["cx"], card["cy"], "area", card["area"])
+    tap(card["cx"], card["cy"])
+    time.sleep(12)
+    if MODE == "cast":
+        page = dump()
+        print("cast row present:", find(page, CAST_LABEL) is not None)
+        shot("cast")
+    else:
+        shot("error")
+        adb("shell", "svc", "wifi", "enable")
+        adb("shell", "svc", "data", "enable")
+    print("focus at the end:", focus())
+
+
+main()

@@ -27,6 +27,15 @@ adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/u
 # If the app is not in front, ask the launcher for it instead of tapping a home screen.
 if ! adb shell dumpsys window | grep -q 'com.mira.app'; then adb shell monkey -p com.mira.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
 adb exec-out screencap -p > "$OUT/02-after-launch.png"
+# One frame per run when MIRA_FRAME is set: cold start, straight to the screen that is owed, one
+# photograph, stop. No Back, no drawer, no recovery: three runs in a row lost the app to a Back or
+# a swipe and framed the launcher instead.
+if [ -n "${MIRA_FRAME:-}" ]; then
+  python3 scripts/emulator-frame.py "$OUT" "$MIRA_FRAME" || true
+  adb logcat -d > "$OUT/logcat.txt" || true
+  adb logcat -b crash -d > "$OUT/logcat-crash.txt" || true
+  exit 0
+fi
 # The walk itself is scripts/emulator-walk.py: it taps what the screen actually says. Blind taps
 # at a fixed height only ever hit the intro's empty space, so the app sat on the wordmark for the
 # whole run and none of the screens behind it were ever photographed.
