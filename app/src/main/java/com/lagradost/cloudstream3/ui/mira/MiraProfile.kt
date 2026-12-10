@@ -284,20 +284,22 @@ private fun ChevronMark(tint: androidx.compose.ui.graphics.Color) {
     androidx.compose.foundation.Canvas(
         modifier = Modifier.size(16.dp)
     ) {
-        val w = size.width
-        val h = size.height
-        val stroke = 1.5.dp.toPx()
+        // Same grid as every other mark in the app: drawn on a 24 unit space and scaled to the
+        // box, with a 1.75 stroke. At a flat 1.5dp on a 16dp box this chevron read heavier than
+        // the library's marks beside it.
+        val scale = size.minDimension / 24f
+        val stroke = 1.75f * scale
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(w * 0.62f, h * 0.24f),
-            end = androidx.compose.ui.geometry.Offset(w * 0.36f, h * 0.5f),
+            start = androidx.compose.ui.geometry.Offset(15f * scale, 6f * scale),
+            end = androidx.compose.ui.geometry.Offset(9f * scale, 12f * scale),
             strokeWidth = stroke,
             cap = androidx.compose.ui.graphics.StrokeCap.Round,
         )
         drawLine(
             color = tint,
-            start = androidx.compose.ui.geometry.Offset(w * 0.36f, h * 0.5f),
-            end = androidx.compose.ui.geometry.Offset(w * 0.62f, h * 0.76f),
+            start = androidx.compose.ui.geometry.Offset(9f * scale, 12f * scale),
+            end = androidx.compose.ui.geometry.Offset(15f * scale, 18f * scale),
             strokeWidth = stroke,
             cap = androidx.compose.ui.graphics.StrokeCap.Round,
         )
