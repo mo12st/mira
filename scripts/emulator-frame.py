@@ -220,6 +220,22 @@ def main():
         shot("probe2")
         return
 
+    if MODE == "probe3":
+        # Same question as probe2, but printed to the run log instead of an artifact (which carries a
+        # 90 MB APK), and with the grep form tested before it is trusted.
+        time.sleep(15)
+        for cmd in (
+            "echo xallforux | grep allforu",
+            "grep -r -l allforu files",
+            "find files -name *.cs3 -exec grep -l allforu {} +",
+            "find files -maxdepth 2 -type d",
+        ):
+            out = adb("shell", "run-as", APP, "sh", "-c", cmd)
+            print("PROBE3 $", cmd)
+            print("PROBE3 >", ((out.stdout or "") + (out.stderr or ""))[:4000])
+        shot("probe3")
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
