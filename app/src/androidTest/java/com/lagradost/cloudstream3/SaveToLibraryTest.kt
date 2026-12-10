@@ -21,12 +21,13 @@ import org.junit.runner.RunWith
 class SaveToLibraryTest {
 
     @Suppress("DEPRECATION_ERROR")
-    private fun seedTitle(): MovieSearchResponse {
-        return MovieSearchResponse(
+    private fun seedTitle(): MovieLoadResponse {
+        return MovieLoadResponse(
             name = "MIRA Library Save Check",
             url = "https://mira.invalid/save-check",
             apiName = "MiraSaveTest",
             type = TvType.Movie,
+            dataUrl = "https://mira.invalid/save-check/watch",
         )
     }
 
