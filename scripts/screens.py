@@ -242,20 +242,14 @@ def disabled_repos():
 
 
 def PluginManager_folder(url):
-    """The folder name an installed plugin from this repository sits in.
+    """The part of an installed plugin's folder name that identifies its repository.
 
-    PluginManager.getPluginSanitizedFileName: the url with everything but letters and digits
-    dropped, then a dot and the string hash. Good enough to find the repository's own plugins in
-    the loader log without running the app's code.
+    getPluginSanitizedFileName drops everything but letters and digits from the url and appends a
+    hash. Matching on the cleaned url alone is enough to find that repository's plugins in the
+    loader log, and it does not depend on reproducing the hash exactly.
     """
     import re as _re
-    cleaned = _re.sub(r"[^A-Za-z0-9]", "", url)
-    h = 0
-    for ch in url:
-        h = (31 * h + ord(ch)) & 0xFFFFFFFF
-    if h >= 0x80000000:
-        h -= 0x100000000
-    return cleaned + "." + str(h)
+    return _re.sub(r"[^A-Za-z0-9]", "", url)
 
 
 def switch_test():
