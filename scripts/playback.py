@@ -253,8 +253,32 @@ def check_legacy_failure_surface():
     return not legacy
 
 
-def open_first_card():
-    """Search, then open the first result card. The rule is the stream route's: a card is not a chip."""
+NO_POSTER = ("مفيش صورة", "لا توجد صورة", "No poster")
+
+
+def find_no_poster_title():
+    """Photograph the details page of a title whose provider returns no poster.
+
+    The card now says so instead of showing an empty surface, so the label is the signal: open
+    the result cards in turn and photograph the first page that carries it.
+    """
+    for index in range(5):
+        if not open_first_card(index):
+            break
+        nodes = dump()
+        texts = [bare(n["text"]).strip() for n in nodes]
+        if any(t in NO_POSTER for t in texts):
+            shot("details-no-poster")
+            SAID.append("no poster title: %s" % texts[:6])
+            return True
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(3)
+    SAID.append("no poster: none of the first five results came back without a poster")
+    return False
+
+
+def open_first_card(index=0):
+    """Search, then open a result card. The rule is the stream route's: a card is not a chip."""
     width, height = screen_size()
     go_search("avatar")
     nodes = dump()
@@ -267,11 +291,11 @@ def open_first_card():
              and not re.search(r"من المصادر|sources", bare(n["text"]))]
     dated = [n for n in cards if re.search(r"\(\d{4}\)", bare(n["text"]))]
     picked = dated or cards
-    if not picked:
+    if len(picked) <= index:
         SAID.append("library: no card to save, screen said %s"
                     % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
         return False
-    tap(picked[0]["cx"], picked[0]["cy"])
+    tap(picked[index]["cx"], picked[index]["cy"])
     time.sleep(10)
     return True
 
@@ -374,6 +398,10 @@ def main():
         check_legacy_failure_surface()
     except Exception as exc:
         SAID.append("legacy surface check failed: %r" % (exc,))
+    try:
+        find_no_poster_title()
+    except Exception as exc:
+        SAID.append("no poster step failed: %r" % (exc,))
     runCatchingLibrary = True
     if runCatchingLibrary:
         try:
