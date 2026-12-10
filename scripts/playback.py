@@ -464,40 +464,9 @@ def open_you_tab():
         SAID.append("you-restored says: %s"
                     % [bare(n["text"]) for n in nodes if n["text"].strip()][:10])
 
-    # A cold start clears the tab stacks, so the tab opens on its root.
-    adb("shell", "am", "force-stop", "com.mira.app")
-    time.sleep(2)
-    adb("shell", "am", "start", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity")
-    time.sleep(10)
-    height = screen_size()[1]
-    you = None
-    for _ in range(14):
-        nodes = dump()
-        dismiss_key_offer(nodes)
-        you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
-        if you is not None:
-            break
-        time.sleep(5)
-    if you is None:
-        SAID.append("you: no You tab in the bar after a restart, screen says: %s"
-                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:8])
-        return False
-    tap(you["cx"], you["cy"])
-    time.sleep(6)
-    nodes = dump()
-    for _ in range(4):
-        if on_you_root(nodes):
-            break
-        SAID.append("you tab restored another page: %s"
-                    % [bare(n["text"]) for n in nodes if n["text"].strip()][:6])
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(3)
-        nodes = dump()
-    if not on_you_root(nodes):
-        SAID.append("you: never reached the You root, no frame taken")
-        return False
-    shot("you")
-    SAID.append("you says: %s" % [bare(n["text"]) for n in nodes if n["text"].strip()][:14])
+    # The You root frame is not worth another cold start: a cold start comes up on the setup
+    # language step in this build, so restarting loses the session the later screens need.
+    SAID.append("you: root frame not taken, the restart is dropped so the session survives")
     return True
 
 
