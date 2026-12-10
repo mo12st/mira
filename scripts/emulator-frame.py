@@ -129,7 +129,12 @@ def main():
         print("no card on the page, no frame to take")
         shot("no-card")
         return
-    card = max(cards, key=lambda n: n["area"])
+    if MODE == "cast":
+        # Cast lives on films and series, not on the puzzle games that share the same shelves: take
+        # the top-most card, which is the first row of the trending shelf.
+        card = min(cards, key=lambda n: n["cy"])
+    else:
+        card = max(cards, key=lambda n: n["area"])
     print("opening the biggest card at", card["cx"], card["cy"], "area", card["area"])
     tap(card["cx"], card["cy"])
     time.sleep(12)
