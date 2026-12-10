@@ -9,6 +9,10 @@ on:
         description: release tag to install
         required: false
         default: mira-test-latest
+      asset:
+        description: asset pattern on that tag, so one build can be probed from a staging tag
+        required: false
+        default: '*.apk'
       frame:
         description: one frame per run (cast or error); leave empty for the full walk
         required: false
@@ -31,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p shots
-          gh release download "${{ inputs.tag }}" -R "${{ github.repository }}" -p '*.apk' -D shots
+          gh release download "${{ inputs.tag }}" -R "${{ github.repository }}" -p "${{ inputs.asset }}" -D shots
           mv shots/*.apk shots/app.apk
           ls -la shots
 

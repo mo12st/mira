@@ -32,7 +32,15 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # a swipe and framed the launcher instead.
 if [ -n "${MIRA_FRAME:-}" ]; then
   python3 scripts/emulator-frame.py "$OUT" "$MIRA_FRAME" || true
-  adb logcat -d > "$OUT/logcat.txt" || true
+  # When the app stops answering, the stack that was running lives in /data/anr, which needs root.
+# Pull the traces before the buffers are read, so the walk keeps the stack and not only the symptom.
+adb root > "$OUT/anr-root.txt" 2>&1 || true
+sleep 3
+adb shell ls -l /data/anr >> "$OUT/anr-root.txt" 2>&1 || true
+mkdir -p "$OUT/anr"
+for f in $(adb shell ls /data/anr 2>/dev/null | tr -d '\r'); do adb pull "/data/anr/$f" "$OUT/anr/$f" >> "$OUT/anr-root.txt" 2>&1 || true; done
+adb shell dumpsys activity processes > "$OUT/processes.txt" 2>&1 || true
+adb logcat -d > "$OUT/logcat.txt" || true
   adb logcat -b crash -d > "$OUT/logcat-crash.txt" || true
   exit 0
 fi
@@ -40,6 +48,14 @@ fi
 # at a fixed height only ever hit the intro's empty space, so the app sat on the wordmark for the
 # whole run and none of the screens behind it were ever photographed.
 python3 scripts/emulator-walk.py "$OUT" || true
+# When the app stops answering, the stack that was running lives in /data/anr, which needs root.
+# Pull the traces before the buffers are read, so the walk keeps the stack and not only the symptom.
+adb root > "$OUT/anr-root.txt" 2>&1 || true
+sleep 3
+adb shell ls -l /data/anr >> "$OUT/anr-root.txt" 2>&1 || true
+mkdir -p "$OUT/anr"
+for f in $(adb shell ls /data/anr 2>/dev/null | tr -d '\r'); do adb pull "/data/anr/$f" "$OUT/anr/$f" >> "$OUT/anr-root.txt" 2>&1 || true; done
+adb shell dumpsys activity processes > "$OUT/processes.txt" 2>&1 || true
 adb logcat -d > "$OUT/logcat.txt" || true
 adb logcat -b crash -d > "$OUT/logcat-crash.txt" || true
 adb logcat -b events -d -v time > "$OUT/logcat-events.txt" || true
