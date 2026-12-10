@@ -54,4 +54,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mira-screens
-          path: shots/
+          # The APK is already in the release; uploading it again makes every artifact ~100 MB
+          # and every later download slow for no gain.
+          path: |
+            shots/*.png
+            shots/*.txt
+            shots/*.xml
+            shots/*.pftrace
+            shots/*.hprof
