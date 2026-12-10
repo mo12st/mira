@@ -289,7 +289,7 @@ def diagnostics():
     for index in range(3):
         adb("shell", "am", "force-stop", "com.mira.app")
         time.sleep(2)
-        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/com.lagradost.cloudstream3.MainActivity"])
+        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
         total = re.search(r"TotalTime:\s*(\d+)", text)
         report.append("cold start %d: %s ms" % (index + 1, total.group(1) if total else "not reported"))
         report.append("")
@@ -301,6 +301,13 @@ def diagnostics():
         adb("shell", "input", "swipe", "160", "560", "160", "180", "250")
         time.sleep(1)
     run(["shell", "dumpsys", "gfxinfo", "com.mira.app"])
+
+    # Back at the root: the app must go to the background with its process alive, not finish.
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(3)
+    run(["shell", "pidof", "com.mira.app"])
+    run(["shell", "dumpsys", "activity", "activities"])
+    report.append("(above: process id after Back, and the activity stack; a pid means it survived)")
 
     # The heap, and the plugins on disk with the ones the filter refused.
     run(["shell", "dumpsys", "meminfo", "com.mira.app"])
