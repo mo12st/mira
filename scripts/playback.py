@@ -289,7 +289,8 @@ def open_first_card(index=0):
     for _ in range(4):
         nodes = dump()
         cards = [n for n in nodes
-                 if n["cy"] > height * 0.35
+                 if n["cy"] > height * 0.18
+                 and "EditText" not in n["cls"]
                  and len(bare(n["text"]).strip()) > 6
                  and bare(n["text"]).strip().lower() not in chips
                  and not re.search(r"من المصادر|sources", bare(n["text"]))]
