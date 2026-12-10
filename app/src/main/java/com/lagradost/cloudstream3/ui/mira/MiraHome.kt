@@ -59,10 +59,19 @@ data class MiraHomeItem(
     val category: MiraCategory? = null,
 )
 
-/** One rail: a heading and its titles. */
+/**
+ * How a shelf draws its titles. The data decides: one or two titles split the row, a handful fill a
+ * grid, and only a long shelf is a rail. A page where every section is the same poster rail is the
+ * thing this replaces.
+ */
+enum class MiraShelfLayout { Feature, Grid, Rail }
+
+/** One shelf: a heading, its titles, the layout its content earns, and its way to see them all. */
 data class MiraHomeRail(
     val title: String,
     val items: List<MiraHomeItem>,
+    val layout: MiraShelfLayout = MiraShelfLayout.Rail,
+    val seeAll: String? = null,
 )
 
 /** How many posters the discovery grid shows before See all takes over. */
@@ -610,15 +619,51 @@ fun MiraHomeScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                         SectionHeading(
                             title = rail.title,
-                            seeAll = state.seeAllLabel,
+                            seeAll = rail.seeAll,
                             onSeeAll = { actions.onSeeAll(rail.title) }
                         )
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                        ) {
-                            items(rail.items) { item ->
-                                MiraPosterCard(item, onClick = { actions.onOpen(item) })
+                        when (rail.layout) {
+                            // One or two titles split the row instead of leaving two thirds of it
+                            // empty.
+                            MiraShelfLayout.Feature -> Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = MiraScale.ScreenMargin),
+                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                            ) {
+                                rail.items.forEach { item ->
+                                    Box(Modifier.weight(1f)) {
+                                        MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                                    }
+                                }
+                                repeat(2 - rail.items.size) { Spacer(Modifier.weight(1f)) }
+                            }
+
+                            // A handful fills rows of three, so the shelf ends where its content
+                            // ends instead of trailing off the side of the screen.
+                            MiraShelfLayout.Grid -> Column(
+                                modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin),
+                                verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                            ) {
+                                rail.items.chunked(3).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                                        row.forEach { item ->
+                                            Box(Modifier.weight(1f)) {
+                                                MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                                            }
+                                        }
+                                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                }
+                            }
+
+                            MiraShelfLayout.Rail -> LazyRow(
+                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                            ) {
+                                items(rail.items) { item ->
+                                    MiraPosterCard(item, onClick = { actions.onOpen(item) })
+                                }
                             }
                         }
                     }

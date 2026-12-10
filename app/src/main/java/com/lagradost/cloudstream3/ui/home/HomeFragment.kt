@@ -56,6 +56,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraCategory
 import com.lagradost.cloudstream3.ui.mira.MiraHomeItem
 import com.lagradost.cloudstream3.ui.mira.MiraHomeRail
 import com.lagradost.cloudstream3.ui.mira.MiraHomeScreen
+import com.lagradost.cloudstream3.ui.mira.MiraShelfLayout
 import com.lagradost.cloudstream3.ui.mira.MiraHomeState
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.result.START_ACTION_LOAD_EP
@@ -801,6 +802,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         }
     }
 
+    /** The layout a shelf earns from its content: one or two split the row, a handful fill a grid. */
+    private fun shelfLayoutFor(count: Int): MiraShelfLayout = when {
+        count <= 2 -> MiraShelfLayout.Feature
+        count <= 8 -> MiraShelfLayout.Grid
+        else -> MiraShelfLayout.Rail
+    }
+
     /**
      * What kind of title this is, for the chip row. The type decides it; a source's own heading is
      * used only where the type says nothing and the heading is an anime one, because several
@@ -887,12 +895,36 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val discoveryItems = keep(firstSection?.items.orEmpty(), firstSection?.name)
         val secondSection = sections.getOrNull(1)
         val trendingItems = keep(secondSection?.items.orEmpty(), secondSection?.name)
-        val rails = sections.drop(2)
-            .filterNot { it.name.equals(homeComposeState.sourceName, true) }
-            .mapNotNull { section ->
-                val items = keep(section.items, section.name)
-                if (items.isEmpty()) null else MiraHomeRail(section.name, items.map(::itemOf))
+        // Home's rows are categories, not a source's own sections: a person reads films, series,
+        // anime and live, and which provider a title came from is not a row. Each shelf is every
+        // title of that kind across the sources, in section-rank order, once, and the shelf picks
+        // its layout from how much it has. There is no category listing page yet, so a shelf
+        // carries no See all rather than a link that would search for the word "أفلام".
+        val ranked = sections.sortedBy { sectionRank(it.name) }
+        val shelfSpecs = listOf(
+            MiraCategory.Movie to R.string.mira_cat_movies,
+            MiraCategory.Series to R.string.mira_cat_series,
+            MiraCategory.Anime to R.string.mira_cat_anime,
+            MiraCategory.Live to R.string.mira_cat_live,
+        )
+        val rails = shelfSpecs.mapNotNull { (category, label) ->
+            if (wanted != null && wanted != category) return@mapNotNull null
+            val items = ranked
+                .flatMap { section ->
+                    section.items.filter { categoryOf(it, section.name) == category }
+                }
+                .filter { seen.add(keyOf(it)) }
+                .take(24)
+            if (items.isEmpty()) {
+                null
+            } else {
+                MiraHomeRail(
+                    title = getString(label),
+                    items = items.map(::itemOf),
+                    layout = shelfLayoutFor(items.size),
+                )
             }
+        }
 
         // Only the categories this page actually has become chips, and the word on a chip is the
         // app's own string: a source's English heading is internal and never a label.
