@@ -156,8 +156,16 @@ def main():
             print("no result to open")
             shot("no-result")
             return
-        first = min(results, key=lambda n: n["cy"])
-        print("opening the first result at", first["cx"], first["cy"], "area", first["area"])
+        # Tap the result by its own title, not the top-most box: the top box on that page is the
+        # search field's container, and tapping it left the walk on the wrong tab.
+        titled = [n for n in results if n["text"].strip()]
+        first = next((n for n in titled if "avatar" in n["text"].lower()),
+                     titled[0] if titled else None)
+        if first is None:
+            print("no titled result to open")
+            shot("no-result")
+            return
+        print("opening the result at", first["cx"], first["cy"], "text", first["text"][:60])
         tap(first["cx"], first["cy"])
         time.sleep(12)
         page = dump()
