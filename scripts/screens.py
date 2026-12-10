@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""The four MIRA screens that are built but have never been seen.
+
+Downloads, Watch history, the Keys page and the sync dialog. One frame each, reached by what the
+screen says, so a failure explains itself instead of leaving a gap. Run after the main walk, which
+leaves the app on a tab screen.
+"""
+import re, subprocess, sys, time, pathlib
+
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
+OUT.mkdir(parents=True, exist_ok=True)
+STEP = [0]
+SAID = []
+
+BAR = ("الرئيسية", "بحث", "مكتبتي", "أنت")
+
+
+def adb(*args):
+    return subprocess.run(["adb", *args], capture_output=True, text=True)
+
+
+def ui_xml():
+    for _ in range(4):
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
+        r = adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+        said = ((r.stdout or "") + (r.stderr or "")).lower()
+        if "dumped" in said:
+            raw = adb("shell", "cat", "/sdcard/ui.xml").stdout or ""
+            if raw.lstrip().startswith("<?xml"):
+                return raw
+        time.sleep(1.5)
+    return ""
+
+
+def bare(text):
+    return "".join(c for c in text if c not in "\u2066\u2067\u2068\u2069\u202a\u202b\u202c")
+
+
+def parse(raw):
+    nodes = []
+    for m in re.finditer(r"<node[^>]*>", raw):
+        t = m.group(0)
+
+        def attr(name):
+            a = re.search(name + r'="([^"]*)"', t)
+            return a.group(1) if a else ""
+
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+        if not b:
+            continue
+        nodes.append({
+            "text": attr("text"),
+            "desc": attr("content-desc"),
+            "clickable": attr("clickable") == "true",
+            "cx": (int(b.group(1)) + int(b.group(3))) // 2,
+            "cy": (int(b.group(2)) + int(b.group(4))) // 2,
+        })
+    return nodes
+
+
+def dump():
+    return parse(ui_xml())
+
+
+def tap(x, y):
+    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], capture_output=True)
+
+
+def back():
+    adb("shell", "input", "keyevent", "4")
+
+
+def said(nodes):
+    return [bare(n["text"]) for n in nodes if n["text"].strip()][:10]
+
+
+def find(nodes, text, below=None):
+    for n in nodes:
+        if bare(n["text"]).strip() == text and (below is None or n["cy"] >= below):
+            return n
+    for n in nodes:
+        if text in bare(n["text"]) and (below is None or n["cy"] >= below):
+            return n
+    return None
+
+
+def shot(name):
+    STEP[0] += 1
+    png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+    (OUT / ("q%02d-%s.png" % (STEP[0], name))).write_bytes(png)
+    tree = ui_xml()
+    (OUT / ("q%02d-%s-ui.xml" % (STEP[0], name))).write_text(tree)
+    print("frame", name, "says:", said(parse(tree)))
+    SAID.append("%s: %s" % (name, said(parse(tree))))
+
+
+def has_bar(nodes):
+    return any(bare(n["text"]).strip() in BAR for n in nodes if n["cy"] >= 560)
+
+
+def back_to_bar():
+    for _ in range(7):
+        nodes = dump()
+        if has_bar(nodes):
+            return True
+        back()
+        time.sleep(2)
+    SAID.append("never found the bottom bar: %s" % said(nodes))
+    return False
+
+
+def press(text, below=None):
+    nodes = dump()
+    n = find(nodes, text, below)
+    if n is None:
+        return False
+    tap(n["cx"], n["cy"])
+    time.sleep(5)
+    return True
+
+
+def climb_to(text, tries=5):
+    """Come up out of a tab's saved stack until the screen carries this label."""
+    for _ in range(tries):
+        nodes = dump()
+        if find(nodes, text):
+            return True
+        back()
+        time.sleep(3)
+    return False
+
+
+def scroll_to(text, tries=5):
+    if find(dump(), text):
+        return True
+    for _ in range(tries):
+        adb("shell", "input", "swipe", "160", "520", "160", "220", "300")
+        time.sleep(2)
+        if find(dump(), text):
+            return True
+    return False
+
+
+def main():
+    if not back_to_bar():
+        return
+    # Downloads: the icon beside the library's search, leftmost of the two in the header.
+    if press("مكتبتي", below=560):
+        time.sleep(2)
+        nodes = dump()
+        icons = sorted(
+            [n for n in nodes if n["clickable"] and 40 < n["cy"] < 110 and n["cx"] < 160],
+            key=lambda n: n["cx"],
+        )
+        if icons:
+            tap(icons[0]["cx"], icons[0]["cy"])
+            time.sleep(6)
+            shot("downloads")
+        else:
+            SAID.append("downloads: no header icon on the library screen, says %s" % said(nodes))
+    back_to_bar()
+
+    # Watch history sits on the You root.
+    if press("أنت", below=560):
+        if climb_to("سجل المشاهدة"):
+            if press("سجل المشاهدة"):
+                shot("history")
+        else:
+            SAID.append("history: never reached the You root, says %s" % said(dump()))
+    back_to_bar()
+
+    # Keys and the sync dialog both hang off the settings hub, reached from the You root.
+    if press("أنت", below=560):
+        if climb_to("الإعدادات"):
+            if press("الإعدادات"):
+                if scroll_to("المفاتيح") and press("المفاتيح"):
+                    time.sleep(2)
+                    shot("keys")
+                    back()
+                    time.sleep(3)
+                else:
+                    SAID.append("keys: no keys row on the settings screen, says %s" % said(dump()))
+                if scroll_to("المزامنة") and press("المزامنة"):
+                    time.sleep(2)
+                    shot("sync")
+                else:
+                    SAID.append("sync: no sync row on the settings screen, says %s" % said(dump()))
+        else:
+            SAID.append("settings: never reached the You root, says %s" % said(dump()))
+    (OUT / "screens.txt").write_text("\n".join(SAID) + "\n")
+
+
+if __name__ == "__main__":
+    main()

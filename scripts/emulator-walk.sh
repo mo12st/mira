@@ -42,6 +42,10 @@ python3 scripts/playback.py "$OUT" || true
 # The extensions screen, with the cap already full: does an update-all action exist, and what does
 # it do when there is no room.
 python3 scripts/extensions.py "$OUT" || true
+
+# The four screens that are built but have never been seen: Downloads, Watch history, the Keys
+# page and the sync dialog. One frame each, no build behind them.
+python3 scripts/screens.py "$OUT" || true
 adb logcat -d -t 800 > "$OUT/logcat.txt" || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
