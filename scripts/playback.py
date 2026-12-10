@@ -191,7 +191,11 @@ def open_a_stream():
     # The details page lists the sources that have this title; the first one is a real source.
     # The page's own actions (share, my list, download) sit high; the sources and episodes are
     # below them. Tapping an action would leave the app for a share sheet.
-    actions = ("مشاركة", "تحميل", "my list", "share", "download", "رجوع", "back")
+    # The play control is not a source row. With it in this list, the walk pressed play at the
+    # "streams" step and then pressed again on whatever the player showed, so the frame that
+    # should have shown the player showed the details page it had gone back to.
+    actions = ("مشاركة", "تحميل", "my list", "share", "download", "رجوع", "back",
+               "شغّل", "شغل", "تشغيل", "play", "شاهد", "watch")
     # A synopsis is prose, not a row: it sits in the same band as the sources and was tapped as
     # one after the details page moved the plot above the controls.
     rows = [n for n in nodes if height * 0.45 < n["cy"] < height * 0.95
