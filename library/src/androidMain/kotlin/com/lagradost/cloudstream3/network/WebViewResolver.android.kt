@@ -19,6 +19,11 @@ import io.ktor.http.Url
 import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.ConcurrentHashMap
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -99,6 +104,33 @@ actual class WebViewResolver actual constructor(
 
     @SuppressLint("SetJavaScriptEnabled")
     actual suspend fun resolveUsingWebView(
+        request: Request,
+        requestCallBack: (Request) -> Boolean
+    ): Pair<Request?, List<Request>> {
+        val host = request.url.host
+        // One page at a time per site, at most two pages alive in the whole app, and a site that
+        // answered with a challenge page is not asked again inside the same cooldown. A shelf load
+        // fires a request per source, and without this every one of them opened its own WebView at
+        // the same moment: eighteen in four minutes, twelve still alive, and the app stopped
+        // answering a tap. A challenge page is a failed source, not something to keep retrying.
+        val lock = WebViewGate.lockFor(host)
+        return lock.withLock {
+            if (WebViewGate.isCoolingDown(host)) {
+                Log.i(TAG, "skipping $host: it answered with a challenge page, so it has failed for now")
+                return@withLock null to emptyList()
+            }
+            WebViewGate.oneAtATime.withPermit {
+                val result = resolveOnce(request, requestCallBack)
+                // Only the challenge path cools down. An extractor asking for a stream url is a
+                // different job and must not be locked out by a page that timed out once.
+                if (result.first == null && !useOkhttp) WebViewGate.markFailed(host)
+                else WebViewGate.clear(host)
+                result
+            }
+        }
+    }
+
+    private suspend fun resolveOnce(
         request: Request,
         requestCallBack: (Request) -> Boolean
     ): Pair<Request?, List<Request>> {
@@ -305,5 +337,43 @@ fun Response.toWebResourceResponse(): WebResourceResponse {
         WebResourceResponse(contentType, charset, this.body.byteStream())
     } else {
         WebResourceResponse("application/octet-stream", null, this.body.byteStream())
+    }
+}
+
+/**
+ * The limits on WebView use that the app keeps for the whole process.
+ *
+ * A WebView is built on the main thread, so how many are built at once is how much of the main
+ * thread the app gives away. These are process-wide on purpose: the requests that trigger a page
+ * come from every source in a shelf load, not from one screen.
+ */
+private object WebViewGate {
+    /** How long a site that answered with a challenge page is left alone. */
+    private const val COOLDOWN_MS = 10 * 60_000L
+
+    /** How many pages may be alive at once, for the whole app. */
+    private const val LIVE_LIMIT = 2
+
+    val oneAtATime = Semaphore(LIVE_LIMIT)
+    private val locks = ConcurrentHashMap<String, Mutex>()
+    private val coolingDownUntil = ConcurrentHashMap<String, Long>()
+
+    fun lockFor(host: String): Mutex = locks.getOrPut(host) { Mutex() }
+
+    fun isCoolingDown(host: String): Boolean {
+        val until = coolingDownUntil[host] ?: return false
+        if (System.currentTimeMillis() >= until) {
+            coolingDownUntil.remove(host)
+            return false
+        }
+        return true
+    }
+
+    fun markFailed(host: String) {
+        coolingDownUntil[host] = System.currentTimeMillis() + COOLDOWN_MS
+    }
+
+    fun clear(host: String) {
+        coolingDownUntil.remove(host)
     }
 }
