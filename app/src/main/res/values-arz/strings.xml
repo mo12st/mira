@@ -321,7 +321,6 @@
     <string name="tv_series_singular">مسلسل</string>
     <string name="update">تحديث</string>
     <string name="update_plugins_manually">حدّث الإضافات بإيدك</string>
-    <string name="mira_extensions_count">%1$d متنزّل</string>
     <string name="mira_extensions_note">المواقع بتيجي من المستودعات اللي بتضيفها. ضيف بس اللي تثق فيه.</string>
     <string name="mira_extensions_off_hint">ده مقفول بإيدك. رجّعه ومواقعه ترجع، من غير ما تنزّل حاجة.</string>
 </resources>

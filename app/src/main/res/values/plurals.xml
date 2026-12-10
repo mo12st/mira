@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How many extensions are installed from one repository. A count of sites read as a count
+         of extensions on purpose: the number measures what is on the device, and the app calls
+         those extensions everywhere else. -->
+    <plurals name="mira_extensions_installed">
+        <item quantity="one">%d extension installed</item>
+        <item quantity="other">%d extensions installed</item>
+    </plurals>
+</resources>

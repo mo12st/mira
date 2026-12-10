@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arabic has its own agreement: zero, one, two, three to ten, and eleven up each take a
+         different form, and the noun agrees with the number. Getting this wrong is the fastest way
+         to read as machine Arabic, so each form is spelled out rather than one word reused. -->
+    <plurals name="mira_extensions_installed">
+        <item quantity="zero">مفيش إضافات متنزّلة</item>
+        <item quantity="one">إضافة واحدة متنزّلة</item>
+        <item quantity="two">إضافتين متنزّلتين</item>
+        <item quantity="few">%d إضافات متنزّلة</item>
+        <item quantity="many">%d إضافة متنزّلة</item>
+        <item quantity="other">%d إضافة متنزّلة</item>
+    </plurals>
+</resources>

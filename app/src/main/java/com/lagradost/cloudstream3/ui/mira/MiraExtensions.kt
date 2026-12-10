@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.mira.app.R
 import com.mira.shared.viewmodels.Repository
@@ -70,11 +71,24 @@ fun MiraExtensions(
             )
         }
 
+        // The warning sits under the header rather than at the end of the list: a note at the
+        // bottom of six repositories is a note nobody reads.
+        MiraText(
+            text = stringResource(R.string.mira_extensions_note),
+            style = MiraType.Meta,
+            color = MiraToken.textSecondary,
+            modifier = Modifier.padding(
+                start = MiraScale.ScreenMargin,
+                end = MiraScale.ScreenMargin,
+                bottom = MiraScale.s4,
+            ),
+        )
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = MiraScale.ScreenMargin),
-            verticalArrangement = Arrangement.spacedBy(MiraScale.s2),
+            verticalArrangement = Arrangement.spacedBy(MiraScale.s1),
         ) {
             items(repositories, key = { it.uuid.toString() }) { repository ->
                 RepositoryRow(
@@ -85,15 +99,6 @@ fun MiraExtensions(
                         )
                     },
                     onChange = { generation++ },
-                )
-            }
-
-            item {
-                MiraText(
-                    text = stringResource(R.string.mira_extensions_note),
-                    style = MiraType.Meta,
-                    color = MiraToken.textSecondary,
-                    modifier = Modifier.padding(top = MiraScale.s5, bottom = MiraScale.s6),
                 )
             }
         }
@@ -112,24 +117,22 @@ private fun RepositoryRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(MiraToken.bgSurface)
-            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s3),
+            .padding(horizontal = MiraScale.s4, vertical = MiraScale.s2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
     ) {
         Column(modifier = Modifier.fillMaxWidth(0.78f)) {
             MiraText(text = repository.info.name, style = MiraType.Label)
             MiraText(
-                text = stringResource(R.string.mira_extensions_count, installed),
+                text = pluralStringResource(R.plurals.mira_extensions_installed, installed, installed),
                 style = MiraType.Meta,
-                color = MiraToken.textSecondary,
-                modifier = Modifier.padding(top = MiraScale.s1),
+                color = MiraToken.textTertiary,
             )
             if (!on) {
                 MiraText(
                     text = stringResource(R.string.mira_extensions_off_hint),
                     style = MiraType.Meta,
                     color = MiraToken.textSecondary,
-                    modifier = Modifier.padding(top = MiraScale.s1),
                 )
             }
         }

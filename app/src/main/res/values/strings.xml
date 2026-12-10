@@ -1090,7 +1090,6 @@
     <string name="keys_clear">Clear</string>
     <string name="settings_group_keys">Keys</string>
     <string name="settings_group_keys_desc">TMDB and other keys</string>
-    <string name="mira_extensions_count">%1$d installed</string>
     <string name="mira_extensions_note">Sites come from the repositories you add. Add only the ones you trust.</string>
     <string name="mira_extensions_off_hint">You turned this one off. Turn it back on and its sites come back, nothing to download.</string>
 </resources>
