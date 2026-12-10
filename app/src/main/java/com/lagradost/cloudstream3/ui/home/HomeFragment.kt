@@ -1421,8 +1421,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 }
                                 var page = firstPage
                                 val mergeLock = Any()
+                                // PROBE ONLY: at most three sources in flight. Waiting for a permit
+                                // does not spend a source's own deadline.
+                                val gate = kotlinx.coroutines.sync.Semaphore(3)
                                 val jobs = others.map { api ->
                                     async(Dispatchers.IO) {
+                                      gate.acquire()
+                                      try {
                                         val startedAt = System.currentTimeMillis()
                                         val result = runCatching {
                                             withTimeoutOrNull(PerSourceBudgetMs) {
@@ -1464,6 +1469,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                                 screenStateFor(shown.isEmpty())
                                             publishMiraHome(shown, homeComposeState.screenState)
                                         }
+                                      } finally {
+                                        gate.release()
+                                      }
                                     }
                                 }
                                 jobs.awaitAll()
