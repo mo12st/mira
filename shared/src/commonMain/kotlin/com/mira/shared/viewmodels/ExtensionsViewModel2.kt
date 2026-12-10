@@ -814,12 +814,23 @@ class ExtensionsViewModel2(
         }
     }
 
+/**
+ * The same repository can arrive under two spellings: the plain https url and the
+ * cloudstreamrepo:// one, which both resolve to the same repo.json. Comparing the raw strings
+ * lets the second copy in, and two rows with one name and two switches is worse than no switch:
+ * the user cannot tell which one he turned off.
+ */
+private fun normalizedRepoUrl(url: String): String =
+    url.trim().removePrefix("cloudstreamrepo://")
+
     private suspend fun downloadRepositoryWithDialog(action: ExtensionsAction.DownloadRepositoryWithDialog) {
         val trimmedUrl = action.url.trim()
         val uuid = Uuid.random()
 
         val found =
-            state.value.repositories.data.values.firstOrNull { it.info.url == trimmedUrl }
+            state.value.repositories.data.values.firstOrNull {
+                normalizedRepoUrl(it.info.url) == normalizedRepoUrl(trimmedUrl)
+            }
         if (found != null) {
             postEffect { RepositoryAdded(found.info, found.uuid) }
             updateState {
