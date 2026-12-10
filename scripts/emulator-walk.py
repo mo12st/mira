@@ -212,6 +212,38 @@ def main():
                                capture_output=True)
                 time.sleep(12)
                 shot("search-results")
+                # Open the first result so the walk reaches the details page, which is where the
+                # cast row and the synopsis live. The first card sits in the grid below the field.
+                tap(width // 2, int(height * 0.42))
+                time.sleep(9)
+                shot("details")
+                for index in range(2):
+                    adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.80)),
+                        str(width // 2), str(int(height * 0.30)), "400")
+                    time.sleep(3)
+                    shot("details-scrolled-" + str(index + 1))
+                more = find(dump(), "Show more", "المزيد", "شوف أكتر")
+                if more is not None:
+                    tap(more["cx"], more["cy"])
+                    time.sleep(3)
+                    shot("details-synopsis-open")
+                else:
+                    print("no show-more control on the details page")
+                # The same page with the network cut, so the error state is the app's own answer
+                # to a real failure instead of a drawn mock.
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(3)
+                adb("shell", "svc", "wifi", "disable")
+                adb("shell", "svc", "data", "disable")
+                time.sleep(2)
+                tap(width // 2, int(height * 0.42))
+                time.sleep(10)
+                shot("details-error")
+                adb("shell", "svc", "wifi", "enable")
+                adb("shell", "svc", "data", "enable")
+                time.sleep(3)
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(3)
         # The screen's own title, so the file name says what was actually on screen.
         for node in dump():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
