@@ -205,9 +205,13 @@ class PluginsViewModel : ViewModel() {
             .getStringSet(context.getString(R.string.prefer_media_type_key), emptySet())
             ?.contains(TvType.NSFW.ordinal.toString()) == true
 
+        // A plugin's identity is the address of the plugin file, not the repository that lists it:
+        // two repositories that both offer the same plugin are one row, and a repository that lists
+        // the same plugin twice is one row as well. Two plugins that merely share a name are two
+        // plugins, and they stay two.
         val plugins = repositories.flatMap { repositoryUrl ->
             getPlugins(repositoryUrl)
-        }
+        }.distinctBy { it.plugin.url }
 
         val list = plugins.filter {
             // Show all non-nsfw plugins or all if nsfw is enabled
