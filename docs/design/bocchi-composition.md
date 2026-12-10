@@ -1,7 +1,7 @@
 # What MIRA takes from Bocchi
 
-Bocchi is Mostafa's music player (github.com/mo12st/Bocchi-The-Music-Player). It is the reference
-for how a MIRA screen is *composed*, not for how it is coloured. MIRA keeps its own palette
+The reference player is the model for how a MIRA screen is *composed*, not for how it is
+coloured. MIRA keeps its own palette
 (Obsidian, Graphite, Ivory, Signal Red) and its own faces; what it takes is the structure.
 
 ## The system, in six decisions
