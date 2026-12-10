@@ -700,7 +700,7 @@ private fun GridMark(tint: Color) = IconCanvas(tint, 20) {
                 topLeft = Offset(start + col * (side + gap), start + row * (side + gap)),
                 size = Size(side, side),
                 cornerRadius = CornerRadius(1.5f, 1.5f),
-                style = Stroke(width = 1.6f)
+                style = Stroke(width = 1.75f, cap = StrokeCap.Round)
             )
         }
     }
@@ -721,7 +721,7 @@ private fun SearchMark(tint: Color) = IconCanvas(tint, 20) {
         color = tint,
         radius = 5.4f,
         center = Offset(10.4f, 10.4f),
-        style = Stroke(width = 1.7f),
+        style = Stroke(width = 1.75f, cap = StrokeCap.Round),
     )
     mark("M14.4,14.4 L18.6,18.6", tint, 1.7f)
 }
