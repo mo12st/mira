@@ -115,35 +115,6 @@ def main():
         tap(nxt["cx"], nxt["cy"])
         time.sleep(4)
         shot("setup")
-    # Settings, so the extensions list and the repository MIRA seeds are on the record.
-    nodes = dump()
-    settings = find(nodes, "Settings", "الإعدادات")
-    if settings is not None:
-        tap(settings["cx"], settings["cy"])
-        time.sleep(5)
-        shot("settings")
-        # The Credits row, and the page behind it: the TMDB mark and their notice.
-        nodes = dump()
-        credits = find(nodes, "Credits", "شكر وتقدير", "الاعتمادات")
-        if credits is not None:
-            tap(credits["cx"], credits["cy"])
-            time.sleep(4)
-            shot("credits")
-            subprocess.run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
-            time.sleep(3)
-        nodes = dump()
-        ext = find(nodes, "Extensions", "الإضافات")
-        if ext is not None:
-            tap(ext["cx"], ext["cy"])
-            time.sleep(6)
-            shot("extensions")
-            nodes = dump()
-            repo = find(nodes, "MegaRepo", "Mega")
-            if repo is not None:
-                tap(repo["cx"], repo["cy"])
-                time.sleep(8)
-                shot("repository")
-
     width, height = screen_size()
     for tab, arabic in (("home", "الرئيسية"), ("search", "بحث"), ("library", "المكتبة"),
                         ("you", "أنت")):
@@ -169,6 +140,14 @@ def main():
                     if t in ("Movies", "Shows", "Series", "أفلام", "مسلسلات"):
                         chip = node
                         break
+            if chip is None:
+                # No chip by name: take the first short label in the middle band, so the frame
+                # still shows a chip that was actually pressed.
+                for node in nodes:
+                    t = node["text"].strip()
+                    if 0 < len(t) <= 14 and height * 0.30 < node["cy"] < height * 0.60:
+                        chip = node
+                        break
             if chip is not None:
                 tap(chip["cx"], chip["cy"])
                 time.sleep(5)
@@ -192,6 +171,43 @@ def main():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
                 print("tab", tab, "->", node["text"])
                 break
+
+    # Last, so a navigation that ends deep in a page cannot cost the tabs their frames: the
+    # Credits row and the extensions list are photographed after Home, not before it.
+    nodes = dump()
+    for _ in range(4):
+        if any(find_tab(nodes, l, height) or find_tab(nodes, a, height)
+               for l, a in (("You", "أنت"), ("Home", "الرئيسية"))):
+            break
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(3)
+        nodes = dump()
+    settings = find(nodes, "Settings", "الإعدادات")
+    if settings is not None:
+        tap(settings["cx"], settings["cy"])
+        time.sleep(5)
+        shot("settings")
+        # The Credits row, and the page behind it: the TMDB mark and their notice.
+        nodes = dump()
+        credits = find(nodes, "Credits", "شكر وتقدير", "الاعتمادات")
+        if credits is not None:
+            tap(credits["cx"], credits["cy"])
+            time.sleep(4)
+            shot("credits")
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(3)
+        nodes = dump()
+        ext = find(nodes, "Extensions", "الإضافات")
+        if ext is not None:
+            tap(ext["cx"], ext["cy"])
+            time.sleep(6)
+            shot("extensions")
+            nodes = dump()
+            repo = find(nodes, "MegaRepo", "Mega")
+            if repo is not None:
+                tap(repo["cx"], repo["cy"])
+                time.sleep(8)
+                shot("repository")
 
 if __name__ == "__main__":
     main()
