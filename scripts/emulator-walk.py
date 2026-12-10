@@ -335,6 +335,33 @@ duration_ms: 16000
         report.append("perfetto did not finish: %s" % error)
     run(["pull", "/data/misc/perfetto-traces/mira.pftrace", str(OUT / "mira.pftrace")])
 
+    # What the memory is made of, taken with Home loaded and just after the scroll. The app is not
+    # debuggable, so the emulator's userdebug adbd is restarted as root to dump its heap. A phone
+    # cannot do this: it is evidence about composition, not about speed.
+    run(["root"])
+    time.sleep(4)
+    run(["wait-for-device"])
+    heap_pid = (adb("shell", "pidof", "com.mira.app").stdout or "").strip().split()
+    heap_pid = heap_pid[-1] if heap_pid else ""
+    report.append("pid for the heap dump: " + (heap_pid or "(none)"))
+    if heap_pid:
+        adb("shell", "rm", "-f", "/data/local/tmp/mira.hprof")
+        report.append("$ adb shell am dumpheap " + heap_pid)
+        report.append((adb("shell", "am", "dumpheap", heap_pid,
+                           "/data/local/tmp/mira.hprof").stdout or "").strip())
+        heap_size = ""
+        for _ in range(40):
+            heap_size = (adb("shell", "stat", "-c", "%s",
+                             "/data/local/tmp/mira.hprof").stdout or "").strip()
+            if heap_size.isdigit() and int(heap_size) > 1_000_000:
+                break
+            time.sleep(2)
+        report.append("hprof bytes on device: " + heap_size)
+        run(["pull", "/data/local/tmp/mira.hprof", str(OUT / "mira.hprof")])
+    run(["unroot"])
+    time.sleep(3)
+    run(["wait-for-device"])
+
     # Back at the root: the app must go to the background with its process alive, not finish.
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
