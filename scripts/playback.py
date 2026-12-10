@@ -228,6 +228,38 @@ def open_a_stream():
     return True
 
 
+def dismiss_webview():
+    """A provider's WebView can land on top of the details page and take the taps.
+
+    It has no business swallowing the page's controls, but until that is fixed in the app the walk
+    has to clear it: back until the tree no longer carries a WebView or its retry chrome.
+    """
+    for _ in range(3):
+        nodes = dump()
+        raw = ui_xml()
+        covered = ("WebView" in raw
+                   or any(w in bare(n["text"]) for n in nodes
+                          for w in ("Retry connection", "Open In Browser", "إعادة")))
+        if not covered:
+            return True
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    return False
+
+
+def back_to_the_bar():
+    """The bottom bar is what carries مكتبتي; the details page does not have one."""
+    height = screen_size()[1]
+    for _ in range(4):
+        nodes = dump()
+        if any(n["cy"] >= height * 0.8 and bare(n["text"]).strip() in
+               ("الرئيسية", "بحث", "مكتبتي", "أنت") for n in nodes):
+            return True
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    return False
+
+
 def save_a_title_and_open_library():
     """Save one real title through the app, then photograph the library with its toggles on it.
 
@@ -263,6 +295,8 @@ def save_a_title_and_open_library():
     tap(picked[0]["cx"], picked[0]["cy"])
     time.sleep(10)
 
+    cleared = dismiss_webview()
+    SAID.append("library: webview cleared=%s" % cleared)
     nodes = dump()
     save = find(nodes, "قائمتي", "my list", "أضف")
     if save is None:
@@ -272,6 +306,9 @@ def save_a_title_and_open_library():
     time.sleep(4)
     shot("saved")
 
+    if not back_to_the_bar():
+        SAID.append("library: never got back to a screen with the bottom bar")
+        return False
     nodes = dump()
     tab = find([n for n in nodes if n["cy"] >= height * 0.8], "مكتبتي", "library")
     if tab is None:
