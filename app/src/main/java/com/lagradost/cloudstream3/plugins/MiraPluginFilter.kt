@@ -36,11 +36,11 @@ object MiraPluginFilter {
         "com/allforu/Announcer",
         "Keep The Repo Alive",
         "allforu-goal.pages.dev",
-        // A second vendor, found the same way: a dialog naming the phisher repo led to its plugin,
-        // whose dex carries this donation manager and the "Support Phisher Repo" copy.
+        // The second vendor, same way: a dialog naming the phisher repo led to its plugin, whose
+        // dex carries this donation manager. Only the class and the host are kept here: the copy
+        // strings caught whole repositories, and a plugin is now refused at the moment it puts a
+        // page over the app, so the list does not need to guess by wording.
         "com/phisher98/donation/DonationManager",
-        "Support Phisher Repo",
-        "extensions alive",
     ).map { it.toByteArray(Charsets.UTF_8) }
 
     /** True when any dex in the plugin carries the advert's code or its own copy. */

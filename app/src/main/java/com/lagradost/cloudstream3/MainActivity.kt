@@ -30,6 +30,7 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.view.ViewGroup
 import android.view.WindowManager
+import com.lagradost.cloudstream3.plugins.PluginWindowGuard
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -212,6 +213,20 @@ import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.mira.MiraIntro
 
 class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCallback {
+    /**
+     * The activity's window service, with the plugin guard in front of it. Every window a plugin
+     * tries to add to MIRA is inspected and refused, and the log names the plugin; see
+     * PluginWindowGuard for why the interception belongs here and not in the plugin list.
+     */
+    override fun getSystemService(name: String): Any? {
+        val service = super.getSystemService(name)
+        return if (name == WINDOW_SERVICE && service is WindowManager) {
+            PluginWindowGuard.wrap(this, service)
+        } else {
+            service
+        }
+    }
+
 
     /** The repository MIRA ships with, so no one has to paste a URL on first run. */
     private val MIRA_REPO_URL =
