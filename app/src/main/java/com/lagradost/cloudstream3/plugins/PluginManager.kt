@@ -512,8 +512,11 @@ object PluginManager {
     suspend fun ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllOnlinePlugins(context: Context) {
         assertNonRecursiveCallstack()
 
-        // Load all plugins as fast as possible!
-        (getPluginsOnline()).toList().amap { pluginData ->
+        // Load all plugins as fast as possible, except the ones whose repository the user turned
+        // off in Extensions. This is the one place installed files become providers, so the switch
+        // is applied here and nowhere else.
+        (getPluginsOnline()).toList().filterNot { MiraRepoSwitch.hidesInstalledPlugin(it.filePath) }
+            .amap { pluginData ->
             loadPlugin(
                 context,
                 File(pluginData.filePath),
