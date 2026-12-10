@@ -39,11 +39,12 @@ fun MiraPlaybackError(
         modifier = Modifier
             .fillMaxSize()
             .background(MiraToken.bgCanvas)
-            .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s6)
+            .padding(horizontal = MiraScale.ScreenMargin)
+            .padding(top = MiraScale.s6, bottom = MiraScale.s4)
     ) {
         Column(
             modifier = Modifier
-                .align(Alignment.CenterStart)
+                .align(Alignment.TopStart)
                 .widthIn(max = 420.dp),
             verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
         ) {
