@@ -526,7 +526,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         // bar until someone remembered to add it, and two had already been missed: the You root
         // and watch history. A hidden list cannot lose a screen by forgetting.
         val isNavVisible = !listOf(
-            R.id.navigation_results,
             R.id.navigation_results_phone,
             R.id.navigation_results_tv,
             R.id.navigation_player,
