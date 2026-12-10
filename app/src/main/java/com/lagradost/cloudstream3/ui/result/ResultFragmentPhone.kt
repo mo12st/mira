@@ -59,6 +59,7 @@ import com.lagradost.cloudstream3.services.SubscriptionWorkManager
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
+import com.lagradost.cloudstream3.ui.mira.MiraCastMember
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsHandlers
@@ -1721,6 +1722,20 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             episodesLabel = null,
             similar = similar,
             similarLabel = ctx.getString(R.string.mira_more_like_this),
+            // The cast the page actually sent, in the order it sent it. A member with no name is
+            // dropped rather than drawn as an empty circle.
+            cast = page?.actors.orEmpty().mapNotNull { member ->
+                member.actor.name.takeIf { it.isNotBlank() }?.let { name ->
+                    MiraCastMember(
+                        name = name,
+                        role = member.roleString?.takeIf { it.isNotBlank() },
+                        image = member.actor.image,
+                    )
+                }
+            },
+            castLabel = ctx.getString(R.string.mira_cast_title),
+            showMoreLabel = ctx.getString(R.string.mira_details_show_more),
+            showLessLabel = ctx.getString(R.string.mira_details_show_less),
             loading = page == null && episodesRes == null && movie == null,
             error = if (pageRes is Resource.Failure) ctx.getString(R.string.mira_details_error) else null,
             retryLabel = ctx.getString(R.string.action_reload),

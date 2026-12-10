@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.mira
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +62,13 @@ data class MiraDetailsEpisode(
     val poster: String? = null,
 )
 
+/** One person in the cast row: a face, a name, and what they did. */
+data class MiraCastMember(
+    val name: String,
+    val role: String? = null,
+    val image: String? = null,
+)
+
 /** One of the four secondary actions under the primary one. */
 data class MiraDetailsAction(
     val label: String,
@@ -87,6 +95,10 @@ data class MiraDetailsState(
     val episodesLabel: String? = null,
     val similar: List<MiraHomeItem> = emptyList(),
     val similarLabel: String = "More like this",
+    val cast: List<MiraCastMember> = emptyList(),
+    val castLabel: String = "Cast",
+    val showMoreLabel: String = "Show more",
+    val showLessLabel: String = "Show less",
     /** Read on the poster card when there is no poster to draw, so the card never reads as loading. */
     val noPosterLabel: String = "",
     val loading: Boolean = false,
@@ -120,7 +132,13 @@ fun MiraDetailsScreen(
             ) {
                 item { DetailsHero(state, handlers.onBack) }
                 state.plot?.takeIf { it.isNotBlank() }?.let { plot ->
-                    item { Synopsis(plot) }
+                    item {
+                        Synopsis(
+                            plot = plot,
+                            moreLabel = state.showMoreLabel,
+                            lessLabel = state.showLessLabel,
+                        )
+                    }
                 }
                 item { DetailsActions(state, handlers) }
 
@@ -152,6 +170,13 @@ fun MiraDetailsScreen(
                     }
                     items(state.episodes, key = { it.id }) { episode ->
                         EpisodeRow(episode) { handlers.onEpisode(episode) }
+                    }
+                }
+
+                if (state.cast.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(MiraScale.s6))
+                        CastRow(state.cast, state.castLabel)
                     }
                 }
 
@@ -409,8 +434,16 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
 }
 
 /** The synopsis: full width, on the screen margins, read from its own script's edge. */
+/**
+ * The plot, cut to four lines with the rest behind a control, because a long synopsis is what
+ * pushed the controls off a phone screen. A short plot gets no control at all: a "show more" that
+ * reveals nothing is worse than no control.
+ */
 @Composable
-private fun Synopsis(plot: String) {
+private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
+    // Four lines of this body style is roughly this many characters; below it nothing is hidden.
+    val expandable = plot.length > 180
+    var expanded by remember(plot) { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -421,8 +454,102 @@ private fun Synopsis(plot: String) {
             text = plot,
             style = MiraTypeTokens.Body.forScriptDirection(plot),
             color = MiraToken.textSecondary,
+            maxLines = if (!expandable || expanded) Int.MAX_VALUE else 4,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (expandable) {
+            MiraText(
+                text = if (expanded) lessLabel else moreLabel,
+                style = MiraTypeTokens.Caption,
+                color = MiraToken.textPrimary,
+                modifier = Modifier
+                    .padding(top = MiraScale.s2)
+                    .clickable { expanded = !expanded }
+                    .padding(vertical = MiraScale.s1),
+            )
+        }
+    }
+}
+
+/**
+ * The people in it, as faces in a row rather than a sentence: a name with the face it belongs to
+ * is what a person scanning a page recognises. Only names the page actually has are drawn, so a
+ * source that sends no cast leaves the row out instead of drawing empty circles.
+ */
+@Composable
+private fun CastRow(cast: List<MiraCastMember>, label: String) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        MiraText(
+            text = label,
+            style = MiraTypeTokens.Section,
+            modifier = Modifier.padding(
+                start = MiraScale.ScreenMargin,
+                end = MiraScale.ScreenMargin,
+                bottom = MiraScale.s3,
+            ),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
+        ) {
+            items(cast) { member -> CastCard(member) }
+        }
+    }
+}
+
+@Composable
+private fun CastCard(member: MiraCastMember) {
+    Column(
+        modifier = Modifier.width(84.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(MiraToken.bgSurface2)
+                .border(1.dp, MiraToken.borderSubtle, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (!member.image.isNullOrBlank()) {
+                AsyncImage(
+                    model = member.image,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                // The initial is drawn only when there is no photograph, never over one.
+                MiraText(
+                    text = member.name.take(1),
+                    style = MiraTypeTokens.List,
+                    color = MiraToken.textSecondary,
+                )
+            }
+        }
+        MiraText(
+            text = member.name,
+            style = MiraTypeTokens.Caption,
+            color = MiraToken.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = MiraScale.s1),
+        )
+        member.role?.let { role ->
+            MiraText(
+                text = role,
+                style = MiraTypeTokens.Caption,
+                color = MiraToken.textTertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

@@ -1108,4 +1108,7 @@
     <string name="mira_cat_series">Series</string>
     <string name="mira_cat_anime">Anime</string>
     <string name="mira_cat_live">Live</string>
+<string name="mira_cast_title">Cast</string>
+    <string name="mira_details_show_more">Show more</string>
+    <string name="mira_details_show_less">Show less</string>
 </resources>

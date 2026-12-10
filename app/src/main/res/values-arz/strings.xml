@@ -339,4 +339,7 @@
     <string name="mira_cat_series">مسلسلات</string>
     <string name="mira_cat_anime">أنمي</string>
     <string name="mira_cat_live">بث مباشر</string>
+<string name="mira_cast_title">طاقم العمل</string>
+    <string name="mira_details_show_more">شوف أكتر</string>
+    <string name="mira_details_show_less">شوف أقل</string>
 </resources>
