@@ -186,7 +186,7 @@ def main():
                 # A chip that filters leaves Home in place; one that navigates does not. Only go
                 # back when the bar is gone, so a filtering build is not walked out of the app.
                 after = dump()
-                if not any(find_tab(after, l, height) for l in ("Home", "Search", "Library", "You")):
+                if not any(find_tab(after, l, height) for l in ("Home", "Search", "Library", "You", "الرئيسية", "بحث", "مكتبتي", "أنت")):
                     adb("shell", "input", "keyevent", "4")
                     time.sleep(3)
             else:
