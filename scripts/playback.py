@@ -447,9 +447,14 @@ def open_you_tab():
     time.sleep(10)
     nodes = dump()
     dismiss_key_offer(nodes)
-    nodes = dump()
     height = screen_size()[1]
-    you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
+    you = None
+    for _ in range(4):
+        nodes = dump()
+        you = find([n for n in nodes if n["cy"] >= height * 0.8], "أنت", "you")
+        if you is not None:
+            break
+        time.sleep(5)
     if you is None:
         SAID.append("you: no You tab in the bar after a restart")
         return False
