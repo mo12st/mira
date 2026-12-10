@@ -1034,6 +1034,7 @@
     <string name="mira_more_like_this">More like this</string>
     <string name="mira_share_action">Share</string>
     <string name="mira_season_n">Season %1$d</string>
+    <string name="mira_no_poster">No poster</string>
     <string name="mira_episode_n">Episode %1$d</string>
     <string name="mira_details_error">Couldn\'t load this title</string>
     <string name="mira_library_tab_saved">Saved</string>

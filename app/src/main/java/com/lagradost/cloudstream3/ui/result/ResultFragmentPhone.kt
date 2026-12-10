@@ -1706,6 +1706,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
         miraDetails.value = MiraDetailsState(
             title = page?.title ?: "",
             poster = page?.posterImage,
+            noPosterLabel = ctx.getString(R.string.mira_no_poster),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
             meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),

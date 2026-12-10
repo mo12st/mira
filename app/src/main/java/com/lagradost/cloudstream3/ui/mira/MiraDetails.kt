@@ -24,6 +24,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import com.mira.app.R
 
 /** One episode row on the details page. */
@@ -82,6 +87,8 @@ data class MiraDetailsState(
     val episodesLabel: String? = null,
     val similar: List<MiraHomeItem> = emptyList(),
     val similarLabel: String = "More like this",
+    /** Read on the poster card when there is no poster to draw, so the card never reads as loading. */
+    val noPosterLabel: String = "",
     val loading: Boolean = false,
     val error: String? = null,
     val retryLabel: String = "Try again",
@@ -265,20 +272,38 @@ private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
             verticalAlignment = Alignment.Top
         ) {
             // First child, so in Arabic it lands on the right, mirroring the concept's poster.
+            // Two states, both the page's own colours: no poster URL, and a poster that never
+            // loaded. An empty surface reads as "still loading", which is a lie on a page that
+            // has finished; the label says what it is instead.
+            var posterFailed by remember(state.poster) { mutableStateOf(false) }
+            val posterMissing = state.poster.isNullOrBlank() || posterFailed
             Box(
                 modifier = Modifier
                     .width(posterWidth)
                     .height(posterHeight)
                     .clip(RoundedCornerShape(MiraRadius.Poster))
                     .background(MiraToken.bgSurface2)
-                    .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(MiraRadius.Poster))
+                    .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(MiraRadius.Poster)),
+                contentAlignment = Alignment.Center,
             ) {
-                AsyncImage(
-                    model = state.poster,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (!state.poster.isNullOrBlank()) {
+                    AsyncImage(
+                        model = state.poster,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        onState = { posterFailed = it is AsyncImagePainter.State.Error },
+                    )
+                }
+                if (posterMissing) {
+                    MiraText(
+                        text = state.noPosterLabel,
+                        style = MiraTypeTokens.Caption,
+                        color = MiraToken.textSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = MiraScale.s2),
+                    )
+                }
             }
             Column(
                 modifier = Modifier

@@ -924,6 +924,7 @@
     <string name="mira_more_like_this">أعمال مشابهة</string>
     <string name="mira_share_action">مشاركة</string>
     <string name="mira_season_n">الموسم %1$d</string>
+    <string name="mira_no_poster">لا توجد صورة</string>
     <string name="mira_episode_n">الحلقة %1$d</string>
     <string name="mira_details_error">تعذّر تحميل هذا العمل</string>
     <string name="mira_library_tab_saved">المحفوظة</string>
