@@ -222,6 +222,32 @@ def main():
                     str(width // 2), str(int(height * 0.25)), "400")
                 time.sleep(3)
                 shot("home-shelves-" + str(index + 1))
+            # Open a card from the shelf, which is how a person reaches the Details page, and
+            # photograph it there. The search route needs a provider to answer; this one only
+            # needs a shelf, so the Details frame stops depending on a search result existing.
+            nodes = dump()
+            card = next((n for n in nodes
+                         if n["text"].strip()
+                         and height * 0.30 < n["cy"] < height * 0.78), None)
+            if card is not None:
+                print("shelf card tapped:", card["text"][:40])
+                tap(card["cx"], card["cy"])
+                time.sleep(10)
+                shot("details")
+                for index in range(2):
+                    adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.80)),
+                        str(width // 2), str(int(height * 0.30)), "400")
+                    time.sleep(3)
+                    shot("details-scrolled-" + str(index + 1))
+                more = find(dump(), "Show more", "المزيد", "شوف أكتر")
+                if more is not None:
+                    tap(more["cx"], more["cy"])
+                    time.sleep(3)
+                    shot("details-synopsis-open")
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(4)
+            else:
+                print("no card on the home shelves to open")
             # Open a title from Home, where the page always has cards, so the details screen gets
             # frames: a search for a word some sources do not carry can land on an empty page.
             ensure_app()
