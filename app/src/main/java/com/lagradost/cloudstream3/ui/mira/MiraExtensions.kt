@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.mira.app.R
 import com.mira.shared.viewmodels.Repository
@@ -109,6 +108,23 @@ fun MiraExtensions(
     }
 }
 
+/**
+ * How many extensions are installed from this repository, in Arabic agreement.
+ *
+ * Android's plurals cannot be trusted here: the device resolves to arz, which is not a CLDR
+ * locale, so the quantity rule that comes back is the generic one and four extensions read as
+ * "٤ إضافة" instead of "٤ إضافات". The rule is written out instead: zero, one, two, three to ten,
+ * and eleven up each take their own form, and the noun agrees with the number.
+ */
+@Composable
+private fun installedText(count: Int): String = when {
+    count == 0 -> stringResource(R.string.mira_ext_installed_zero)
+    count == 1 -> stringResource(R.string.mira_ext_installed_one)
+    count == 2 -> stringResource(R.string.mira_ext_installed_two)
+    count in 3..10 -> stringResource(R.string.mira_ext_installed_few, count)
+    else -> stringResource(R.string.mira_ext_installed_many, count)
+}
+
 @Composable
 private fun RepositoryRow(
     repository: Repository,
@@ -128,7 +144,7 @@ private fun RepositoryRow(
         Column(modifier = Modifier.fillMaxWidth(0.78f)) {
             MiraText(text = repository.info.name, style = MiraType.Label)
             MiraText(
-                text = pluralStringResource(R.plurals.mira_extensions_installed, installed, installed),
+                text = installedText(installed),
                 style = MiraType.Meta,
                 color = MiraToken.textTertiary,
             )

@@ -1092,4 +1092,9 @@
     <string name="settings_group_keys_desc">TMDB and other keys</string>
     <string name="mira_extensions_note">Sites come from the repositories you add. Add only the ones you trust.</string>
     <string name="mira_extensions_off_hint">You turned this one off. Turn it back on and its sites come back, nothing to download.</string>
+    <string name="mira_ext_installed_zero">no extensions installed</string>
+    <string name="mira_ext_installed_one">one extension installed</string>
+    <string name="mira_ext_installed_two">two extensions installed</string>
+    <string name="mira_ext_installed_few">%d extensions installed</string>
+    <string name="mira_ext_installed_many">%d extensions installed</string>
 </resources>

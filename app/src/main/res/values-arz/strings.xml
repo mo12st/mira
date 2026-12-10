@@ -323,4 +323,9 @@
     <string name="update_plugins_manually">حدّث الإضافات بإيدك</string>
     <string name="mira_extensions_note">المواقع بتيجي من المستودعات اللي بتضيفها. ضيف بس اللي تثق فيه.</string>
     <string name="mira_extensions_off_hint">ده مقفول بإيدك. رجّعه ومواقعه ترجع، من غير ما تنزّل حاجة.</string>
+    <string name="mira_ext_installed_zero">مفيش إضافات متنزّلة</string>
+    <string name="mira_ext_installed_one">إضافة واحدة متنزّلة</string>
+    <string name="mira_ext_installed_two">إضافتين متنزّلتين</string>
+    <string name="mira_ext_installed_few">%d إضافات متنزّلة</string>
+    <string name="mira_ext_installed_many">%d إضافة متنزّلة</string>
 </resources>
