@@ -1419,6 +1419,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                 val others = apis.filter {
                                     it.name != selectedSource && it.supportedTypes.isNotEmpty()
                                 }
+                                // PROBE: how many sources have put something on the page, so the
+                                // cost of a change to the fan-out is a number instead of a worry.
+                                val probeContributed = java.util.concurrent.atomic.AtomicInteger()
+                                val probeAsked = others.size
                                 var page = firstPage
                                 val mergeLock = Any()
                                 val jobs = others.map { api ->
@@ -1442,6 +1446,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                             ?.value?.let { sectionsOf(it) }
                                             .orEmpty()
                                         if (fresh.isEmpty()) return@async
+                                        probeContributed.incrementAndGet()
                                         val merged = synchronized(mergeLock) {
                                             if (loadId != homeLoadId) return@async
                                             page = orderSections(page + fresh)
@@ -1465,6 +1470,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                                             publishMiraHome(shown, homeComposeState.screenState)
                                         }
                                     }
+                                }
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    kotlinx.coroutines.delay(10_000L)
+                                    android.util.Log.i(
+                                        "MiraHome",
+                                        "PROBE: " + probeContributed.get() + " of " + probeAsked +
+                                            " sources on the page after 10s"
+                                    )
                                 }
                                 jobs.awaitAll()
                                 // One line naming the slowest or dead source, so a slow page can
