@@ -271,6 +271,9 @@
     <string name="mira_no_poster">مفيش صورة</string>
 
     <string name="mira_no_synopsis">مفيش وصف</string>
+
+
+    <string name="mira_genre_label">النوع:</string>
     <string name="title_discover">اكتشف</string>
     <string name="add_repository">ضيف مستودع</string>
     <string name="anime_singular">أنيمي</string>

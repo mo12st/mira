@@ -1718,11 +1718,12 @@ private fun String?.asRealPlot(): String? {
         val kind = listOfNotNull(
             page?.typeText?.asStringNull(ctx),
         )
+        // The certificate is its own fact on the page, drawn as a chip, so it is not repeated in
+        // the line of facts next to it.
         val meta = listOfNotNull(
             page?.metaText?.asStringNull(ctx),
             page?.yearText?.asStringNull(ctx),
             page?.durationText?.asStringNull(ctx),
-            page?.contentRatingText?.asStringNull(ctx),
         ).distinct()
 
         // A title that is a link is not a title. Some providers put a raw media URL where the name
@@ -1740,6 +1741,9 @@ private fun String?.asRealPlot(): String? {
             poster = page?.posterImage,
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
             noSynopsisLabel = ctx.getString(R.string.mira_no_synopsis),
+            rating = page?.contentRatingText?.asStringNull(ctx),
+            genres = page?.tags.orEmpty(),
+            genreLabel = ctx.getString(R.string.mira_genre_label),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
             meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),

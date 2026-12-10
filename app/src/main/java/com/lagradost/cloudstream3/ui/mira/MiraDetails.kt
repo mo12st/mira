@@ -103,6 +103,11 @@ data class MiraDetailsState(
     val noPosterLabel: String = "",
     /** Read where the synopsis goes when the page sent none: the block says so instead of vanishing. */
     val noSynopsisLabel: String = "",
+    /** The certificate the page itself sent, drawn as the reference's outlined chip. */
+    val rating: String? = null,
+    /** The genres the page itself sent, and the word in front of them. */
+    val genres: List<String> = emptyList(),
+    val genreLabel: String = "",
     val loading: Boolean = false,
     val error: String? = null,
     val retryLabel: String = "Try again",
@@ -132,32 +137,11 @@ fun MiraDetailsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = MiraScale.s7),
             ) {
-                item { DetailsHero(state, handlers.onBack) }
-                // The block is always here. A page that sent no plot says so in one line at the
-                // reading edge; a gap where the synopsis should be reads as a page that failed to
-                // draw, which is a different and worse claim than "this title has no description".
-                item {
-                    val plot = state.plot?.takeIf { it.isNotBlank() }
-                    if (plot != null) {
-                        Synopsis(
-                            plot = plot,
-                            moreLabel = state.showMoreLabel,
-                            lessLabel = state.showLessLabel,
-                        )
-                    } else if (state.noSynopsisLabel.isNotBlank()) {
-                        MiraText(
-                            text = state.noSynopsisLabel,
-                            style = MiraTypeTokens.Body.forScriptDirection(state.noSynopsisLabel),
-                            color = MiraToken.textSecondary,
-                            modifier = Modifier.padding(
-                                start = MiraScale.ScreenMargin,
-                                end = MiraScale.ScreenMargin,
-                                top = MiraScale.s3,
-                            ),
-                        )
-                    }
-                }
-                item { DetailsActions(state, handlers) }
+                // The order is the reference page's: art with the title on it, then the facts and
+                // the primary control, then the plot, then the two actions, and only then the
+                // blocks this app needs that the reference does not have (seasons, episodes, cast).
+                item { DetailsHeroRef(state, handlers.onBack) }
+                item { DetailsBodyRef(state, handlers) }
 
                 if (state.seasons.size > 1) {
                     item {
@@ -703,5 +687,196 @@ private fun DetailsMessage(message: String, retryLabel: String, onRetry: () -> U
         )
         Spacer(Modifier.height(MiraScale.s5))
         MiraPillButton(text = retryLabel, onClick = onRetry)
+    }
+}
+
+/**
+ * The reference page's hero: the art at 300dp with the title set on it, the way the picture has it,
+ * rather than a poster card beside a headline. The back control is a circle over the art so the art
+ * is never cut by a bar.
+ */
+@Composable
+private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(300.dp)
+    ) {
+        AsyncImage(
+            model = state.backdrop ?: state.poster,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.45f to MiraToken.bgCanvas.copy(alpha = 0f),
+                        1f to MiraToken.bgCanvas
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(8.dp)
+                .size(42.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MiraToken.bgCanvas.copy(alpha = 0.8f))
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
+                contentDescription = null,
+                tint = MiraToken.textPrimary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        MiraText(
+            text = state.title,
+            style = MiraTypeTokens.Display.copy(
+                fontSize = 34.sp,
+                lineHeight = 36.sp,
+                fontWeight = FontWeight.Bold,
+            ).forScriptDirection(state.title),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(16.dp)
+                .fillMaxWidth()
+        )
+    }
+}
+
+/**
+ * The column under the art: the facts, the primary control, the plot, the genre, then the two
+ * actions. The reference has one rhythm here, 16dp at the sides and 14dp between blocks, and this
+ * keeps it so the page reads as the picture does.
+ */
+@Composable
+private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandlers) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // The facts: year and runtime as words, the certificate as an outlined chip when the page
+        // really sent one. A chip with nothing in it would be a fact this app invented.
+        val facts = listOfNotNull(
+            state.kind?.takeIf { it.isNotBlank() },
+            state.meta?.takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
+        if (facts.isNotBlank() || !state.rating.isNullOrBlank()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (facts.isNotBlank()) {
+                    MiraText(
+                        text = facts,
+                        style = MiraTypeTokens.Caption.forScriptDirection(facts),
+                        color = MiraToken.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+                state.rating?.takeIf { it.isNotBlank() }?.let { rating ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .border(1.dp, MiraToken.borderSubtle, RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        MiraText(
+                            text = rating,
+                            style = MiraTypeTokens.Caption,
+                            color = MiraToken.textSecondary,
+                        )
+                    }
+                }
+            }
+        }
+
+        MiraPillButton(
+            text = state.primaryLabel,
+            onClick = handlers.onPlay,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        // The plot. A page that sent none says so in one line instead of leaving a gap that reads
+        // as a page which failed to draw.
+        val plot = state.plot?.takeIf { it.isNotBlank() }
+        if (plot != null) {
+            Synopsis(
+                plot = plot,
+                moreLabel = state.showMoreLabel,
+                lessLabel = state.showLessLabel,
+            )
+        } else if (state.noSynopsisLabel.isNotBlank()) {
+            MiraText(
+                text = state.noSynopsisLabel,
+                style = MiraTypeTokens.Body.forScriptDirection(state.noSynopsisLabel),
+                color = MiraToken.textSecondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // The genre line, from the page's own tags. Without tags the line is not drawn.
+        if (state.genres.isNotEmpty()) {
+            val line = state.genres.joinToString(" · ")
+            MiraText(
+                text = if (state.genreLabel.isBlank()) line else "${state.genreLabel} $line",
+                style = MiraTypeTokens.Caption.forScriptDirection(line),
+                color = MiraToken.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Two actions, the pair the reference has. A third that opened nothing would be the dead
+        // control this app has already been told not to ship.
+        val actions = state.secondary.take(2)
+        if (actions.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                actions.forEach { action ->
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = action.onClick)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(modifier = Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(action.icon),
+                                contentDescription = action.label,
+                                tint = MiraToken.textPrimary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        MiraText(
+                            text = action.label,
+                            style = MiraTypeTokens.Tab.atReadingEdge(action.label),
+                            color = MiraToken.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
