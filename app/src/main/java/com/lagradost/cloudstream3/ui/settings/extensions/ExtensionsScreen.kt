@@ -138,8 +138,6 @@ import com.mira.shared.state.SearchableData
 import com.mira.shared.state.SortByName
 import com.mira.shared.theme.CloudStreamPreviewTheme
 import com.mira.shared.viewmodels.AddRepositoryDialog
-import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
-import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.mira.MiraExtensions
 import com.mira.shared.viewmodels.DerivedRepositoryState
 import com.mira.shared.viewmodels.ExtensionsAction
@@ -265,7 +263,7 @@ object ExtensionsScreen : Screen {
         // Phones get the MIRA screen: one list of repositories, one switch each.
         if (isLayout(PHONE)) {
             MiraExtensions(
-                repositories = state.repositories.sorted,
+                repositories = state.repositories.data.values.sortedBy { it.sortingOrder },
                 onAdd = {
                     viewModel.onAction(
                         ExtensionsAction.SetRepositoryDialog(AddRepositoryDialog())
