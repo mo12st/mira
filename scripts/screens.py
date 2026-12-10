@@ -52,6 +52,8 @@ def parse(raw):
             "text": attr("text"),
             "desc": attr("content-desc"),
             "clickable": attr("clickable") == "true",
+            "checkable": attr("checkable") == "true",
+            "checked": attr("checked") == "true",
             "cx": (int(b.group(1)) + int(b.group(3))) // 2,
             "cy": (int(b.group(2)) + int(b.group(4))) // 2,
         })
@@ -223,6 +225,81 @@ def finish_setup():
         shot("setup")
 
 
+def checkables(nodes):
+    """The switches on the Extensions screen: Compose exposes them as checkable nodes."""
+    return [n for n in nodes if n.get("checkable") and n["clickable"]]
+
+
+def loaded_plugins():
+    out = adb("shell", "logcat", "-d").stdout or ""
+    return [line for line in out.splitlines() if "Loading plugin:" in line]
+
+
+def disabled_repos():
+    whole = sandbox("cat", SETUP_FILE)
+    m = re.search(r'name="MIRA_DISABLED_REPOS">([^<]*)', whole)
+    return m.group(1) if m else "(no key)"
+
+
+def switch_test():
+    """Turn one repository off, restart, and show what that actually did.
+
+    The claim under test is not that the switch moves. It is that a repository the user turned
+    off stops contributing providers: its plugins are not loaded, so its sites are not in the app
+    at all. The proof is the plugin loader's own log plus the switch still being off after a
+    restart, on one install.
+    """
+    if not ensure_app() or not back_to_bar():
+        return
+    if not press("أنت", below=560):
+        SAID.append("switch test: no You tab")
+        return
+    if not climb_to("الإعدادات") or not press("الإعدادات"):
+        SAID.append("switch test: never reached Settings, says %s" % said(dump()))
+        return
+    if not scroll_to("الإضافات") or not press("الإضافات"):
+        SAID.append("switch test: no Extensions row, says %s" % said(dump()))
+        return
+    time.sleep(3)
+
+    before_loaded = len(loaded_plugins())
+    SAID.append("switch test: plugins loaded before the toggle: %d" % before_loaded)
+    SAID.append("switch test: disabled repos before: %s" % disabled_repos())
+
+    nodes = dump()
+    switches = checkables(nodes)
+    if not switches:
+        SAID.append("switch test: no switch on the Extensions screen, says %s" % said(nodes))
+        return
+    row = switches[0]
+    names = [bare(n["text"]) for n in nodes
+             if n["text"].strip() and abs(n["cy"] - row["cy"]) < 70]
+    SAID.append("switch test: turning off the row for %s" % (names[:2] or ["?"]))
+    tap(row["cx"], row["cy"])
+    time.sleep(3)
+    shot("switch-off")
+    SAID.append("switch test: disabled repos after the toggle: %s" % disabled_repos())
+
+    adb("shell", "am", "force-stop", "com.mira.app")
+    time.sleep(3)
+    adb("shell", "monkey", "-p", "com.mira.app", "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(18)
+    shot("switch-restart-home")
+    nodes = dump()
+    SAID.append("switch test: after the restart the app shows %s" % said(nodes)[:8])
+    after_loaded = len(loaded_plugins())
+    SAID.append("switch test: plugins loaded after the restart: %d" % after_loaded)
+    SAID.append("switch test: disabled repos after the restart: %s" % disabled_repos())
+
+    if press("أنت", below=560) and climb_to("الإعدادات") and press("الإعدادات") \
+            and scroll_to("الإضافات") and press("الإضافات"):
+        time.sleep(3)
+        shot("switch-off-persisted")
+        nodes = dump()
+        still = [n for n in checkables(nodes) if not n.get("checked")]
+        SAID.append("switch test: switches still off after the restart: %d" % len(still))
+
+
 def setup_survives_restart():
     """Does a finished setup survive a force-stop and relaunch, on one install?
 
@@ -302,7 +379,8 @@ def run():
                     SAID.append("sync: no sync row on the settings screen, says %s" % said(dump()))
         else:
             SAID.append("settings: never reached the You root, says %s" % said(dump()))
-    # Last, because it deliberately kills the session the frames above needed.
+    # Last, because these deliberately kill the session the frames above needed.
+    switch_test()
     setup_survives_restart()
 
 
