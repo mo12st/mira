@@ -363,11 +363,17 @@ def save_a_title_and_open_library():
                 break
         elif not open_first_card():
             break
-        for _ in range(3):
+        for _ in range(5):
             nodes = dump()
+            texts = [bare(n["text"]).strip() for n in nodes]
             save = find(nodes, "قائمتي", "my list", "أضف")
-            if save is not None:
+            # The control is on screen before the page has its title; tapping then saves nothing,
+            # which is what the last run did (the library still read "nothing saved yet").
+            titled = any(len(t) > 8 and t != "مفيش صورة" and "·" not in t and t not in
+                         ("Retry connection", "Open In Browser") for t in texts)
+            if save is not None and titled:
                 break
+            save = None
             covered = ("WebView" in ui_xml()
                        or any(w in bare(n["text"]) for n in nodes
                               for w in ("Retry connection", "Open In Browser", "إعادة")))
