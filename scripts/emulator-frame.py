@@ -190,6 +190,36 @@ def main():
         shot("probe")
         return
 
+    if MODE == "probe2":
+        # The refused list proves the filter runs (AllOtt is on it), yet the advert still appeared, so
+        # the plugin that posts it is one that got installed. Ask the device which installed file
+        # carries the vendor's markers, instead of pulling two hundred files to find it.
+        time.sleep(15)
+        report = []
+        for label, cmd in (
+            ("count", "find files -name *.cs3 | wc -l"),
+            ("allforu", "grep -rl allforu files | head -30"),
+            ("announcer", "grep -rl Announcer files | head -30"),
+            ("goal", "grep -rl goal.pages.dev files | head -30"),
+            ("discord", "grep -rl Join\ Discord files | head -30"),
+        ):
+            out = adb("shell", "run-as", APP, "sh", "-c", cmd)
+            report.append("== " + label + " ($ " + cmd + ")\n" +
+                          ((out.stdout or "") + (out.stderr or "")))
+        (OUT / "probe2-report.txt").write_text("\n".join(report))
+        hits = []
+        for line in (OUT / "probe2-report.txt").read_text().splitlines():
+            if line.startswith("files/") and line.endswith(".cs3"):
+                hits.append(line)
+        for index, jar in enumerate(hits[:6]):
+            blob = subprocess.run(["adb", "exec-out", "run-as", APP, "cat", jar],
+                                  capture_output=True).stdout
+            name = re.sub(r"[^A-Za-z0-9_.-]", "_", jar.split("/")[-1])
+            (OUT / ("hit-%02d-%s" % (index, name))).write_bytes(blob)
+            print("pulled", jar, len(blob), "bytes")
+        shot("probe2")
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
