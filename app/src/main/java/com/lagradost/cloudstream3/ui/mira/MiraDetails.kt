@@ -31,8 +31,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -174,9 +176,16 @@ fun MiraDetailsScreen(
  * The artwork and the way back, nothing else. The title does not sit on the art: over a bright
  * backdrop it fought the poster, so the art ends and the words begin on the page itself.
  */
-/** A line reads from its own script's edge: Arabic from the right, Latin from the left. */
-private fun scriptAlign(text: String): TextAlign =
-    if (text.hasArabicScript()) TextAlign.Right else TextAlign.Left
+/**
+ * A paragraph reads in its own script's direction and from its own edge, whatever the screen's
+ * direction is. Latin copy set as an RTL paragraph breaks its lines from the wrong side.
+ */
+private fun TextStyle.forScriptDirection(text: String): TextStyle =
+    if (text.hasArabicScript()) {
+        copy(textDirection = TextDirection.Rtl, textAlign = TextAlign.Right)
+    } else {
+        copy(textDirection = TextDirection.Ltr, textAlign = TextAlign.Left)
+    }
 
 /**
  * The hero and the title block as one piece, the way the concept page has it: backdrop at the
@@ -271,10 +280,9 @@ private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
                         fontSize = 19.sp,
                         lineHeight = 24.sp,
                         fontWeight = FontWeight.Bold,
-                    ),
+                    ).forScriptDirection(state.title),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = scriptAlign(state.title),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // Kind and year are one line, not two: they are the same kind of fact.
@@ -285,11 +293,10 @@ private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
                 if (metaLine.isNotBlank()) {
                     MiraText(
                         text = metaLine,
-                        style = MiraTypeTokens.Caption,
+                        style = MiraTypeTokens.Caption.forScriptDirection(metaLine),
                         color = MiraToken.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = scriptAlign(metaLine),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -326,7 +333,7 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
                 state.secondary.forEach { action ->
                     Column(
                         modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.Start
                     ) {
                         Box(
                             modifier = Modifier
@@ -346,11 +353,10 @@ private fun DetailsActions(state: MiraDetailsState, handlers: MiraDetailsHandler
                         Spacer(Modifier.height(MiraScale.s1))
                         MiraText(
                             text = action.label,
-                            style = MiraTypeTokens.Tab,
+                            style = MiraTypeTokens.Tab.forScriptDirection(action.label),
                             color = MiraToken.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            textAlign = scriptAlign(action.label),
                         )
                     }
                 }
@@ -370,9 +376,8 @@ private fun Synopsis(plot: String) {
     ) {
         MiraText(
             text = plot,
-            style = MiraTypeTokens.Body,
+            style = MiraTypeTokens.Body.forScriptDirection(plot),
             color = MiraToken.textSecondary,
-            textAlign = scriptAlign(plot),
             modifier = Modifier.fillMaxWidth(),
         )
     }
