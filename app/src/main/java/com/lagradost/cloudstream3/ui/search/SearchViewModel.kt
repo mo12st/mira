@@ -20,7 +20,10 @@ import com.lagradost.cloudstream3.ui.home.HomeViewModel
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.DataStoreHelper.currentAccount
 import com.lagradost.cloudstream3.utils.ProviderHealth
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -41,6 +44,13 @@ private const val SEARCH_PROVIDER_TIMEOUT_MS = 12_000L
 private const val TIMEOUT_SLACK_MS = 250L
 
 class SearchViewModel : ViewModel() {
+
+    /**
+     * Where a single provider's search runs. Not a child of the search job, so a call that blocks
+     * cannot hold the screen open past its window: the wait ends on time and the abandoned call
+     * finishes on its own thread with nothing waiting on it.
+     */
+    private val providerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _searchResponse: MutableLiveData<Resource<ExpandableSearchList>> =
         MutableLiveData()
     val searchResponse: LiveData<Resource<ExpandableSearchList>> get() = _searchResponse
@@ -372,9 +382,18 @@ class SearchViewModel : ViewModel() {
                     // timeout ran out. Each one now gets a fixed window and is reported if it misses it.
                     val startedAt = System.currentTimeMillis()
                     val search = try {
-                        withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
+                        // The window has to be the caller's. A provider that blocks ignores
+                        // cancellation, and one dead source held a search open for 18.4 s against
+                        // this 12 s window. The call runs on its own scope, so the wait ends on
+                        // time and the abandoned call finishes where nothing is waiting for it.
+                        val work = providerScope.async {
                             if (isQuickSearch) a.quickSearch(cleanQuery) else a.search(cleanQuery, 1)
-                        }.also { result ->
+                        }
+                        val answered = withTimeoutOrNull(SEARCH_PROVIDER_TIMEOUT_MS) {
+                            work.await()
+                        }
+                        if (answered == null) work.cancel()
+                        answered.also { result ->
                             val took = System.currentTimeMillis() - startedAt
                             // A null here is two different events: the provider ran out of its
                             // window, or it answered with nothing. The elapsed time is what tells
