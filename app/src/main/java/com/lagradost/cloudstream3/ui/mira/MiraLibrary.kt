@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -357,8 +358,12 @@ private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
     ) {
         labels.forEach { (which, label) ->
             val active = which == tab
+            // Intrinsic width, so the underline is exactly as wide as its own label. With
+            // fillMaxWidth inside a Row each tab asked for the row's full width, which squeezed
+            // the row to a sliver, wrapped the labels and pushed the shelf off the screen.
             Column(
                 modifier = Modifier
+                    .width(IntrinsicSize.Max)
                     .clip(RoundedCornerShape(4.dp))
                     .clickable { onSelect(which) },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -374,7 +379,7 @@ private fun TabRow(tab: LibraryTab, onSelect: (LibraryTab) -> Unit) {
                     modifier = Modifier
                         .height(2.dp)
                         .fillMaxWidth()
-                        .background(if (active) MiraColors.Red else Color.Transparent)
+                        .background(if (active) MiraToken.interactivePrimary else Color.Transparent)
                 )
             }
         }
