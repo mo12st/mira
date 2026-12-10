@@ -205,17 +205,34 @@ def main():
             # Open a title from Home, where the page always has cards, so the details screen gets
             # frames: a search for a word some sources do not carry can land on an empty page.
             opened = None
+            cast_seen = False
             nodes = dump()
             # The biggest clickable thing on the page that is not the tab bar is a poster card.
             cards = [n for n in nodes
                      if n.get("clickable") and n.get("area", 0) > 8000
                      and height * 0.20 < n["cy"] < height * 0.88]
-            if cards:
-                opened = max(cards, key=lambda n: n["area"])
-            if opened is not None:
-                print("opening a card at", opened["cx"], opened["cy"], "area", opened["area"])
-                tap(opened["cx"], opened["cy"])
+            cards = sorted(cards, key=lambda n: n["area"], reverse=True)[:4]
+            # A source that carries no cast draws no row at all, so a page without the label is
+            # not a page the row can be proved on: open the next card instead of framing a page
+            # that never had the row.
+            for card in cards:
+                print("opening a card at", card["cx"], card["cy"], "area", card["area"])
+                tap(card["cx"], card["cy"])
                 time.sleep(9)
+                if find(dump(), "طاقم العمل", "Cast") is not None:
+                    opened, cast_seen = card, True
+                    break
+                print("no cast row on that page, trying the next card")
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(4)
+            if opened is None and cards:
+                # Nothing reachable carries cast. Frame the details page anyway and say in the
+                # log that the row was not proved, instead of leaving it ambiguous.
+                tap(cards[0]["cx"], cards[0]["cy"])
+                time.sleep(9)
+                opened = cards[0]
+            print("cast row on the page that gets framed:", cast_seen)
+            if opened is not None:
                 shot("details")
                 for index in range(2):
                     adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.80)),
@@ -230,15 +247,36 @@ def main():
                 else:
                     print("no show-more control on the details page")
                 # The same page with the network cut, so the error state is the app's own answer
-                # to a real failure instead of a drawn mock.
+                # to a real failure instead of a drawn mock. The last walk pressed Back from a
+                # page it had already scrolled and photographed the launcher: the app was not in
+                # front any more, so the tap went to the home screen. Bring the app forward by
+                # name and pick the card from the page it is actually showing.
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(3)
                 adb("shell", "svc", "wifi", "disable")
                 adb("shell", "svc", "data", "disable")
                 time.sleep(2)
-                tap(opened["cx"], opened["cy"])
-                time.sleep(10)
+                adb("shell", "am", "start", "-W", "-n",
+                    "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
+                time.sleep(8)
+                offline = dump()
+                target = None
+                cands = [n for n in offline
+                         if n.get("clickable") and n.get("area", 0) > 8000
+                         and height * 0.20 < n["cy"] < height * 0.88]
+                if cands:
+                    target = max(cands, key=lambda n: n["area"])
+                if target is None:
+                    print("no card on the page with the network off: no error frame")
+                else:
+                    tap(target["cx"], target["cy"])
+                    time.sleep(12)
                 shot("details-error")
+                # Name what the frame holds, so an error state is never claimed from a frame of
+                # something else. Launcher icons are the giveaway the last walk ignored.
+                check = dump()
+                print("error frame is the launcher, not the app:",
+                      find(check, "Chrome", "Messages") is not None)
                 adb("shell", "svc", "wifi", "enable")
                 adb("shell", "svc", "data", "enable")
                 time.sleep(3)
