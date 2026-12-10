@@ -121,6 +121,51 @@ def main():
         adb("shell", "svc", "data", "disable")
         time.sleep(3)
 
+    if MODE == "search":
+        # Home's first shelf is games and puzzles, so a card there has no cast to show. A search for
+        # a named film lands on a title that carries it, and the search tab is one tap from Home:
+        # no Back, nothing to recover from.
+        tab = None
+        nodes = dump()
+        for label in ("بحث", "Search"):
+            tab = next((n for n in nodes
+                        if n["text"].strip() == label and n["cy"] >= height * 0.8), None)
+            if tab is not None:
+                break
+        if tab is None:
+            print("no search tab on the page")
+            shot("no-search-tab")
+            return
+        tap(tab["cx"], tab["cy"])
+        time.sleep(5)
+        field = next((n for n in dump() if n["cy"] < height * 0.35), None)
+        if field is None:
+            print("no search field on the page")
+            shot("no-search-field")
+            return
+        tap(field["cx"], field["cy"])
+        time.sleep(2)
+        subprocess.run(["adb", "shell", "input", "text", "avatar"], capture_output=True)
+        time.sleep(2)
+        subprocess.run(["adb", "shell", "input", "keyevent", "66"], capture_output=True)
+        time.sleep(12)
+        results = [n for n in dump()
+                   if n["clickable"] and n["area"] > 8000
+                   and height * 0.15 < n["cy"] < height * 0.88]
+        if not results:
+            print("no result to open")
+            shot("no-result")
+            return
+        first = min(results, key=lambda n: n["cy"])
+        print("opening the first result at", first["cx"], first["cy"], "area", first["area"])
+        tap(first["cx"], first["cy"])
+        time.sleep(12)
+        page = dump()
+        print("cast row present:", find(page, CAST_LABEL) is not None)
+        shot("cast-search")
+        print("focus at the end:", focus())
+        return
+
     nodes = dump()
     cards = [n for n in nodes
              if n["clickable"] and n["area"] > 8000
