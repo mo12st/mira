@@ -153,6 +153,16 @@ def main():
             categories = ("أفلام", "مسلسلات", "أنمي", "بث مباشر")
             chip = next((n for n in nodes if n["text"].strip() in categories), None)
             if chip is None:
+                # The chip row sits under the hero, so it can start below the fold.
+                for _ in range(3):
+                    adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.75)),
+                        str(width // 2), str(int(height * 0.40)), "300")
+                    time.sleep(2)
+                    nodes = dump()
+                    chip = next((n for n in nodes if n["text"].strip() in categories), None)
+                    if chip is not None:
+                        break
+            if chip is None:
                 for key in sorted(rows):
                     group = rows[key]
                     if len(group) >= 3:
@@ -171,6 +181,13 @@ def main():
                     time.sleep(3)
             else:
                 print("no chip row found on home")
+            # The shelves are below the hero, and a page of rails is exactly what the frames have
+            # never shown. Scroll and photograph what the rows actually look like.
+            for index in range(2):
+                adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.80)),
+                    str(width // 2), str(int(height * 0.25)), "400")
+                time.sleep(3)
+                shot("home-shelves-" + str(index + 1))
         if tab == "search":
             # A query, so the walk photographs results and not only the empty screen.
             nodes = dump()
