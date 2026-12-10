@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
+import java.io.File
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -706,6 +707,63 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     /** How long the other sources get to join the page before it is shown without them. */
     private val OtherSourcesBudgetMs = 6_000L
 
+    /**
+     * PROBE, not shipped. One line per source as it answers, appended as it goes so a cancelled
+     * pass still leaves what it got, plus one line for what the UI pass actually landed. Read
+     * back by the walk from the app's external files dir.
+     */
+    private fun probeLine(line: String) {
+        runCatching {
+            val dir = context?.getExternalFilesDir(null) ?: return
+            File(dir, "home-probe.jsonl").appendText(line + "\n")
+        }
+    }
+
+    private fun probeJson(text: String?): String =
+        "\"" + (text ?: "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+    /**
+     * PROBE: asks every installed source for its front page, one at a time, with a per-source
+     * timeout, and writes down what came back. Nothing here is on the screen's path, so the page
+     * behaves exactly as it does without the probe.
+     */
+    private suspend fun probeSurvey() = withContext(Dispatchers.IO) {
+        val all = apis.filter { it.supportedTypes.isNotEmpty() }
+        probeLine("{\"survey\":{\"apis\":" + all.size + "}}")
+        all.forEach { api ->
+            val startedAt = System.currentTimeMillis()
+            val page = runCatching {
+                withTimeoutOrNull(20_000L) { APIRepository(api).getMainPage(1) }
+            }.getOrNull()
+            val took = System.currentTimeMillis() - startedAt
+            val lists = (page as? Resource.Success)?.value.orEmpty().filterNotNull()
+            val line = StringBuilder()
+            line.append("{\"api\":").append(probeJson(api.name))
+            line.append(",\"ms\":").append(took)
+            line.append(",\"ok\":").append(page is Resource.Success)
+            line.append(",\"types\":[")
+            line.append(api.supportedTypes.joinToString(",") { probeJson(it.toString()) })
+            line.append("],\"lists\":[")
+            lists.forEachIndexed { index, home ->
+                if (index > 0) line.append(',')
+                val items = home.items.orEmpty().flatMap { it.list }
+                val types = items.groupingBy { it.type?.toString() ?: "null" }
+                    .eachCount().entries.joinToString(",") {
+                        probeJson(it.key) + ":" + it.value
+                    }
+                line.append("{\"name\":").append(probeJson(home.name))
+                line.append(",\"n\":").append(items.size)
+                line.append(",\"types\":{").append(types).append("}")
+                line.append(",\"samples\":[")
+                line.append(items.take(3).joinToString(",") { probeJson(it.name) })
+                line.append("]}")
+            }
+            line.append("]}")
+            probeLine(line.toString())
+        }
+        probeLine("{\"surveyDone\":true}")
+    }
+
     private suspend fun otherSourceSections(current: String?): List<HomeSection> =
         withContext(Dispatchers.IO) {
             val others = apis
@@ -809,6 +867,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
     }
 
     private fun publishMiraHome(sections: List<HomeSection>, screenState: HomeScreenState) {
+        run {
+            val titles = sections.flatMap { section -> section.items.map { it.name.trim().lowercase() } }
+            val line = StringBuilder()
+            line.append("{\"publish\":{\"sections\":").append(sections.size)
+            line.append(",\"items\":").append(titles.size)
+            line.append(",\"distinctTitles\":").append(titles.distinct().size)
+            line.append(",\"names\":[")
+            line.append(sections.joinToString(",") { probeJson(it.name) })
+            line.append("]}}")
+            probeLine(line.toString())
+        }
         miraSections = sections
         miraLookup.clear()
         fun keyOf(src: SearchResponse) = src.url + "|" + src.apiName
@@ -1314,12 +1383,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                             // late result from an old load unable to paint over a newer page.
                             val loadId = ++homeLoadId
                             homeExtrasJob?.cancel()
+                            // PROBE, not shipped: the survey runs beside the page, not on it.
+                            viewLifecycleOwner.lifecycleScope.launch { probeSurvey() }
                             homeExtrasJob = viewLifecycleOwner.lifecycleScope.launch {
                                 // The other sources join it, but a provider that will not answer
                                 // costs its own rows and nothing else.
                                 val extras = withTimeoutOrNull(OtherSourcesBudgetMs) {
                                     otherSourceSections(selectedSource)
                                 } ?: emptyList()
+                                probeLine(
+                                    "{\"ui\":{\"selected\":" + probeJson(selectedSource) +
+                                        ",\"extras\":" + extras.size +
+                                        ",\"names\":[" +
+                                        extras.joinToString(",") { probeJson(it.name) } + "]}}"
+                                )
                                 if (extras.isEmpty()) return@launch
                                 // Merging and deduping hundreds of rows is real work; it does
                                 // not belong on the frame thread.
