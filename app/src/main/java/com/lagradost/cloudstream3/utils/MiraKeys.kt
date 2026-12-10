@@ -19,15 +19,14 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
  * workflow's secret, which published that person's key in every APK of a public repository, so the
  * default is gone and the device is the only path.
  *
- * With no key, [source] answers None and the search screen offers the Keys page once instead of
- * returning nothing without saying why.
+ * With no key, [tmdbSource] answers None. Nothing asks for one: the Keys page is where a key is
+ * entered, and a person reaches it from Settings when they want the titles and posters it adds.
  */
 object MiraKeys {
     /** Where the key in use came from, so the settings screen can say it honestly. */
     enum class Source { User, None }
 
     private const val TMDB_STORE_KEY = "mira_key_tmdb"
-    private const val TMDB_OFFERED_KEY = "mira_key_tmdb_offered"
 
     private fun stored(): String =
         (getKey<String>(TMDB_STORE_KEY) ?: "").trim()
@@ -36,26 +35,6 @@ object MiraKeys {
     fun tmdb(): String = stored()
 
     fun tmdbSource(): Source = if (stored().isNotEmpty()) Source.User else Source.None
-
-    @Volatile
-    private var keysPageRequested = false
-
-    /** Asks the settings screen to open on the Keys page, for the offer's "Open Keys". */
-    fun requestKeysPage() {
-        keysPageRequested = true
-    }
-
-    /** Read once by the settings screen, so the request does not survive the visit. */
-    fun consumeKeysPageRequest(): Boolean {
-        val asked = keysPageRequested
-        keysPageRequested = false
-        return asked
-    }
-
-    /** True until the search screen has offered the Keys page once. One offer, not a nag. */
-    fun tmdbOfferPending(): Boolean = !(getKey<Boolean>(TMDB_OFFERED_KEY) ?: false)
-
-    fun markTmdbOffered() = setKey(TMDB_OFFERED_KEY, true)
 
     /** Saves the key typed on this device. An empty value clears it. */
     fun setTmdb(value: String?) {

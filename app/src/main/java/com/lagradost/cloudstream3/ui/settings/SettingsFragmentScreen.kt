@@ -84,6 +84,7 @@ import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.ui.mira.MiraPrefGroup
 import com.lagradost.cloudstream3.ui.mira.MiraPrefRow
+import com.lagradost.cloudstream3.ui.mira.MiraCreditsPage
 import com.lagradost.cloudstream3.ui.mira.MiraKeysPage
 import com.lagradost.cloudstream3.utils.MiraKeys
 import com.lagradost.cloudstream3.ui.mira.MiraSettingsPage
@@ -473,9 +474,9 @@ object SettingsFragmentScreen : Screen {
             DataStoreHelper.getCurrentAccount() ?: DataStoreHelper.getDefaultAccount(context)
         }
         var showSync by remember { mutableStateOf(false) }
-        // A request from the search screen's offer opens this screen on the Keys page itself,
-        // which is local state here and not a destination of its own.
-        var showKeys by remember { mutableStateOf(MiraKeys.consumeKeysPageRequest()) }
+        // The Keys and Credits pages are local state here, not destinations of their own.
+        var showKeys by remember { mutableStateOf(false) }
+        var showCredits by remember { mutableStateOf(false) }
         // The account has a stored name, and the one the app creates for a new install is the
         // English word "Default". A person should read their account, not a variable.
         val accountLabel = remember(account.name) {
@@ -540,6 +541,11 @@ object SettingsFragmentScreen : Screen {
                             label = stringResource(R.string.settings_group_about),
                             value = stringResource(R.string.settings_group_about_desc),
                         ),
+                        MiraPrefRow(
+                            id = "credits",
+                            label = stringResource(R.string.settings_group_credits),
+                            value = stringResource(R.string.settings_group_credits_desc),
+                        ),
                     ),
                 ),
                 MiraPrefGroup(
@@ -560,6 +566,12 @@ object SettingsFragmentScreen : Screen {
         if (showKeys) {
             BackHandler { showKeys = false }
             MiraKeysPage(onBack = { showKeys = false })
+            return
+        }
+
+        if (showCredits) {
+            BackHandler { showCredits = false }
+            MiraCreditsPage(onBack = { showCredits = false })
             return
         }
 
@@ -590,6 +602,7 @@ object SettingsFragmentScreen : Screen {
                     "keys" -> showKeys = true
                     "updates" -> activity?.checkForMiraUpdateNow()
                     "about" -> CloudStreamApp.openBrowser("https://github.com/mo12st/mira")
+                    "credits" -> showCredits = true
                 }
             },
             onProfile = {

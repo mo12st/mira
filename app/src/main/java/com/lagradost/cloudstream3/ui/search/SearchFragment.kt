@@ -27,7 +27,6 @@ import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.AnimeSearchResponse
@@ -67,7 +66,6 @@ import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
-import androidx.navigation.findNavController
 import com.lagradost.cloudstream3.utils.MiraKeys
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterSearchResultByFilmQuality
@@ -90,13 +88,11 @@ import com.lagradost.cloudstream3.utils.UIHelper.getSpanCount
 import com.lagradost.cloudstream3.utils.UIHelper.hideKeyboard
 import java.util.Locale
 import java.util.concurrent.locks.ReentrantLock
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.mira.MiraDiscover
 import com.lagradost.cloudstream3.ui.mira.MiraDiscoverActions
 import com.lagradost.cloudstream3.ui.mira.MiraDiscoverState
 import com.lagradost.cloudstream3.ui.mira.MiraSearchSection
-import com.lagradost.cloudstream3.ui.mira.MiraToken
 
 class SearchFragment : BaseFragment<FragmentSearchBinding>(
     BaseFragment.BindingCreator.Bind(FragmentSearchBinding::bind)
@@ -404,40 +400,6 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(
         observe(searchViewModel.currentHistory) { discoverState.history = it }
         observe(searchViewModel.searchSuggestions) { suggestions ->
             discoverState.suggestions = suggestions
-            // Without a key the suggestion list is empty every time, which looks like the app
-            // having nothing to say. Say why once, and give the way to fix it: the Keys page.
-            if (suggestions.isEmpty() &&
-                MiraKeys.tmdbSource() == MiraKeys.Source.None &&
-                MiraKeys.tmdbOfferPending() &&
-                isAdded && !isStateSaved
-            ) {
-                runCatching {
-                    val dialog = MaterialAlertDialogBuilder(requireContext())
-                        .setMessage(R.string.keys_offer_body)
-                        .setPositiveButton(R.string.keys_offer_open) { _, _ ->
-                            runCatching {
-                                MiraKeys.requestKeysPage()
-                                requireView().findNavController().navigate(R.id.navigation_settings)
-                            }
-                        }
-                        .setNegativeButton(R.string.keys_offer_later, null)
-                        .create()
-                    // A setup step is not a failure. Material tints both buttons with the theme's
-                    // accent, which painted "open" and "not now" the same alarm colour; the offer
-                    // takes the app's own text colours instead, the action first and the dismissal
-                    // quieter.
-                    dialog.setOnShowListener {
-                        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
-                            ?.setTextColor(MiraToken.textPrimary.toArgb())
-                        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)
-                            ?.setTextColor(MiraToken.textSecondary.toArgb())
-                    }
-                    dialog.show()
-                    // Only once it is on screen: a dialog that failed to show must not use up the
-                    // one offer the person gets.
-                    MiraKeys.markTmdbOffered()
-                }
-            }
         }
         observe(searchViewModel.failedProviders) { discoverState.failedProviders = it }
 

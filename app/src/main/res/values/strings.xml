@@ -1078,16 +1078,22 @@
     <string name="keys_back">Back</string>
     <string name="keys_intro">The app needs a few keys of its own. They stay on this device.</string>
     <string name="keys_tmdb_label">TMDB</string>
-    <string name="keys_tmdb_help">Used for titles, posters and the search suggestions.</string>
+    <string name="keys_tmdb_help">Used for titles and posters.</string>
     <string name="keys_tmdb_placeholder">Paste the key here</string>
     <string name="keys_state_user">Saved on this device</string>
     <string name="keys_state_none">Not set</string>
-    <string name="keys_offer_body">Search suggestions need a TMDB key. Add your own on the Keys screen and they start working.</string>
-    <string name="keys_offer_open">Open Keys</string>
-    <string name="keys_offer_later">Not now</string>
     <string name="keys_save">Save</string>
     <string name="keys_replace">Replace</string>
     <string name="keys_clear">Clear</string>
+    <string name="settings_group_credits">Credits</string>
+    <string name="settings_group_credits_desc">Who the film and TV data comes from</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_back">Back</string>
+    <string name="credits_tmdb_heading">Film and TV data</string>
+    <string name="credits_tmdb_notice" translatable="false">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="credits_app_heading">The app</string>
+    <string name="credits_cloudstream">MIRA is built on CloudStream 3, released under the GNU GPL v3.</string>
+    <string name="keys_tmdb_get">Get a key from themoviedb.org</string>
     <string name="settings_group_keys">Keys</string>
     <string name="settings_group_keys_desc">TMDB and other keys</string>
     <string name="mira_extensions_note">Sites come from the repositories you add. Add only the ones you trust.</string>

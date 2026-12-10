@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mira.app.R
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.utils.MiraKeys
 
 /**
@@ -87,6 +88,15 @@ fun MiraKeysPage(onBack: () -> Unit) {
                 text = stringResource(R.string.keys_tmdb_help),
                 style = MiraType.Meta,
                 color = MiraToken.textSecondary
+            )
+            // Where the key comes from, in their words and on their page: no instructions of ours
+            // in between, and nothing here asks for one unbidden.
+            MiraText(
+                text = stringResource(R.string.keys_tmdb_get),
+                style = MiraType.Meta,
+                modifier = Modifier.clickable {
+                    CloudStreamApp.openBrowser("https://www.themoviedb.org/settings/api")
+                }
             )
 
             BasicTextField(
