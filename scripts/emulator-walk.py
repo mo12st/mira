@@ -104,6 +104,25 @@ def find(nodes, *texts):
                 return n
     return None
 
+def app_in_front():
+    out = subprocess.run(["adb", "shell", "dumpsys", "window"],
+                         capture_output=True, text=True).stdout or ""
+    return re.search(r"mCurrentFocus=.*?com\.mira\.app", out) is not None
+
+def ensure_app():
+    """The walk presses Back in a few places, and a Back from Home leaves the app entirely, so
+    the next tap lands on the launcher and every frame after it is the home screen. Two walks in a
+    row framed the launcher where the details page should have been. Bring the app back by name,
+    and say so, before the next step reads the page."""
+    if app_in_front():
+        return True
+    print("the app is not in front, bringing it back")
+    subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
+                    "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
+                   capture_output=True)
+    time.sleep(8)
+    return app_in_front()
+
 def main():
     subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
                     "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
@@ -195,6 +214,7 @@ def main():
                     time.sleep(3)
             else:
                 print("no chip row found on home")
+            ensure_app()
             # The shelves are below the hero, and a page of rails is exactly what the frames have
             # never shown. Scroll and photograph what the rows actually look like.
             for index in range(2):
@@ -204,6 +224,7 @@ def main():
                 shot("home-shelves-" + str(index + 1))
             # Open a title from Home, where the page always has cards, so the details screen gets
             # frames: a search for a word some sources do not carry can land on an empty page.
+            ensure_app()
             opened = None
             cast_seen = False
             nodes = dump()
