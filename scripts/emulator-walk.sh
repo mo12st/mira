@@ -5,6 +5,10 @@ set -x
 OUT="${1:-shots}"
 mkdir -p "$OUT"
 adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
+# The buffers wrap: on a long walk the app's own first lines are pushed out before the dump at the
+# end, and a guard that logs once at launch then looks like it never logged. Keep the stream.
+adb logcat -v time > "$OUT/logcat-live.txt" 2>&1 &
+LOGCAT_PID=$!
 # The emulator comes up at a different size run to run, so every tap is computed from what it is.
 adb shell wm size > "$OUT/screen.txt" 2>&1
 SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
@@ -21,6 +25,7 @@ adb shell am start -W -n com.mira.app/com.lagradost.cloudstream3.ui.account.Acco
 sleep 12
 adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/launch.txt" || true
 adb logcat -d -t 400 > "$OUT/logcat-launch.txt" || true
+adb logcat -d -s MiraWindowGuard:V > "$OUT/guard-launch.txt" || true
 adb exec-out screencap -p > "$OUT/01-launch.png"
 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/01-focus.txt"
 adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/01-ui.xml" || true
@@ -62,3 +67,5 @@ adb logcat -b events -d -v time > "$OUT/logcat-events.txt" || true
 # The first-run install logs its own lines, and a tail of the whole buffer loses them: read the
 # tag on its own so the count and the timing survive whatever else the app logged.
 adb logcat -d -s MiraBootstrap > "$OUT/bootstrap.txt" || true
+adb logcat -d -s MiraWindowGuard:V > "$OUT/guard.txt" || true
+kill $LOGCAT_PID 2>/dev/null || true
