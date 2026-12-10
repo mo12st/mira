@@ -31,6 +31,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.annotation.OptIn
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -56,6 +58,7 @@ import com.lagradost.cloudstream3.ErrorLoadingException
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.ui.player.live.LivePreviewTimeBar
+import com.lagradost.cloudstream3.ui.mira.MiraPlaybackError
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
@@ -86,6 +89,9 @@ class PlayerView @JvmOverloads constructor(
 
     companion object {
         private const val TAG = "PlayerView"
+
+        /** Marks the one error surface this view adds, so a second error does not stack another. */
+        private const val MIRA_ERROR_VIEW_ID = 0x4D495241
     }
 
     /** All gesture, volume, brightness and key-event logic lives here. */
@@ -665,11 +671,7 @@ class PlayerView @JvmOverloads constructor(
                 showToast(message, Toast.LENGTH_SHORT)
                 callbacks?.nextMirror()
             } else {
-                showToast(
-                    context.getString(R.string.no_links_found_toast) + "\n" + message,
-                    Toast.LENGTH_LONG
-                )
-                (context as? FragmentActivity)?.popCurrentPage()
+                showMiraPlaybackError(exception, message)
             }
         }
 
@@ -725,6 +727,70 @@ class PlayerView @JvmOverloads constructor(
                 exception.message?.let { showErrorToast(it) }
                     ?: showErrorToast(exception.toString())
         }
+    }
+
+    /**
+     * The failure a person actually meets: the source answered, and what came back cannot be
+     * played. A toast over a closed player leaves them back on the details page with no reason
+     * given, so the player stays and says it, with the way to the other sources on the screen.
+     */
+    private fun showMiraPlaybackError(exception: Throwable, detail: String) {
+        Log.e(TAG, "playback failed, kind=${playbackFailureKind(exception)}, detail=$detail")
+        if (findViewById<View>(MIRA_ERROR_VIEW_ID) != null) return
+
+        val overlay = ComposeView(context).apply {
+            id = MIRA_ERROR_VIEW_ID
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MiraPlaybackError(
+                    title = context.getString(R.string.mira_player_error_title),
+                    body = context.getString(R.string.mira_player_error_body),
+                    sourcesLabel = context.getString(R.string.mira_player_error_sources),
+                    onSources = {
+                        // The details page is where this title's sources are listed.
+                        (context as? FragmentActivity)?.popCurrentPage()
+                    },
+                )
+            }
+        }
+        addView(
+            overlay,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        )
+    }
+
+    /**
+     * One word that tells a dead source from a fault in this app: a source that answers with
+     * something that is not video, versus a decoder that will not start. The next failure is then
+     * a five minute read instead of a re-run.
+     */
+    private fun playbackFailureKind(exception: Throwable): String = when (exception) {
+        is PlaybackException -> when (exception.errorCode) {
+            PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+            PlaybackException.ERROR_CODE_IO_NO_PERMISSION,
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+            PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED -> "dead_source"
+
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED -> "player_fault"
+
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+            PlaybackException.ERROR_CODE_TIMEOUT -> "network"
+
+            else -> "other"
+        }
+
+        is SocketTimeoutException -> "network"
+        else -> "other"
     }
 
     /** Resize */

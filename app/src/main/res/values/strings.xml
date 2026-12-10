@@ -902,6 +902,9 @@
     <string name="home_empty_try_source">Try another source</string>
     <string name="mira_discover_title">Discover</string>
     <string name="mira_search_title">Search</string>
+    <string name="mira_player_error_title">This source could not be opened</string>
+    <string name="mira_player_error_body">The source did not send a video. Pick another source for this title.</string>
+    <string name="mira_player_error_sources">Other sources</string>
     <string name="mira_discover_subtitle">One search for every title</string>
     <string name="mira_discover_hint">Search title</string>
     <string name="mira_discover_clear">Clear</string>

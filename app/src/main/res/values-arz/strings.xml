@@ -89,6 +89,9 @@
     <string name="mira_discover_subtitle">دوّر على أي عنوان</string>
     <string name="mira_discover_title">اكتشف</string>
     <string name="mira_search_title">بحث</string>
+    <string name="mira_player_error_title">المصدر مش شغال</string>
+    <string name="mira_player_error_body">المصدر ده مردّش فيديو. جرّب مصدر تاني من صفحة العنوان.</string>
+    <string name="mira_player_error_sources">المصادر التانية</string>
     <string name="mira_discover_titles_count">%1$d عنوان</string>
     <string name="mira_discover_voice">بحث بالصوت</string>
     <string name="mira_intro_start">ابدأ</string>
