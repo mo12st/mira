@@ -159,7 +159,7 @@ fun MiraSetupLanguage(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .background(MiraColors.Red, MiraShape.Pill)
+                    .background(MiraToken.interactivePrimary, MiraShape.Pill)
                     .clickable {
                         keyboard?.hide()
                         onNext()
@@ -170,7 +170,7 @@ fun MiraSetupLanguage(
                 MiraText(
                     text = stringResource(R.string.setup_next),
                     style = MiraType.Button,
-                    color = MiraColors.Ivory,
+                    color = MiraToken.textOnIvory,
                 )
             }
             Box(
