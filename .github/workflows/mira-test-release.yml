@@ -82,7 +82,10 @@ jobs:
         # passed on the code that shipped rather than on a separate run nobody read. The APK is the
         # release variant: same flavor, same pinned key, debuggable off, minify already off in the
         # build file, so what he installs is the real build and not a debug shell.
-        run: ./gradlew :app:testPrereleaseReleaseUnitTest :app:assemblePrereleaseRelease
+        # There is no testPrereleaseReleaseUnitTest task in this project: Gradle only generates the
+        # debug unit-test task for the prerelease flavor, so the tests run there, against the same
+        # main sources, and the artifact is the release APK.
+        run: ./gradlew :app:testPrereleaseDebugUnitTest :app:assemblePrereleaseRelease
 
       - name: Collect the APK and its checksum
         id: apk
