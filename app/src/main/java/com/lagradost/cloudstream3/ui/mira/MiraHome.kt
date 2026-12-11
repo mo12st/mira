@@ -458,55 +458,51 @@ private fun CollectionBand(band: MiraHomeBand, onOpen: () -> Unit) {
 }
 
 /** Trending is ranked: the number is the layout, not decoration. */
+/** One ranked title: the poster, with its number drawn on the art.
+ *
+ * This was a vertical list of small posters with the number and the name beside them, which reads
+ * as a settings list, not a ranking. A ranking is read across, so the numbers run along a row and
+ * each one sits on its own poster. The number is white over a short scrim at the foot of the art,
+ * so it stays legible on a bright poster without a box drawn around it.
+ */
 @Composable
-private fun RankedRow(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
-    Row(
+private fun RankedCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .width(128.dp)
+            .aspectRatio(2f / 3f)
+            .clip(RoundedCornerShape(MiraRadius.Poster))
+            .background(MiraToken.bgSurface2)
             .clickable(onClick = onClick)
-            .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
     ) {
-        MiraText(
-            text = rank.toString(),
-            style = MiraTypeTokens.Section,
-            color = MiraToken.textTertiary,
-            maxLines = 1
+        AsyncImage(
+            model = item.poster,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
         )
         Box(
             modifier = Modifier
-                .width(44.dp)
-                .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(MiraRadius.Poster))
-                .background(MiraToken.bgSurface2)
-        ) {
-            AsyncImage(
-                model = item.poster,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            MiraText(
-                text = item.title,
-                style = MiraTypeTokens.List,
-                color = MiraToken.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (item.meta != null) {
-                Spacer(Modifier.height(2.dp))
-                MiraText(
-                    text = item.meta,
-                    style = MiraTypeTokens.Caption,
-                    color = MiraToken.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .height(72.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0f to MiraToken.bgCanvas.copy(alpha = 0f),
+                        1f to MiraToken.bgCanvas.copy(alpha = 0.85f)
+                    )
                 )
-            }
-        }
+        )
+        MiraText(
+            text = rank.toString(),
+            style = MiraTypeTokens.Display,
+            color = MiraToken.textPrimary,
+            fontSize = 44.sp,
+            maxLines = 1,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = MiraScale.s2, bottom = MiraScale.s1)
+        )
     }
 }
 
@@ -620,14 +616,19 @@ fun MiraHomeScreen(
 
                 if (state.trending.isNotEmpty()) {
                     item {
-                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s2)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
                             SectionHeading(
                                 title = state.trendingLabel,
                                 seeAll = state.seeAllLabel,
                                 onSeeAll = { actions.onSeeAll(state.trendingLabel) }
                             )
-                            state.trending.forEachIndexed { index, item ->
-                                RankedRow(index + 1, item) { actions.onOpen(item) }
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                            ) {
+                                itemsIndexed(state.trending) { index, item ->
+                                    RankedCard(index + 1, item) { actions.onOpen(item) }
+                                }
                             }
                         }
                     }
