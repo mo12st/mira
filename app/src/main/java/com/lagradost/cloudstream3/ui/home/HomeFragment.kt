@@ -1020,6 +1020,29 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             retryLabel = getString(R.string.home_error_retry),
             emptyActionLabel = if (noSource) getString(R.string.home_empty_add_source) else getString(R.string.home_empty_try_source),
         )
+
+        // A listing row carries no wide image: SearchResponse has a poster and nothing else, so a
+        // backdrop only exists once a title has been loaded. Ask the source for the hero's detail
+        // once, and use its backdrop when it has one. Without this the hero can only ever be a
+        // poster, which is the difference between a streaming front page and a blurred photo.
+        val hero = miraState.value.hero
+        val heroSrc = hero?.let { miraLookup[it.id] }
+        if (hero != null && heroSrc != null && hero.backdrop.isNullOrBlank()) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val wide = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val api = getApiFromNameNull(heroSrc.apiName) ?: return@runCatching null
+                        (com.lagradost.cloudstream3.APIRepository(api).load(heroSrc.url) as? LoadResponse)
+                            ?.backgroundPosterUrl
+                    }.getOrNull()
+                }
+                if (!wide.isNullOrBlank()) {
+                    miraState.value = miraState.value.copy(
+                        hero = miraState.value.hero?.copy(backdrop = wide)
+                    )
+                }
+            }
+        }
     }
 
     private fun homeComposeActions() = HomeComposeActions(
