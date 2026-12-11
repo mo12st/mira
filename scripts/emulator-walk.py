@@ -10,8 +10,18 @@ OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 OUT.mkdir(parents=True, exist_ok=True)
 STEP = [0]
 
+def _run(args, text=True, timeout=180):
+    """adb with a deadline. A hung emulator or a frozen app used to leave a walk sitting on one
+    call for as long as the job allowed, and a job that never ends says nothing about what broke.
+    Now the call that stopped answering is named and the walk ends."""
+    try:
+        return subprocess.run(["adb", *args], capture_output=True, text=text, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("adb " + " ".join(args[:3]) + " did not answer in " + str(timeout) +
+                         "s: the emulator or the app is stuck, and this walk stops here")
+
 def adb(*args):
-    return subprocess.run(["adb", *args], capture_output=True, text=True)
+    return _run(list(args))
 
 def ui_xml():
     """The window tree as it is right now.
@@ -57,19 +67,18 @@ def dump():
     return nodes
 
 def tap(x, y):
-    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], capture_output=True)
+    _run(["shell", "input", "tap", str(x), str(y)], text=False)
 
 def shot(name):
     STEP[0] += 1
-    png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+    png = _run(["exec-out", "screencap", "-p"], text=False).stdout
     (OUT / ("%02d-%s.png" % (STEP[0], name))).write_bytes(png)
     # The dump is taken right after the frame, so the two describe the same moment. An empty
     # file means the dump failed: it is left empty on purpose instead of holding an older tree.
     (OUT / ("%02d-%s-ui.xml" % (STEP[0], name))).write_text(ui_xml())
 
 def ime_shown():
-    out = subprocess.run(["adb", "shell", "dumpsys", "input_method"],
-                         capture_output=True, text=True).stdout or ""
+    out = _run(["shell", "dumpsys", "input_method"]).stdout or ""
     return "mInputShown=true" in out
 
 
@@ -82,7 +91,7 @@ def hide_ime():
 
 
 def screen_size():
-    out = subprocess.run(["adb", "shell", "wm", "size"], capture_output=True, text=True).stdout
+    out = _run(["shell", "wm", "size"]).stdout
     m = re.search(r"(\d+)x(\d+)", out)
     return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
 
@@ -105,9 +114,8 @@ def find(nodes, *texts):
     return None
 
 def app_in_front():
-    out = subprocess.run(["adb", "shell", "dumpsys", "window"],
-                         capture_output=True, text=True).stdout or ""
-    return re.search(r"mCurrentFocus=.*?com\.mira\.app", out) is not None
+    out = _run(["shell", "dumpsys", "window"]).stdout or ""
+    return re.search(r"mCurrentFocus=.*?com\.mivo\.app", out) is not None
 
 def ensure_app():
     """The walk presses Back in a few places, and a Back from Home leaves the app entirely, so
@@ -117,16 +125,14 @@ def ensure_app():
     if app_in_front():
         return True
     print("the app is not in front, bringing it back")
-    subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
-                    "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
-                   capture_output=True)
+    adb("shell", "am", "start", "-W", "-n",
+        "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
     time.sleep(8)
     return app_in_front()
 
 def main():
-    subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
-                    "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
-                   capture_output=True)
+    adb("shell", "am", "start", "-W", "-n",
+        "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
     time.sleep(8)
     shot("launch")
     for _ in range(10):
@@ -339,11 +345,9 @@ def main():
             if field is not None:
                 tap(field["cx"], field["cy"])
                 time.sleep(2)
-                subprocess.run(["adb", "shell", "input", "text", "avatar"],
-                               capture_output=True)
+                adb("shell", "input", "text", "avatar")
                 time.sleep(2)
-                subprocess.run(["adb", "shell", "input", "keyevent", "66"],
-                               capture_output=True)
+                adb("shell", "input", "keyevent", "66")
                 time.sleep(12)
                 shot("search-results")
         # The screen's own title, so the file name says what was actually on screen.
@@ -412,7 +416,10 @@ def diagnostics():
     report = []
 
     def run(args, label=None):
-        result = subprocess.run(["adb"] + args, capture_output=True, text=True)
+        try:
+            result = subprocess.run(["adb"] + args, capture_output=True, text=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            raise SystemExit("adb " + " ".join(args[:3]) + " did not answer in 180s")
         text = (result.stdout or "") + (result.stderr or "")
         report.append("$ adb " + " ".join(args))
         report.append(text.strip())
