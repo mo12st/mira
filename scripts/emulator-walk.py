@@ -119,16 +119,28 @@ def app_in_front():
 
 def ensure_app():
     """The walk presses Back in a few places, and a Back from Home leaves the app entirely, so
-    the next tap lands on the launcher and every frame after it is the home screen. Two walks in a
-    row framed the launcher where the details page should have been. Bring the app back by name,
-    and say so, before the next step reads the page."""
+    the next tap lands on the launcher and every frame after it is the home screen. Bring the app
+    back before the next step reads the page, and check that it actually came back: one run asked
+    once, waited eight seconds, gave up silently and framed the launcher for the rest of the walk.
+    Two ways in, the activity by name and then the launcher intent, and a poll between them."""
     if app_in_front():
         return True
     print("the app is not in front, bringing it back")
-    adb("shell", "am", "start", "-W", "-n",
-        "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
-    time.sleep(8)
-    return app_in_front()
+    for attempt in range(3):
+        adb("shell", "am", "start", "-W", "-n",
+            "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
+        for _ in range(6):
+            time.sleep(2)
+            if app_in_front():
+                return True
+        adb("shell", "monkey", "-p", "com.mivo.app", "-c",
+            "android.intent.category.LAUNCHER", "1")
+        for _ in range(6):
+            time.sleep(2)
+            if app_in_front():
+                return True
+        print("attempt", attempt + 1, "did not bring the app back")
+    return False
 
 
 def open_search_field(height):
@@ -391,6 +403,9 @@ def main():
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(3)
         if tab == "search":
+            if not ensure_app():
+                print("search: the app could not be brought to the front, skipping this step")
+                continue
             # A query, so the walk photographs results and not only the empty screen.
             field = open_search_field(height)
             if field is not None:
