@@ -837,23 +837,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         fun itemOf(src: SearchResponse): MiraHomeItem {
             val key = keyOf(src)
             miraLookup[key] = src
-            // A year in brackets is metadata, not part of the name: it moves to the line under
-            // the title instead of sitting inside it. Only a trailing bracketed year is taken, so
-            // a title that legitimately contains a year keeps it.
-            val yearMatch = Regex("\\(\\s*(\\d{4})\\s*\\)\\s*$").find(src.name)
+            // The provider's listing name is a file name, not a title: the year, the episode marker
+            // and the release tag all come out, and the year moves to the meta line.
+            val (cleaned, year) = com.lagradost.cloudstream3.ui.mira.MiraTitleClean.clean(src.name)
             // A Latin title the provider wrote entirely in lower case is a casing choice, not a
             // name: "avatar" on a card next to "Avatar: Fire and Ash" on the hero is one screen
             // disagreeing with itself about the same film. A title that has any capital is left
             // exactly as the provider wrote it, and Arabic titles are never touched.
-            val casing = if (yearMatch != null) {
-                src.name.substring(0, yearMatch.range.first).trim()
+            val shownName = if (cleaned.any { it.isUpperCase() } || cleaned.any { it in '\u0600'..'\u06FF' }) {
+                cleaned
             } else {
-                src.name
-            }
-            val shownName = if (casing.any { it.isUpperCase() } || casing.any { it in '\u0600'..'\u06FF' }) {
-                casing
-            } else {
-                casing.split(' ').joinToString(" ") { word ->
+                cleaned.split(' ').joinToString(" ") { word ->
                     word.replaceFirstChar { it.uppercaseChar() }
                 }
             }
@@ -869,9 +863,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 // Never the source. This printed the provider's name under the hero poster, which
                 // is a source name on the surface: the identity allows the title and nothing about
                 // where it came from. The year is the one fact that belongs here.
-                meta = yearMatch?.groupValues?.get(1),
+                meta = year?.toString(),
                 // The year the name carried, as a number, so the page can sort newest first.
-                year = yearMatch?.groupValues?.get(1)?.toIntOrNull(),
+                year = year,
                 // What it is, in one word, next to the year on the hero's meta line.
                 kind = when (categoryOf(src, null)) {
                     MiraCategory.Movie -> getString(R.string.mira_kind_movie)

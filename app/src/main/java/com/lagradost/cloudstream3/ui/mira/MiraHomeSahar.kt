@@ -401,7 +401,9 @@ private fun SaharHero(
                         letterSpacing = 0.sp
                     ),
                     color = Color.White,
-                    maxLines = 3,
+                    // Two lines: even a clean title can be long, and a third line pushes the meta
+                    // and the buttons off the hero.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 SaharMeta(hero)
