@@ -1,8 +1,8 @@
 package com.lagradost.cloudstream3
 
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -90,9 +90,9 @@ import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.CommonActivity.updateLocale
 import com.lagradost.cloudstream3.CommonActivity.updateTheme
 import com.lagradost.cloudstream3.actions.temp.fcast.FcastManager
-import com.mira.app.databinding.ActivityMainBinding
-import com.mira.app.databinding.ActivityMainTvBinding
-import com.mira.app.databinding.BottomResultviewPreviewBinding
+import com.mivo.app.databinding.ActivityMainBinding
+import com.mivo.app.databinding.ActivityMainTvBinding
+import com.mivo.app.databinding.BottomResultviewPreviewBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
@@ -192,8 +192,8 @@ import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.setTextHtml
 import com.lagradost.cloudstream3.utils.txt
-import com.mira.shared.compose.CloudStreamThemeAppSettings
-import com.mira.shared.theme.CloudStreamTheme
+import com.mivo.shared.compose.CloudStreamThemeAppSettings
+import com.mivo.shared.theme.CloudStreamTheme
 import com.lagradost.safefile.SafeFile
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -1772,33 +1772,54 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 b.navView.visibility = android.view.View.VISIBLE
                 return@let
             }
-            // The bar's own view reaches the bottom of the window, so the system navigation bar is
-            // drawn over the bottom of it: at 1080x2400 the triangles and circles landed between
-            // our tabs. The view gets the inset as padding, and grows by the same amount so its
-            // 72dp of content still sits above the system bar instead of being squeezed into what
-            // is left. The stock navigation view is never drawn either, or its active indicator
-            // shows through as a white block on the selected tab.
+            // The inset comes from the window at the view level: the stock bar proves it arrives
+            // here, while Compose's own navigationBars inset resolves to zero in this view.
+            // The bar's own view reports a density of 0.875 on a 2.625 screen, which is why its
+            // 64dp minimum came out 63px tall and clipped. Take the density from the activity's
+            // own resources, which are the ones the rest of the screen is drawn with.
+            val windowDensity = resources.displayMetrics.density
+            // The stock bar keeps the wiring but must never be seen: at phone size its selected
+            // item's pill showed through around the Compose bar and put a white block on the
+            // active tab. INVISIBLE rather than GONE, so it still measures and still holds the
+            // menu the tabs are built from.
             b.navView.visibility = android.view.View.INVISIBLE
-            val barDm = resources.displayMetrics
-            val navDimen = resources.getIdentifier("navigation_bar_height", "dimen", "android")
-            val systemNav = if (navDimen > 0) {
-                resources.getDimensionPixelSize(navDimen)
-            } else {
-                (48 * barDm.density).toInt()
-            }
-            fun sizeBar(view: android.view.View, inset: Int) {
-                view.updatePadding(bottom = inset)
-                view.layoutParams = view.layoutParams.apply {
-                    height = (72 * barDm.density).toInt() + inset
-                }
-            }
-            sizeBar(b.navBarCompose, systemNav)
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
+            // The listener alone was never enough: if the window had already dispatched its
+            // insets before this ran, the callback never fired and the bar stayed under the system
+            // navigation bar with the icons drawn over our labels. Apply what the view already
+            // knows, then ask for a fresh dispatch.
+            fun applyBarInsets(view: android.view.View, insets: androidx.core.view.WindowInsetsCompat) {
                 val reported = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.navigationBars()
                 ).bottom
-                sizeBar(view, maxOf(reported, systemNav))
+                val navRes = view.resources.getIdentifier(
+                    "navigation_bar_height", "dimen", "android"
+                )
+                val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
+                val floor = (24 * view.resources.displayMetrics.density).toInt()
+                val inset = maxOf(reported, systemNav, floor)
+                // The view reaches the bottom of the window, so the inset is padding, and the view
+                // grows by the same amount: its 72dp of content then sits above the system bar
+                // instead of being squeezed into what the system bar leaves.
+                view.updatePadding(bottom = inset)
+                view.layoutParams = view.layoutParams.apply {
+                    height = (72 * resources.displayMetrics.density).toInt() + inset
+                }
+                android.util.Log.i(
+                    "MIVO_BAR",
+                    "applied inset=" + inset + " reported=" + reported +
+                        " systemNav=" + systemNav + " h=" + view.height +
+                        " density=" + view.resources.displayMetrics.density
+                )
+            }
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
+                applyBarInsets(view, insets)
                 androidx.core.view.WindowInsetsCompat.CONSUMED
+            }
+            b.navBarCompose.rootWindowInsets?.let {
+                applyBarInsets(
+                    b.navBarCompose,
+                    androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(it, b.navBarCompose)
+                )
             }
             b.navBarCompose.requestApplyInsets()
             val barMenu = b.navView.menu
@@ -1817,7 +1838,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 tabSelection.onDestinationChanged(destination.id)
                 barSelected.value = tabSelection.selectedTabId
             }
+            // The bar's own ComposeView was measuring at 1x density on a 2.6x phone: its 64dp
+            // minimum came out 66px tall instead of 168, so the icon and the label were clipped
+            // into a white block and a line. Pin the density to the window's, so the bar draws at
+            // the size it was designed at on every screen.
+            // The height is a plain 72dp in the layout, so a dp is measured with the window's own
+            // density. Setting it here as pixels is what produced a 63px bar: this view's
+            // resources report a density of 0.875 while the screen is 2.625.
             b.navBarCompose.setContent {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit.Density(windowDensity)
+                ) {
                 com.lagradost.cloudstream3.ui.mira.MiraBottomBar(
                     items = barItems,
                     selected = barSelected.value,
@@ -1827,6 +1859,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                         b.navView.selectedItemId = id
                     },
                 )
+                }
             }
         }
 
