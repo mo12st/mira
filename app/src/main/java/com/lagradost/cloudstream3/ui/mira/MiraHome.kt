@@ -299,7 +299,11 @@ private fun Hero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(2f / 3f)
+            // The hero is the page's opening, not the page: at the poster's own 2:3 it filled the
+            // screen to the tab row and the first shelf was a sliver behind it. A square keeps the
+            // art full-bleed and leaves the chips, the section heading and the top of the ranked
+            // rail legible above the tab row.
+            .aspectRatio(1f)
             .clickable(onClick = onOpen)
     ) {
         if (!art.isNullOrBlank()) {
@@ -347,10 +351,12 @@ private fun Hero(
                 )
             }
             MiraText(
-                text = item.title,
+                // The same break the details hero sets, so a title splits in the same place on
+                // both screens and never leaves one word alone under a long first line.
+                text = balancedTwoLines(item.title),
                 style = MiraTypeTokens.Heading,
                 color = MiraToken.textPrimary,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
             )

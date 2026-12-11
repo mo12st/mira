@@ -258,23 +258,6 @@ private fun TextStyle.forScriptDirection(text: String): TextStyle =
 private fun readingEdge(): TextAlign =
     if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
 
-/**
- * Two lines, split at the space nearest the middle, so the second line is never a stub. The page
- * sets the break itself: a wrapped title that leaves two words alone under a long first line reads
- * as a mistake, and the title is the first thing on the page.
- */
-private fun balancedTwoLines(text: String): String {
-    val t = text.trim()
-    if (t.length < 16) return t
-    val spaces = t.indices.filter { t[it] == ' ' }
-    if (spaces.isEmpty()) return t
-    val half = t.length / 2
-    val cut = spaces.minByOrNull { kotlin.math.abs(it - half) } ?: return t
-    val first = t.substring(0, cut).trim()
-    val second = t.substring(cut + 1).trim()
-    if (first.isEmpty() || second.isEmpty()) return t
-    return first + "\n" + second
-}
 
 /** Cuts on a word boundary and ends with one ellipsis; a half word is never shown. */
 private fun String.clipWords(limit: Int): String {

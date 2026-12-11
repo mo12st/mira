@@ -92,3 +92,22 @@ fun String?.asCleanPlot(): String? {
     text = text.replace(Regex("\\s+"), " ").trim()
     return text.ifEmpty { null }
 }
+
+/**
+ * Two lines, split at the space nearest the middle, so the second line is never a stub. A wrapped
+ * title that leaves one word alone under a long first line reads as a mistake, and on a page the
+ * title is the first thing read. The details hero and the home hero both set their break here, so
+ * a title breaks in the same place on both screens.
+ */
+internal fun balancedTwoLines(text: String): String {
+    val t = text.trim()
+    if (t.length < 16) return t
+    val spaces = t.indices.filter { t[it] == ' ' }
+    if (spaces.isEmpty()) return t
+    val half = t.length / 2
+    val cut = spaces.minByOrNull { kotlin.math.abs(it - half) } ?: return t
+    val first = t.substring(0, cut).trim()
+    val second = t.substring(cut + 1).trim()
+    if (first.isEmpty() || second.isEmpty()) return t
+    return first + "\n" + second
+}
