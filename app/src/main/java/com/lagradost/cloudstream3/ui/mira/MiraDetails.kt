@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -113,7 +112,9 @@ fun MiraDetailsScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(MiraScale.s4)
                     ) {
-                        MiraPillButton(text = state.primaryLabel, onClick = handlers.onPlay)
+                        // Netflix Play: Ivory fill, Obsidian text, 52dp,
+                        // full width — the screen's one primary action.
+                        MivoPlayButton(text = state.primaryLabel, onClick = handlers.onPlay)
                         if (state.secondary.isNotEmpty()) {
                             SecondaryActions(state.secondary)
                         }
@@ -154,30 +155,17 @@ fun MiraDetailsScreen(
                         }
                     }
                     items(state.episodes, key = { it.id }) { episode ->
-                        EpisodeRow(episode) { handlers.onEpisode(episode) }
+                        MivoEpisodeRow(episode) { handlers.onEpisode(episode) }
                     }
                 }
 
                 if (state.similar.isNotEmpty()) {
                     item {
                         Spacer(Modifier.height(MiraScale.s6))
-                        MiraText(
-                            text = state.similarLabel,
-                            style = MiraTypeTokens.Section,
-                            modifier = Modifier.padding(
-                                start = MiraScale.ScreenMargin,
-                                end = MiraScale.ScreenMargin,
-                                bottom = MiraScale.s3
-                            )
+                        MivoPosterRail(
+                            rail = MiraHomeRail(title = state.similarLabel, items = state.similar),
+                            onOpen = { handlers.onSimilar(it) }
                         )
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                        ) {
-                            items(state.similar) { item ->
-                                MiraPosterCard(item, onClick = { handlers.onSimilar(item) })
-                            }
-                        }
                     }
                 }
             }
@@ -203,12 +191,7 @@ private fun DetailsHeader(state: MiraDetailsState, onBack: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.3f to MiraToken.bgCanvas.copy(alpha = 0f),
-                            1f to MiraToken.bgCanvas
-                        )
-                    )
+                    .background(MivoNetflix.heroScrim)
             )
             Box(
                 modifier = Modifier
@@ -252,6 +235,11 @@ private fun DetailsHeader(state: MiraDetailsState, onBack: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                // Netflix meta row. Only the kind is a separate field in
+                // MiraDetailsState — match %, year, duration and quality
+                // live inside the composite state.meta string shown beside
+                // the poster, so they are omitted here, never invented.
+                MivoMetaRow(kind = state.kind)
             }
         }
 
@@ -369,65 +357,9 @@ private fun SeasonTabs(seasons: List<String>, selected: Int, onSeason: (Int) -> 
     }
 }
 
-/** One episode: its number, its name, what state it is in, and its progress when it has some. */
-@Composable
-private fun EpisodeRow(episode: MiraDetailsEpisode, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s3),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            MiraText(
-                text = episode.number,
-                style = MiraTypeTokens.Label,
-                color = MiraToken.textTertiary,
-                modifier = Modifier.width(32.dp),
-                maxLines = 1,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                MiraText(
-                    text = episode.title,
-                    style = MiraTypeTokens.List,
-                    color = MiraToken.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                episode.caption?.let { caption ->
-                    Spacer(Modifier.height(2.dp))
-                    MiraText(
-                        text = caption,
-                        style = MiraTypeTokens.Caption,
-                        color = MiraToken.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-        episode.progress?.takeIf { it > 0f }?.let { progress ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(MiraToken.borderSubtle)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .height(2.dp)
-                        .background(MiraToken.signal)
-                )
-            }
-        }
-    }
-}
-
+// Episodes are now MivoEpisodeRow() in MivoNetflix.kt: 112dp 16:9 thumbnail
+// from the episode's own poster field, number + title + 2-line synopsis,
+// progress line, "Watched" label, ▶ badge on the current episode.
 @Composable
 private fun DetailsSkeleton() {
     Column(modifier = Modifier.fillMaxSize()) {

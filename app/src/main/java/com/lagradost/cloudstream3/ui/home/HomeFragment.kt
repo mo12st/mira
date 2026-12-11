@@ -744,6 +744,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 else -> null
             },
             playLabel = getString(R.string.mira_play),
+            myListLabel = getString(R.string.home_layout_my_list),
+            infoLabel = getString(R.string.home_layout_info),
             continueLabel = getString(R.string.continue_watching),
             seeAllLabel = getString(R.string.home_layout_see_all),
             discoverLabel = getString(R.string.title_discover),
@@ -940,6 +942,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     state = miraState.value,
                     actions = MiraHomeActions(
                         onPlay = { item -> miraLookup[item.id]?.let { actions.onPlay(it) } },
+                        onAddToList = { item -> miraLookup[item.id]?.let { actions.onAddToList(it) } },
                         onOpen = { item -> miraLookup[item.id]?.let { actions.onOpen(it) } },
                         onSeeAll = { name ->
                             miraSections.firstOrNull { it.name == name }

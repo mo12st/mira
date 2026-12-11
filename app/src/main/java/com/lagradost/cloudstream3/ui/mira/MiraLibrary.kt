@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import com.mira.app.R
 import androidx.compose.runtime.Composable
@@ -88,14 +87,9 @@ fun MiraLibrary(
         ) {
             MiraText(text = title, style = MiraType.Screen)
             if (onDownloads != null) {
-                MiraText(
+                MivoSecondaryButton(
                     text = stringResource(R.string.title_downloads),
-                    style = MiraTypeTokens.Tab,
-                    color = MiraToken.textSecondary,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .clickable(onClick = onDownloads)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                    onClick = onDownloads
                 )
             }
         }
@@ -131,8 +125,8 @@ fun MiraLibrary(
     }
 }
 
-private val CardWidth = 118.dp
-private val CardHeight = 177.dp
+private val CardWidth = 124.dp
+private val CardHeight = 186.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -157,12 +151,22 @@ private fun MiraLibraryCard(
                     .height(CardHeight)
             )
             if (total > 0 && done in 1 until total) {
-                MiraProgressBar(
-                    fraction = done.toFloat() / total.toFloat(),
+                // One progress rule everywhere: 3dp red fill on the card's
+                // bottom edge, on an Obsidian track — not an inset pill.
+                Box(
                     modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 10.dp, vertical = 10.dp)
-                )
+                        .background(MiraToken.bgCanvas)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth((done.toFloat() / total.toFloat()).coerceIn(0f, 1f))
+                            .height(3.dp)
+                            .background(MiraToken.signal)
+                    )
+                }
             }
         }
         MiraPosterTitle(text = item.name, sub = item.apiName)

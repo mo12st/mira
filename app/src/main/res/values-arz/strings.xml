@@ -26,7 +26,7 @@
     <string name="mira_watch_onhold">موقّفها</string>
     <string name="mira_watch_dropped">سيبتها</string>
     <string name="mira_watch_planned">في القائمة</string>
-    <string name="app_name">MIRA</string>
+    <string name="app_name">Mivo</string>
     <string name="app_storage">التطبيق</string>
     <string name="begin_speaking">اتكلم دلوقتي…</string>
     <string name="cancel">إلغاء</string>
@@ -40,7 +40,7 @@
     <string name="home_continue">كمّل</string>
     <string name="home_continue_episode">كمّل · الحلقة %1$d</string>
     <string name="home_empty_add_source">ضيف مصدر</string>
-    <string name="home_empty_no_source_body">ميرا بتعرض اللي مصادرك بتنزّله. ضيف مصدر وابدأ.</string>
+    <string name="home_empty_no_source_body">ميفو بتعرض اللي مصادرك بتنزّله. ضيف مصدر وابدأ.</string>
     <string name="home_empty_no_source_title">مفيش مصدر لسه</string>
     <string name="home_empty_source_body">المصدر ده مفيش فيه حاجة دلوقتي.</string>
     <string name="home_empty_source_title">مفيش حاجة من %1$s</string>
@@ -74,7 +74,7 @@
     <string name="mira_discover_clear">امسح</string>
     <string name="mira_discover_close">اقفل</string>
     <string name="mira_discover_empty_action">اختار المصادر</string>
-    <string name="mira_discover_empty_body">اكتب اسم عنوان. ميرا بتسأل كل مصدر عندك وبتعرض نتيجة لكل مصدر.</string>
+    <string name="mira_discover_empty_body">اكتب اسم عنوان. ميفو بتسأل كل مصدر عندك وبتعرض نتيجة لكل مصدر.</string>
     <string name="mira_discover_empty_title">دوّر في كل المصادر مرة واحدة</string>
     <string name="mira_discover_failed_sources">%d من المصادر مردّتش</string>
     <string name="mira_discover_filter">المصادر والأنواع</string>
@@ -92,7 +92,7 @@
     <string name="mira_discover_voice">بحث بالصوت</string>
     <string name="mira_intro_start">ابدأ</string>
     <string name="mira_intro_tagline">أفلام ومسلسلات وأنيمي، بالإضافات.</string>
-    <string name="mira_intro_word">MIRA</string>
+    <string name="mira_intro_word">Mivo</string>
     <string name="open_local_video">افتح فيديو من الجهاز</string>
     <string name="select_all">تحديد الكل</string>
     <string name="settings_filter_add">ضيف</string>
