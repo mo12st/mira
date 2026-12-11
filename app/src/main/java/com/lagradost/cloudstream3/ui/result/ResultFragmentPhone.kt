@@ -1703,8 +1703,18 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             page?.contentRatingText?.asStringNull(ctx),
         ).distinct()
 
+        // A page that has not arrived yet is not an empty title. The old check asked whether the
+        // episode list was null, and it is never null while a load is in flight, so a slow source
+        // published a titleless shell that read as a broken page. Anything without a page and
+        // without a failure is still loading, and the screen draws its own skeleton for that.
+        val pageLoading = page == null && pageRes !is Resource.Failure
+        // The name the card carried into this page, used only until the page's own title arrives.
+        // It is never a URL: a bare-URL name is junk and stays off the screen.
+        val navigatedName = getStoredData()?.name
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() && !it.startsWith("http", ignoreCase = true) }
         miraDetails.value = MiraDetailsState(
-            title = page?.title ?: "",
+            title = page?.title?.takeIf { it.isNotBlank() } ?: navigatedName.orEmpty(),
             poster = page?.posterImage,
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
@@ -1721,7 +1731,7 @@ open class ResultFragmentPhone : BaseFragment<FragmentResultSwipeBinding>(
             episodesLabel = null,
             similar = similar,
             similarLabel = ctx.getString(R.string.mira_more_like_this),
-            loading = page == null && episodesRes == null && movie == null,
+            loading = pageLoading,
             error = if (pageRes is Resource.Failure) ctx.getString(R.string.mira_details_error) else null,
             retryLabel = ctx.getString(R.string.action_reload),
         )
