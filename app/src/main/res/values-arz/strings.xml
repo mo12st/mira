@@ -26,6 +26,7 @@
     <string name="mira_watch_onhold">موقّفها</string>
     <string name="mira_watch_dropped">سيبتها</string>
     <string name="mira_watch_planned">في القائمة</string>
+    <string name="mira_cast">طاقم العمل</string>
     <string name="app_name">Mivo</string>
     <string name="app_storage">التطبيق</string>
     <string name="begin_speaking">اتكلم دلوقتي…</string>

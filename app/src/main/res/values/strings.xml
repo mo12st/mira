@@ -1010,6 +1010,7 @@
     <string name="mira_min">%1$d min</string>
     <string name="mira_continue_ep">Continue %1$s</string>
     <string name="mira_more_like_this">More like this</string>
+    <string name="mira_cast">Cast</string>
     <string name="mira_share_action">Share</string>
     <string name="mira_season_n">Season %1$d</string>
     <string name="mira_episode_n">Episode %1$d</string>

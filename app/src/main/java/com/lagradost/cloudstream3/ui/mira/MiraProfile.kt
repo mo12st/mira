@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -89,6 +90,9 @@ fun MiraProfile(
                     textStyle = MiraType.Section.forScript(name).copy(
                         color = MiraColors.Ivory,
                     ),
+                    // Every other text field in the app uses the Signal
+                    // cursor; without it the caret is invisible on Obsidian.
+                    cursorBrush = SolidColor(MiraColors.Red),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (name.isBlank()) {
