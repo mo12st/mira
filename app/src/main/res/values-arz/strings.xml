@@ -357,4 +357,5 @@
     <string name="mira_kind_series">مسلسل</string>
     <string name="mira_kind_anime">أنمي</string>
     <string name="mira_kind_live">بث مباشر</string>
+    <string name="mira_episodes_count">الحلقات · %1$d</string>
 </resources>

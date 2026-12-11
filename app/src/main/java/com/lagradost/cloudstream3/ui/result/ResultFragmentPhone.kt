@@ -1890,7 +1890,11 @@ private fun String?.asRealPlot(): String? {
             },
             selectedSeason = viewModel.selectedSeasonIndex.value ?: 0,
             episodes = episodesMarked,
-            episodesLabel = null,
+            // The list needs its own heading, the way the home page's rows have one: rows of
+            // names with numbers and runtimes and nothing over them read as an unexplained list.
+            // The count is the provider's own episode count for the season on screen.
+            episodesLabel = if (episodesMarked.isEmpty()) null
+            else ctx.getString(R.string.mira_episodes_count, episodesMarked.size),
             similar = similar,
             similarLabel = ctx.getString(R.string.mira_more_like_this),
             // The cast the page actually sent, in the order it sent it. A member with no name is
