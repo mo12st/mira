@@ -271,19 +271,34 @@ def main():
             # A source that carries no cast draws no row at all, so a page without the label is
             # not a page the row can be proved on: open the next card instead of framing a page
             # that never had the row.
+            # A page that carries both the cast row and an episode list proves the most at once:
+            # the row, the season selector and the episode rows. A page with only the cast is kept
+            # as a fallback rather than framed straight away, because a film cannot show what the
+            # episode rows look like.
+            fallback = None
             for card in cards:
                 print("opening a card at", card["cx"], card["cy"], "area", card["area"])
                 tap(card["cx"], card["cy"])
                 time.sleep(9)
-                if find(dump(), "طاقم العمل", "Cast") is not None:
+                nodes = dump()
+                has_cast = find(nodes, "طاقم العمل", "Cast") is not None
+                has_episodes = find(nodes, "الحلقة", "حلقة", "الموسم", "Season", "Episode") is not None
+                print("cast:", has_cast, "episodes:", has_episodes)
+                if has_cast and has_episodes:
                     opened, cast_seen = card, True
                     break
-                print("no cast row on that page, trying the next card")
+                if has_cast and fallback is None:
+                    fallback = card
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(4)
-            if opened is None and cards:
-                # Nothing reachable carries cast. Frame the details page anyway and say in the
-                # log that the row was not proved, instead of leaving it ambiguous.
+            if opened is None and fallback is not None:
+                # No reachable page carried episodes. Frame the one that carried the cast and say
+                # in the log that the episode rows were not proved.
+                print("no page with both, framing the page that carried the cast")
+                tap(fallback["cx"], fallback["cy"])
+                time.sleep(9)
+                opened, cast_seen = fallback, True
+            elif opened is None and cards:
                 tap(cards[0]["cx"], cards[0]["cy"])
                 time.sleep(9)
                 opened = cards[0]
