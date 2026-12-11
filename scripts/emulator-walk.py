@@ -291,6 +291,10 @@ def main():
                 has_cast = find(nodes, "طاقم العمل", "Cast") is not None
                 has_episodes = find(nodes, "الحلقة", "حلقة", "الموسم", "Season", "Episode") is not None
                 print("cast:", has_cast, "episodes:", has_episodes)
+                if not app_in_front():
+                    print("the app is not in front after tapping a card; not framing a page")
+                    opened = None
+                    break
                 if has_cast and has_episodes:
                     opened, cast_seen = card, True
                     break
@@ -372,6 +376,33 @@ def main():
                 adb("shell", "input", "keyevent", "66")
                 time.sleep(12)
                 shot("search-results")
+                # A series page is what proves the episode rows, and the shelves the walk taps hand
+                # it films most of the time. A search for a series is the surest way to reach one:
+                # clear the field, ask for a series the provider actually carries, and open the
+                # first result.
+                field = next((x for x in dump() if x["cy"] < height * 0.35), None)
+                if field is not None:
+                    tap(field["cx"], field["cy"])
+                    time.sleep(2)
+                    for _ in range(12):
+                        adb("shell", "input", "keyevent", "67")
+                    adb("shell", "input", "text", "breaking bad")
+                    time.sleep(2)
+                    adb("shell", "input", "keyevent", "66")
+                    time.sleep(12)
+                    shot("search-series")
+                    results = [n for n in dump()
+                               if n.get("clickable") and n.get("area", 0) > 8000
+                               and n["cy"] > height * 0.25 and n["cy"] < height * 0.85]
+                    if results:
+                        first = sorted(results, key=lambda n: n["area"], reverse=True)[0]
+                        print("opening a series result at", first["cx"], first["cy"])
+                        tap(first["cx"], first["cy"])
+                        time.sleep(10)
+                        if app_in_front():
+                            shot("series-details")
+                        else:
+                            print("the app is not in front, so no series page is framed")
         # The screen's own title, so the file name says what was actually on screen.
         for node in dump():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
