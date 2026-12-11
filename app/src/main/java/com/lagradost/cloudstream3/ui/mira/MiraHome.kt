@@ -616,6 +616,7 @@ fun MiraHomeScreen(
                             Hero(
                                 item = hero,
                                 label = state.heroLabel,
+                                height = heroH,
                                 playLabel = state.playLabel,
                                 moreLabel = state.moreLabel,
                                 onPlay = { actions.onPlay(hero) },
