@@ -1116,4 +1116,6 @@
 <string name="mira_cast_title">Cast</string>
     <string name="mira_details_show_more">Show more</string>
     <string name="mira_details_show_less">Show less</string>
+    <string name="mira_more_info">More info</string>
+    <string name="mira_home_title">Home</string>
 </resources>

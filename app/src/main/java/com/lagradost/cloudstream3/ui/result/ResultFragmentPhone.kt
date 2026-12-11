@@ -1671,6 +1671,11 @@ private fun String?.asRealPlot(): String? {
         val watch = viewModel.watchStatus.value ?: WatchType.NONE
         miraSeasonList = seasons
 
+        // The provider puts the series name in front of every episode name, so ten rows read as ten
+        // copies of the title differing only in a digit. When a name begins with the series' own
+        // title, that leading copy is dropped and what is left is shown: الحلقة 3. Nothing else in
+        // the provider's text is touched, and a name that is something else entirely stays whole.
+        val seriesTitle = (page?.title ?: "").trim()
         miraEpisodeLookup.clear()
         val mapped = episodes.map { ep ->
             miraEpisodeLookup[ep.id] = ep
@@ -1685,12 +1690,27 @@ private fun String?.asRealPlot(): String? {
                 ep.runTime != null -> ctx.getString(R.string.mira_min, ep.runTime)
                 else -> null
             }
+            // A provider that names its episodes "… الحلقة 3" already carries the number in the
+            // name, so the badge is left out and the row reads once, not twice. A name that does
+            // not carry it keeps the badge.
+            val carriesNumber = ep.name?.let {
+                Regex("(الحلقة|حلقة|Episode)\\s*\\d+", RegexOption.IGNORE_CASE).containsMatchIn(it)
+            } == true
             MiraDetailsEpisode(
                 id = ep.id,
-                // A name the provider sent gets the number beside it; the app's own "الحلقة N"
-                // already carries it, so the badge would say it twice.
-                number = if (ep.name.isNullOrBlank()) "" else ep.episode.toString(),
-                title = ep.name ?: ctx.getString(R.string.mira_episode_n, ep.episode),
+                number = if (ep.name.isNullOrBlank() || carriesNumber) "" else ep.episode.toString(),
+                // The series name the provider repeats in front of every episode name is already on
+                // the page, so a leading copy of it is dropped and what is left is shown. Nothing
+                // else in the provider's text is touched.
+                title = ep.name?.let { name ->
+                    val trimmed = name.trim()
+                    if (seriesTitle.length > 3 && trimmed.startsWith(seriesTitle, ignoreCase = true)) {
+                        trimmed.removePrefix(seriesTitle).trimStart(' ', ':', '-', '–', '|')
+                            .ifEmpty { trimmed }
+                    } else {
+                        trimmed
+                    }
+                } ?: ctx.getString(R.string.mira_episode_n, ep.episode),
                 caption = caption,
                 progress = if (progress in 0.01f..0.95f) progress else null,
                 watched = watched,

@@ -7,6 +7,7 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +35,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
@@ -44,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.lagradost.cloudstream3.R
 
 /** What kind of title this is, as far as the Home page needs to know. */
 enum class MiraCategory { Movie, Series, Anime, Live }
@@ -104,6 +109,8 @@ data class MiraHomeState(
     val emptyTitle: String? = null,
     val emptyBody: String? = null,
     val playLabel: String = "Play",
+    val moreLabel: String = "More info",
+    val screenTitle: String = "Home",
     val continueLabel: String = "Continue watching",
     val seeAllLabel: String = "See all",
     val discoverLabel: String = "Discover",
@@ -269,125 +276,92 @@ private fun SectionHeading(title: String, seeAll: String?, onSeeAll: () -> Unit)
 }
 
 /** The hero: one title, its metadata, and the page's one primary action. */
+/** The hero: the art at full width with the words and two controls over it.
+ *
+ * It used to be a poster beside a column of text, which is a list row, not a hero: the eye landed
+ * on the poster and the words sat in the far half. Now the art fills the width, a vertical scrim
+ * carries the bottom, and the title, the meta and the two controls all sit on the start edge,
+ * which is the right in Arabic. The controls are the two that exist: play, and more information,
+ * which opens the page. Nothing is drawn that has nothing behind it.
+ */
 @Composable
-private fun Hero(item: MiraHomeItem, label: String?, playLabel: String, onPlay: () -> Unit, onOpen: () -> Unit) {
-    // A wide backdrop gets a wide hero with the words in their own band underneath. A source that
-    // has only a portrait poster gets the poster beside the words, at poster size, never stretched
-    // across the page. Either way the title sits on the canvas and not on the artwork, and it is
-    // measured against the page width, so a long Arabic title wraps inside the margin instead of
-    // being cut at both edges.
-    val wide = !item.backdrop.isNullOrBlank()
-    Column(
-        // The hero is the first thing on the page and the app draws under the status bar, so it
-        // keeps the top to itself: a title at heading size was being cut by the clock.
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = MiraScale.s6)
-            .clickable(onClick = onOpen),
-        verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
-    ) {
-        if (wide) {
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
-                AsyncImage(
-                    model = item.backdrop,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.5f to MiraToken.bgCanvas.copy(alpha = 0f),
-                                1f to MiraToken.bgCanvas
-                            )
-                        )
-                )
-            }
-            HeroWords(
-                item = item,
-                label = label,
-                playLabel = playLabel,
-                onPlay = onPlay,
-                titleStyle = MiraTypeTokens.Display,
-                modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin)
-            )
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MiraScale.ScreenMargin),
-                horizontalArrangement = Arrangement.spacedBy(MiraScale.s4),
-                verticalAlignment = Alignment.Top
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(124.dp)
-                        .aspectRatio(2f / 3f)
-                        .clip(RoundedCornerShape(MiraRadius.Poster))
-                        .background(MiraToken.bgSurface2)
-                ) {
-                    AsyncImage(
-                        model = item.poster,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                HeroWords(
-                    item = item,
-                    label = label,
-                    playLabel = playLabel,
-                    onPlay = onPlay,
-                    // Beside a poster the words have the width of the page minus the poster, so the
-                    // title takes the heading rank: at display size it ran to three enormous lines
-                    // and read as clipped even when it was whole.
-                    titleStyle = MiraTypeTokens.Section,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-    }
-}
-
-/** The hero's words, in a column of their own so nothing is drawn over the picture. */
-@Composable
-private fun HeroWords(
+private fun Hero(
     item: MiraHomeItem,
     label: String?,
     playLabel: String,
+    moreLabel: String,
     onPlay: () -> Unit,
-    titleStyle: TextStyle,
-    modifier: Modifier = Modifier,
+    onOpen: () -> Unit,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+    val art = item.backdrop ?: item.poster
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(2f / 3f)
+            .clickable(onClick = onOpen)
     ) {
-        if (label != null) {
-            MiraText(
-                text = label,
-                style = MiraTypeTokens.Label,
-                color = MiraToken.textSecondary,
-                maxLines = 1,
+        if (!art.isNullOrBlank()) {
+            AsyncImage(
+                model = art,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
             )
         }
-        MiraText(
-            text = item.title,
-            style = titleStyle,
-            color = MiraToken.textPrimary,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Start,
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.45f to MiraToken.bgCanvas.copy(alpha = 0.30f),
+                        1f to MiraToken.bgCanvas
+                    )
+                )
         )
-        if (item.meta != null) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = MiraScale.ScreenMargin)
+                .padding(bottom = MiraScale.s5),
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(MiraScale.s2)
+        ) {
+            if (label != null) {
+                MiraText(
+                    text = label,
+                    style = MiraTypeTokens.Label,
+                    color = MiraToken.textSecondary,
+                    maxLines = 1,
+                    textAlign = TextAlign.Start,
+                )
+            }
             MiraText(
-                text = item.meta,
-                style = MiraTypeTokens.Caption,
-                color = MiraToken.textSecondary,
-                maxLines = 1,
+                text = item.title,
+                style = MiraTypeTokens.Heading,
+                color = MiraToken.textPrimary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Start,
             )
+            if (item.meta != null) {
+                MiraText(
+                    text = item.meta,
+                    style = MiraTypeTokens.Caption,
+                    color = MiraToken.textSecondary,
+                    maxLines = 1,
+                    textAlign = TextAlign.Start,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MiraPillButton(text = playLabel, onClick = onPlay)
+                MiraPillButton(text = moreLabel, onClick = onOpen, filled = false)
+            }
         }
-        MiraPillButton(text = playLabel, onClick = onPlay)
     }
 }
 
@@ -529,6 +503,28 @@ fun MiraHomeScreen(
             .background(MiraToken.bgCanvas)
             .padding(top = statusTop)
     ) {
+        // The top bar carries the mark and the name of the screen. It carries no cast, download or
+        // notification control, because none of those three has anything behind it yet, and a dead
+        // icon is worse than a missing one.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_mira_mark),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+            MiraText(
+                text = state.screenTitle,
+                style = MiraTypeTokens.Section,
+                color = MiraToken.textPrimary,
+                maxLines = 1
+            )
+        }
         when {
             state.error != null -> Message(
                 title = state.error,
@@ -557,6 +553,7 @@ fun MiraHomeScreen(
                             item = hero,
                             label = state.heroLabel,
                             playLabel = state.playLabel,
+                            moreLabel = state.moreLabel,
                             onPlay = { actions.onPlay(hero) },
                             onOpen = { actions.onOpen(hero) }
                         )

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,6 +131,11 @@ fun MiraDetailsScreen(
     handlers: MiraDetailsHandlers = MiraDetailsHandlers(),
 ) {
     Box(modifier = Modifier.fillMaxSize().background(MiraToken.bgCanvas)) {
+        // The art at the top of the page runs under the status row, which is right. Text does not:
+        // once the page scrolls, a line of it was sitting on the clock with nothing behind it. The
+        // strip below keeps the status row on the page's own colour and hides whatever passes
+        // under it, while the art above the fold still reads as full bleed.
+        val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         when {
             state.loading -> DetailsSkeleton()
 
@@ -204,6 +212,15 @@ fun MiraDetailsScreen(
                     }
                 }
             }
+        }
+        if (statusTop > 0.dp) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(statusTop)
+                    .background(MiraToken.bgCanvas)
+                    .align(Alignment.TopCenter)
+            )
         }
     }
 }

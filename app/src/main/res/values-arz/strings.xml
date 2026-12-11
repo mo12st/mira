@@ -351,4 +351,6 @@
 <string name="mira_cast_title">طاقم العمل</string>
     <string name="mira_details_show_more">شوف أكتر</string>
     <string name="mira_details_show_less">شوف أقل</string>
+    <string name="mira_more_info">المزيد</string>
+    <string name="mira_home_title">الرئيسية</string>
 </resources>

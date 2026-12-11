@@ -837,9 +837,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         fun itemOf(src: SearchResponse): MiraHomeItem {
             val key = keyOf(src)
             miraLookup[key] = src
+            // A year in brackets is metadata, not part of the name: it moves to the line under
+            // the title instead of sitting inside it. Only a trailing bracketed year is taken, so
+            // a title that legitimately contains a year keeps it.
+            val yearMatch = Regex("\\(\\s*(\\d{4})\\s*\\)\\s*$").find(src.name)
+            val shownName = if (yearMatch != null) {
+                src.name.substring(0, yearMatch.range.first).trim()
+            } else {
+                src.name
+            }
             return MiraHomeItem(
                 id = key,
-                title = src.name,
+                title = shownName,
                 poster = src.posterUrl,
                 // The wide image when the source has one, and null when it does not: the hero
                 // falls back to the two-column poster rather than stretching a portrait across
@@ -848,8 +857,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 category = categoryOf(src, null),
                 // Never the source. This printed the provider's name under the hero poster, which
                 // is a source name on the surface: the identity allows the title and nothing about
-                // where it came from.
-                meta = null,
+                // where it came from. The year is the one fact that belongs here.
+                meta = yearMatch?.groupValues?.get(1),
             )
         }
 
@@ -980,6 +989,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 else -> null
             },
             playLabel = getString(R.string.mira_play),
+            moreLabel = getString(R.string.mira_more_info),
+            screenTitle = getString(R.string.mira_home_title),
             continueLabel = getString(R.string.continue_watching),
             seeAllLabel = getString(R.string.home_layout_see_all),
             discoverLabel = getString(R.string.title_discover),
