@@ -79,14 +79,16 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.MIRA_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.MIRA_KEY_PASSWORD }}
         # The unit tests run in the same build, so a green release means the bar-selection test
-        # passed on the code that shipped rather than on a separate run nobody read.
-        run: ./gradlew :app:testPrereleaseDebugUnitTest :app:assemblePrereleaseDebug
+        # passed on the code that shipped rather than on a separate run nobody read. The APK is the
+        # release variant: same flavor, same pinned key, debuggable off, minify already off in the
+        # build file, so what he installs is the real build and not a debug shell.
+        run: ./gradlew :app:testPrereleaseReleaseUnitTest :app:assemblePrereleaseRelease
 
       - name: Collect the APK and its checksum
         id: apk
         run: |
           mkdir -p release
-          APK=$(ls app/build/outputs/apk/prerelease/debug/*.apk | head -1)
+          APK=$(ls app/build/outputs/apk/prerelease/release/*.apk | head -1)
           cp "$APK" "release/MIVO-${{ inputs.tag }}.apk"
           cd release
           sha256sum "MIVO-${{ inputs.tag }}.apk" > SHA256SUMS.txt
@@ -113,7 +115,7 @@ jobs:
             echo "Test build, not the final app."
             echo
             echo "- Built from $REF at commit $COMMIT on $(date -u +%Y-%m-%d)."
-            echo "- Version: $VERSION (prerelease debug APK)"
+            echo "- Version: $VERSION (prerelease release APK)"
             echo "- APK: MIVO-$TAG.apk"
             echo "- sha256: $SHA"
             echo "- application id: com.mivo.app"
