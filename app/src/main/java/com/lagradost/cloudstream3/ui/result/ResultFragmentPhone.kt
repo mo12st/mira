@@ -3,6 +3,10 @@ package com.lagradost.cloudstream3.ui.result
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Intent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.lifecycle.lifecycleScope
 import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.net.Uri
@@ -63,6 +67,8 @@ import com.lagradost.cloudstream3.ui.mira.MiraCastMember
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
 import com.lagradost.cloudstream3.ui.mira.MiraGenres
 import com.lagradost.cloudstream3.ui.mira.asCleanPlot
+import com.lagradost.cloudstream3.utils.MiraKeys
+import com.lagradost.cloudstream3.utils.MiraTmdb
 import com.lagradost.cloudstream3.ui.mira.hasArabicScript
 import com.lagradost.cloudstream3.ui.mira.hasVisibleTitle
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
@@ -1516,6 +1522,31 @@ private val PLACEHOLDER_PLOTS = setOf(
 private fun String.withoutTrailingColon(): String =
     trimEnd(' ', '\u00a0', ':', '：', '\u061b', '\u060c')
 
+/**
+ * The synopsis the page may show. An Arabic one is shown as it came. A provider's copy in another
+ * language is never translated and never replaced: the page asks the metadata source for Arabic,
+ * and if there is none the line is simply absent, the same as when a provider sends nothing.
+ */
+private fun ResultFragmentPhone.synopsisFor(
+    ctx: android.content.Context,
+    title: String,
+    providerPlot: String?,
+    isSeries: Boolean,
+): String? {
+    if (providerPlot == null) return null
+    if (providerPlot.hasArabicScript()) return providerPlot
+    if (MiraKeys.tmdb().isBlank()) return null
+    viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+        val arabic = MiraTmdb.arabicOverview(title, isSeries)
+        if (!arabic.isNullOrBlank()) {
+            withContext(Dispatchers.Main) {
+                miraDetails.value = miraDetails.value.copy(plot = arabic)
+            }
+        }
+    }
+    return null
+}
+
 private fun String?.asRealPlot(): String? {
     // The provider's bracketed award tally is not a plot, so it comes out before the placeholder
     // check: what is left is either a sentence or nothing at all.
@@ -1800,7 +1831,7 @@ private fun String?.asRealPlot(): String? {
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),
             meta = meta.takeIf { it.isNotEmpty() }?.joinToString(" · "),
-            plot = page?.plotText?.asStringNull(ctx).asRealPlot(),
+            plot = synopsisFor(ctx, title, page?.plotText?.asStringNull(ctx).asRealPlot(), episodes.isNotEmpty()),
             primaryLabel = primaryLabel,
             secondary = secondary,
             seasons = seasons.mapIndexed { index, pair ->
