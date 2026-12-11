@@ -1687,7 +1687,9 @@ private fun String?.asRealPlot(): String? {
             }
             MiraDetailsEpisode(
                 id = ep.id,
-                number = ep.episode.toString(),
+                // A name the provider sent gets the number beside it; the app's own "الحلقة N"
+                // already carries it, so the badge would say it twice.
+                number = if (ep.name.isNullOrBlank()) "" else ep.episode.toString(),
                 title = ep.name ?: ctx.getString(R.string.mira_episode_n, ep.episode),
                 caption = caption,
                 progress = if (progress in 0.01f..0.95f) progress else null,

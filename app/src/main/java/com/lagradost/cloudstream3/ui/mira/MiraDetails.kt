@@ -573,13 +573,17 @@ private fun EpisodeRow(episode: MiraDetailsEpisode, onClick: () -> Unit) {
                 .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s3),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MiraText(
-                text = episode.number,
-                style = MiraTypeTokens.Label,
-                color = MiraToken.textTertiary,
-                modifier = Modifier.width(32.dp),
-                maxLines = 1,
-            )
+            // The number is drawn once. When the provider sent no episode name the title is the
+            // app's own "الحلقة N", and a badge would then repeat the same number beside it.
+            if (episode.number.isNotBlank()) {
+                MiraText(
+                    text = episode.number,
+                    style = MiraTypeTokens.Label,
+                    color = MiraToken.textTertiary,
+                    modifier = Modifier.width(32.dp),
+                    maxLines = 1,
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 MiraText(
                     text = episode.title,
@@ -882,6 +886,8 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
         // control this app has already been told not to ship.
         val actions = state.secondary.take(3)
         if (actions.isNotEmpty()) {
+            // Three-up across the content width, not a cluster at the start edge: each action owns
+            // an equal share, so the row's ends line up with the title, the facts and the genre.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -889,6 +895,7 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
                 actions.forEach { action ->
                     Column(
                         modifier = Modifier
+                            .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = action.onClick)
                             .padding(horizontal = 14.dp, vertical = 8.dp),
