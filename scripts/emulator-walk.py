@@ -255,8 +255,11 @@ def main():
             cast_seen = False
             nodes = dump()
             # The biggest clickable thing on the page that is not the tab bar is a poster card.
+            # A shelf card, not the hero: the hero is one huge clickable area and its page came
+            # back with no title and no art twice, so the frame was of an empty page instead of
+            # the details screen. Cards are the smaller targets inside the rails.
             cards = [n for n in nodes
-                     if n.get("clickable") and n.get("area", 0) > 8000
+                     if n.get("clickable") and 8000 < n.get("area", 0) < 60000
                      and height * 0.20 < n["cy"] < height * 0.88]
             cards = sorted(cards, key=lambda n: n["area"], reverse=True)[:4]
             # A source that carries no cast draws no row at all, so a page without the label is
