@@ -204,9 +204,9 @@ private fun SaharHero(
                     // least 70 percent black whatever the artwork is underneath, and the band has
                     // dissolved by the hero's midpoint.
                     Brush.verticalGradient(
-                        0f to Color(0xE60E0E12),
-                        0.40f to Color(0xB30E0E12),
-                        0.70f to Color(0x400E0E12),
+                        0f to Color(0xF20E0E12),
+                        0.35f to Color(0xCC0E0E12),
+                        0.65f to Color(0x550E0E12),
                         1f to Color(0x000E0E12)
                     )
                 )
