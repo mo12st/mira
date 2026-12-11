@@ -582,14 +582,15 @@ fun MiraHomeScreen(
             // single cramped glyph group under the status row.
             horizontalArrangement = Arrangement.spacedBy(MiraScale.s4)
         ) {
-            // The full mark is two tickets, a 0.7dp gap between them and a dashed tear line: at
-            // 24dp those are under a pixel and the whole thing reads as a red smudge. The bar gets
-            // the front ticket on its own, which is the same silhouette with none of the detail
-            // that cannot survive the size.
+            // The brand mark is the O cut out of the gradient tile, from the brand set, not the
+            // ticket that was discarded on Dec 9. The tile carries its own gradient, so it is drawn
+            // as the asset rather than rebuilt from paths.
             Image(
-                painter = painterResource(R.drawable.ic_mivo_bar_mark),
+                painter = painterResource(R.drawable.ic_mivo_icon),
                 contentDescription = null,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(RoundedCornerShape(8.dp))
             )
             MiraText(
                 text = state.screenTitle,
