@@ -1885,8 +1885,13 @@ private fun String?.asRealPlot(): String? {
             plot = synopsisFor(ctx, title, page?.plotText?.asStringNull(ctx).asRealPlot(), episodes.isNotEmpty()),
             primaryLabel = primaryLabel,
             secondary = secondary,
+            // A season tab is chrome, not a title: a provider that names its seasons in English
+            // put "Season 1" and "Season 2" on an Arabic page. Its own name is used only when it is
+            // already Arabic; otherwise the app says الموسم N.
             seasons = seasons.mapIndexed { index, pair ->
-                pair.first?.asStringNull(ctx) ?: ctx.getString(R.string.mira_season_n, index + 1)
+                pair.first?.asStringNull(ctx)
+                    ?.takeIf { name -> name.any { it in '\u0600'..'\u06FF' } }
+                    ?: ctx.getString(R.string.mira_season_n, index + 1)
             },
             selectedSeason = viewModel.selectedSeasonIndex.value ?: 0,
             episodes = episodesMarked,
