@@ -4,6 +4,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -530,20 +532,27 @@ private fun CastCard(member: MiraCastMember) {
 
 @Composable
 private fun SeasonTabs(seasons: List<String>, selected: Int, onSeason: (Int) -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+    // The tabs sit on the same start edge as the heading over the episode list and the number
+    // column under it. A LazyRow's content padding and a centred label put the active tab's text
+    // about 20dp inside that edge, so the whole list looked indented against everything below it.
+    // The label starts on the edge and the underline runs inward from it.
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = MiraScale.ScreenMargin),
         horizontalArrangement = Arrangement.spacedBy(MiraScale.s5)
     ) {
-        items(seasons.size) { index ->
+        seasons.forEachIndexed { index, name ->
             val active = index == selected
             Column(
                 modifier = Modifier
                     .width(IntrinsicSize.Max)
                     .clickable { onSeason(index) },
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.Start
             ) {
                 MiraText(
-                    text = seasons[index],
+                    text = name,
                     style = MiraTypeTokens.Tab,
                     color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
                     maxLines = 1,
