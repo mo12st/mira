@@ -241,6 +241,24 @@ private fun TextStyle.forScriptDirection(text: String): TextStyle =
 private fun readingEdge(): TextAlign =
     if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
 
+/**
+ * Two lines, split at the space nearest the middle, so the second line is never a stub. The page
+ * sets the break itself: a wrapped title that leaves two words alone under a long first line reads
+ * as a mistake, and the title is the first thing on the page.
+ */
+private fun balancedTwoLines(text: String): String {
+    val t = text.trim()
+    if (t.length < 16) return t
+    val spaces = t.indices.filter { t[it] == ' ' }
+    if (spaces.isEmpty()) return t
+    val half = t.length / 2
+    val cut = spaces.minByOrNull { kotlin.math.abs(it - half) } ?: return t
+    val first = t.substring(0, cut).trim()
+    val second = t.substring(cut + 1).trim()
+    if (first.isEmpty() || second.isEmpty()) return t
+    return first + "\n" + second
+}
+
 /** Cuts on a word boundary and ends with one ellipsis; a half word is never shown. */
 private fun String.clipWords(limit: Int): String {
     if (length <= limit) return this
@@ -698,11 +716,18 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
+                // The band is still his 160dp of solid page colour at the bottom; the fade starts
+                // around the middle of the header so the gradient has most of its darkness by the
+                // time it meets the top of the title. A white title over bright art is unreadable
+                // however well it is aligned.
+                .height(230.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
+                        0.35f to RefBg.copy(alpha = 0.45f),
+                        0.6f to RefBg.copy(alpha = 0.85f),
+                        0.78f to RefBg,
                         1f to RefBg
                     )
                 )
@@ -726,13 +751,13 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
         }
         if (!art.isNullOrBlank()) {
             MiraText(
-                text = state.title,
+                text = balancedTwoLines(state.title),
                 style = MiraTypeTokens.Display.copy(
                     fontSize = 34.sp,
                     lineHeight = 36.sp,
                     fontWeight = FontWeight.Bold,
                 ).forScriptDirection(state.title).copy(textAlign = readingEdge()),
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
