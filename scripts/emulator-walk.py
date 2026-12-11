@@ -107,10 +107,12 @@ def find_tab(nodes, label, height):
     for n in nodes:
         if n["text"].strip().lower() == want and n["cy"] >= height * 0.8:
             return n
-    if not any(n["cy"] > 0 for n in nodes):
-        for n in nodes:
-            if n["text"].strip().lower() == want:
-                return n
+    # On a phone-size device the bar's nodes report bounds [0,0][0,0] while the rest of the screen
+    # reports real ones, so a "nothing has bounds" test never fires. Fall back to the exact label
+    # itself, taking the last match in the tree, which is the bar rather than a screen title.
+    matches = [n for n in nodes if n["text"].strip().lower() == want]
+    if matches:
+        return max(matches, key=lambda n: n["cy"])
     return None
 
 
