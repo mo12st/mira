@@ -126,7 +126,6 @@
     <string name="rating_format" formatted="true">%s/10.0</string>
     <string name="year_format" formatted="true">%d</string>
 
-    <string name="episode_play_img_des">@string/play_episode</string>
     <string name="change_providers_img_des">@string/home_change_provider_img_des</string>
     <string name="result_plot">@string/synopsis</string>
 
