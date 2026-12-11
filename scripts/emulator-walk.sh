@@ -49,8 +49,11 @@ LOGCAT_PID=$!
 # The emulator comes up at a different size run to run, so every tap is computed from what it is.
 # Every frame set says whether a TMDB key was on the device, so a keyless run is never read as the
 # design. The key itself is never printed, only whether one is stored.
-KEY_PRESENT=$(adb shell run-as com.mivo.app sh -c 'cat /data/data/com.mivo.app/shared_prefs/*.xml 2>/dev/null' 2>/dev/null | grep -c 'mira_key_tmdb')
-if [ "${KEY_PRESENT:-0}" -gt 0 ]; then
+# With a deadline, and to a file rather than through a pipe: this call sat for twenty minutes on
+# one walk and the run never got past it, so the answer now comes from a file that is either there
+# or is not.
+timeout 25 adb shell run-as com.mivo.app sh -c 'cat /data/data/com.mivo.app/shared_prefs/*.xml' > "$OUT/prefs.xml" 2>/dev/null || true
+if grep -q 'mira_key_tmdb' "$OUT/prefs.xml" 2>/dev/null; then
   echo "tmdb key present on device: yes" > "$OUT/tmdb-key.txt"
 else
   echo "tmdb key present on device: no" > "$OUT/tmdb-key.txt"
