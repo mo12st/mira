@@ -202,11 +202,22 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
 
         if (trendingRows.isNotEmpty()) {
             item {
-                SaharRankedRow(
-                    title = state.trendingLabel,
-                    items = trendingRows,
-                    actions = actions,
-                )
+                // A ranking needs three titles to be a ranking. With one or two the numeral is
+                // bigger than the card beside it and the row reads as broken, so those rows draw as
+                // the ordinary wide-card row.
+                if (trendingRows.size >= 3) {
+                    SaharRankedRow(
+                        title = state.trendingLabel,
+                        items = trendingRows,
+                        actions = actions,
+                    )
+                } else {
+                    SaharRow(
+                        title = state.trendingLabel,
+                        items = trendingRows,
+                        actions = actions,
+                    )
+                }
             }
         }
 
@@ -261,12 +272,33 @@ private fun SaharHero(
             .height(HeroHeight)
     ) {
         if (!art.isNullOrBlank()) {
-            AsyncImage(
-                model = art,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            if (!hero.backdrop.isNullOrBlank()) {
+                // A wide backdrop is made for this shape: fill it, no treatment.
+                AsyncImage(
+                    model = art,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                // A 2:3 poster blown up to the hero is soft, crops through faces and drags its own
+                // lettering into the buttons. Decoded small and scaled up it reads as an
+                // atmospheric field instead, and the poster's own title dissolves into it.
+                AsyncImage(
+                    model = coil3.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                        .data(art)
+                        .size(48)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0x66000000))
+                )
+            }
         }
         // His design puts the brand and the tabs on his own dark gradient; ours sit on real
         // artwork, which is often a bright photograph, so the top of the hero needs its own scrim
@@ -336,13 +368,17 @@ private fun SaharHero(
                         fontFamily = MiraFonts.TextArabic,
                     )
                 }
-                Text(
+                // The title takes the identity's display face, not the Arabic face by default: a
+                // Latin title drawn in the Arabic family came out in a light Latin weight. MiraText
+                // picks the face by script and keeps the ExtraBold weight either way.
+                MiraText(
                     text = hero.title,
+                    style = MiraTypeTokens.Display.copy(
+                        fontSize = 42.sp,
+                        lineHeight = 44.sp,
+                        letterSpacing = 0.sp
+                    ),
                     color = Color.White,
-                    fontSize = 42.sp,
-                    lineHeight = 44.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = MiraFonts.DisplayArabic,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
