@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -290,6 +292,7 @@ private fun SectionHeading(title: String, seeAll: String?, onSeeAll: () -> Unit)
 private fun Hero(
     item: MiraHomeItem,
     label: String?,
+    height: Dp,
     playLabel: String,
     moreLabel: String,
     onPlay: () -> Unit,
@@ -299,11 +302,7 @@ private fun Hero(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            // The hero is the page's opening, not the page: at the poster's own 2:3 it filled the
-            // screen to the tab row and the first shelf was a sliver behind it. A square keeps the
-            // art full-bleed and leaves the chips, the section heading and the top of the ranked
-            // rail legible above the tab row.
-            .aspectRatio(1f)
+            .height(height)
             .clickable(onClick = onOpen)
     ) {
         if (!art.isNullOrBlank()) {
@@ -540,6 +539,12 @@ fun MiraHomeScreen(
     // clock. The page keeps the status row to itself instead, so nothing on it is ever drawn
     // behind the time and the icons.
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // The first shelf has to show a whole poster with both of its label lines above the tab bar,
+    // on the shortest screen the app supports. The hero is what gives up the height: on a 320x640
+    // screen a square hero left the posters cut before their bottom edge, so the row read as two
+    // unnamed images.
+    val screenH = LocalConfiguration.current.screenHeightDp.dp
+    val heroH = (screenH - 470.dp).coerceIn(150.dp, 360.dp)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -552,9 +557,16 @@ fun MiraHomeScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s2),
+                .padding(
+                    start = MiraScale.ScreenMargin,
+                    end = MiraScale.ScreenMargin,
+                    top = MiraScale.s3,
+                    bottom = MiraScale.s3
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
+            // The mark and the screen name are two things, not one cluster: at 8dp they read as a
+            // single cramped glyph group under the status row.
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s4)
         ) {
             // The full mark is two tickets, a 0.7dp gap between them and a dashed tear line: at
             // 24dp those are under a pixel and the whole thing reads as a red smudge. The bar gets

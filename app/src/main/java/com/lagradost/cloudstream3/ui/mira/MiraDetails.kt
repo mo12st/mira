@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -571,7 +572,10 @@ private fun EpisodeRow(episode: MiraDetailsEpisode, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MiraScale.ScreenMargin, vertical = MiraScale.s3),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            // The number and the name are one row, not two columns: a fixed 32dp box left a hole
+            // between them wide enough to read as a separate column.
+            horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
         ) {
             // The number is drawn once. When the provider sent no episode name the title is the
             // app's own "الحلقة N", and a badge would then repeat the same number beside it.
@@ -580,7 +584,7 @@ private fun EpisodeRow(episode: MiraDetailsEpisode, onClick: () -> Unit) {
                     text = episode.number,
                     style = MiraTypeTokens.Label,
                     color = MiraToken.textTertiary,
-                    modifier = Modifier.width(32.dp),
+                    modifier = Modifier.widthIn(min = 16.dp),
                     maxLines = 1,
                 )
             }
