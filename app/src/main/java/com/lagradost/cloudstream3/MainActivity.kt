@@ -1783,46 +1783,39 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // active tab. INVISIBLE rather than GONE, so it still measures and still holds the
             // menu the tabs are built from.
             b.navView.visibility = android.view.View.INVISIBLE
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
+            // The listener alone was never enough: if the window had already dispatched its
+            // insets before this ran, the callback never fired and the bar stayed under the system
+            // navigation bar with the icons drawn over our labels. Apply what the view already
+            // knows, then ask for a fresh dispatch.
+            fun applyBarInsets(view: android.view.View, insets: androidx.core.view.WindowInsetsCompat) {
                 val reported = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.navigationBars()
                 ).bottom
-                // Never inside the system navigation area, even when the window reports zero: a
-                // three-button bar is about 48dp and a floor of 24dp put our labels under it.
                 val navRes = view.resources.getIdentifier(
                     "navigation_bar_height", "dimen", "android"
                 )
                 val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
                 val floor = (24 * view.resources.displayMetrics.density).toInt()
                 val inset = maxOf(reported, systemNav, floor)
-                // What actually sizes the bar, and what it is sitting inside: the chain, not a
-                // guess. A view that fills a 24dp container measures 63px no matter what height
-                // it asks for, so the parent is the thing to look at.
-                val chain = StringBuilder()
-                var node: android.view.View? = view
-                var depth = 0
-                while (node != null && depth < 6) {
-                    chain.append(node.javaClass.simpleName)
-                        .append("[h=").append(node.height)
-                        .append(",lp=").append(node.layoutParams?.height)
-                        .append(",y=").append(node.top)
-                        .append("] <- ")
-                    node = node.parent as? android.view.View
-                    depth++
-                }
+                view.updatePadding(bottom = inset)
                 android.util.Log.i(
                     "MIVO_BAR",
-                    "chain=" + chain +
-                        " density=" + view.resources.displayMetrics.density +
-                        " screenDensity=" + resources.displayMetrics.density +
-                        " inset=" + inset + " reported=" + reported +
-                        " systemNav=" + systemNav +
-                        " screenH=" + resources.displayMetrics.heightPixels
+                    "applied inset=" + inset + " reported=" + reported +
+                        " systemNav=" + systemNav + " h=" + view.height +
+                        " density=" + view.resources.displayMetrics.density
                 )
-                view.updatePadding(bottom = inset)
-
+            }
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
+                applyBarInsets(view, insets)
                 androidx.core.view.WindowInsetsCompat.CONSUMED
             }
+            b.navBarCompose.rootWindowInsets?.let {
+                applyBarInsets(
+                    b.navBarCompose,
+                    androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(it, b.navBarCompose)
+                )
+            }
+            b.navBarCompose.requestApplyInsets()
             val barMenu = b.navView.menu
             val barItems = (0 until barMenu.size()).map { index ->
                 val item = barMenu.getItem(index)
