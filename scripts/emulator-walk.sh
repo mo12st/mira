@@ -5,6 +5,33 @@ set -x
 OUT="${1:-shots}"
 NETWORK="${2:-on}"
 mkdir -p "$OUT"
+# A device that came up in safe mode draws none of the app's own surface, so a frame taken on it
+# means nothing. Leave safe mode first, and stop the run loudly if it will not leave.
+safe_mode() {
+  A=$(adb shell getprop ro.boot.safeboot | tr -d '\r')
+  B=$(adb shell getprop persist.sys.safemode | tr -d '\r')
+  if [ "$A" = "1" ] || [ "$B" = "1" ]; then echo 1; else echo 0; fi
+}
+SM=$(safe_mode)
+echo "safe mode at start: $SM" > "$OUT/safe-mode.txt"
+if [ "$SM" = "1" ]; then
+  adb shell setprop persist.sys.safemode 0 >> "$OUT/safe-mode.txt" 2>&1 || true
+  adb reboot >> "$OUT/safe-mode.txt" 2>&1 || true
+  adb wait-for-device >> "$OUT/safe-mode.txt" 2>&1 || true
+  i=0
+  while [ "$i" -lt 60 ]; do
+    B=$(adb shell getprop sys.boot_completed | tr -d '\r')
+    [ "$B" = "1" ] && break
+    i=$((i + 1)); sleep 5
+  done
+  sleep 20
+  SM=$(safe_mode)
+  echo "safe mode after reboot: $SM" >> "$OUT/safe-mode.txt"
+fi
+if [ "$SM" = "1" ]; then
+  echo "device is in safe mode; the app cannot be framed" >&2
+  exit 1
+fi
 adb install -r "$OUT/app.apk" > "$OUT/install.txt" 2>&1
 # A walk with the network cut is the control: same build, same taps, and no provider can be reached,
 # so a hang that needs a provider request cannot happen.
@@ -39,6 +66,11 @@ adb logcat -d -s MiraWindowGuard:V > "$OUT/guard-launch.txt" || true
 adb exec-out screencap -p > "$OUT/01-launch.png"
 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/01-focus.txt"
 adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/01-ui.xml" || true
+# The first dump is also the safe-mode check: if the words are on the screen, the frame is junk.
+if grep -q 'Safe mode on' "$OUT/01-ui.xml" 2>/dev/null; then
+  echo "device is in safe mode; the app cannot be framed" >&2
+  exit 1
+fi
 # If the app is not in front, ask the launcher for it instead of tapping a home screen.
 if ! adb shell dumpsys window | grep -q 'com.mivo.app'; then adb shell monkey -p com.mivo.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
 adb exec-out screencap -p > "$OUT/02-after-launch.png"
