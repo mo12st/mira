@@ -143,7 +143,7 @@ dokka {
 
             sourceLink {
                 localDirectory = file("..")
-                remoteUrl("https://github.com/mo12st/mira/tree/main")
+                remoteUrl("https://github.com/mo12st/mivo/tree/main")
                 remoteLineSuffix = "#L"
             }
         }

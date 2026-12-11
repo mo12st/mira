@@ -24,11 +24,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity
-import com.mira.app.R
-import com.mira.app.databinding.AccountEditDialogBinding
-import com.mira.app.databinding.AccountSelectLinearBinding
-import com.mira.app.databinding.BottomInputDialogBinding
-import com.mira.app.databinding.LockPinDialogBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.AccountEditDialogBinding
+import com.mivo.app.databinding.AccountSelectLinearBinding
+import com.mivo.app.databinding.BottomInputDialogBinding
+import com.mivo.app.databinding.LockPinDialogBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.ui.result.setLinearListLayout

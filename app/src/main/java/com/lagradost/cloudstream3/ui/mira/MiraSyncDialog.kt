@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.lagradost.cloudstream3.utils.MiraSync
-import com.mira.app.R
+import com.mivo.app.R
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date

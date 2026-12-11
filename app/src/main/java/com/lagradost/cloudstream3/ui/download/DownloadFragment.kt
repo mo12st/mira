@@ -20,9 +20,9 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.activityViewModels
 import com.lagradost.cloudstream3.CommonActivity.showToast
-import com.mira.app.R
-import com.mira.app.databinding.FragmentDownloadsBinding
-import com.mira.app.databinding.StreamInputBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.FragmentDownloadsBinding
+import com.mivo.app.databinding.StreamInputBinding
 import com.lagradost.cloudstream3.isEpisodeBased
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.safe

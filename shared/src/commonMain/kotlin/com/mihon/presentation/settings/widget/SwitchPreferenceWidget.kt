@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.preview
-import com.mira.shared.theme.CloudStreamPreviewTheme
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.preview
+import com.mivo.shared.theme.CloudStreamPreviewTheme
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

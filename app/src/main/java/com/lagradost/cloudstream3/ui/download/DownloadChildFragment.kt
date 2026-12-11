@@ -6,8 +6,8 @@ import android.view.View
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
-import com.mira.app.R
-import com.mira.app.databinding.FragmentChildDownloadsBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.FragmentChildDownloadsBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable

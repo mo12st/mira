@@ -91,7 +91,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraShape
 import com.lagradost.cloudstream3.ui.mira.MiraSpace
 import com.lagradost.cloudstream3.ui.mira.MiraText
 import com.lagradost.cloudstream3.ui.mira.MiraType
-import com.mira.app.R
+import com.mivo.app.R
 
 /** Home screen layouts. The id is the stored preference value. */
 enum class HomeLayout(val id: Int) {

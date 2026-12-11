@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * The intro, pages 12 to 14 of the identity, built from code as the document asks, on its timeline:

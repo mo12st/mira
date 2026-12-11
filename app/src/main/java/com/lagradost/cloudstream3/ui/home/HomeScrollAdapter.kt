@@ -5,8 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isGone
 import com.lagradost.cloudstream3.LoadResponse
-import com.mira.app.databinding.HomeScrollViewBinding
-import com.mira.app.databinding.HomeScrollViewTvBinding
+import com.mivo.app.databinding.HomeScrollViewBinding
+import com.mivo.app.databinding.HomeScrollViewTvBinding
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter
 import com.lagradost.cloudstream3.ui.ViewHolderState

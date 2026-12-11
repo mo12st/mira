@@ -1,7 +1,7 @@
 package com.lagradost.cloudstream3.ui.settings
 
 import com.lagradost.cloudstream3.utils.BaseComposeFragment
-import com.mira.shared.compose.Screen
+import com.mivo.shared.compose.Screen
 
 
 /** Empty glue code to connect the old navigation graph to Compose */

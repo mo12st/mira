@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.ui.player
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.annotation.SuppressLint
 import android.app.Activity

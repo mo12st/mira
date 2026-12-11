@@ -29,8 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import com.mira.app.R
-import com.mira.shared.viewmodels.Repository
+import com.mivo.app.R
+import com.mivo.shared.viewmodels.Repository
 import com.lagradost.cloudstream3.plugins.MiraRepoSwitch
 import com.lagradost.cloudstream3.plugins.PluginManager
 

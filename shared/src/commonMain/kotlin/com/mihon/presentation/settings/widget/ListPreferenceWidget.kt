@@ -6,10 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.Painter
-import com.mira.shared.compose.SingleSelectDialog
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.cancel
-import com.mira.shared.generated.resources.ok
+import com.mivo.shared.compose.SingleSelectDialog
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.cancel
+import com.mivo.shared.generated.resources.ok
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.utils.MiraKeys
 

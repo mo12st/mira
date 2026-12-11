@@ -27,7 +27,7 @@
     <string name="mira_watch_onhold">موقّفها</string>
     <string name="mira_watch_dropped">سيبتها</string>
     <string name="mira_watch_planned">في القائمة</string>
-    <string name="app_name">MIRA</string>
+    <string name="app_name">MIVO</string>
     <string name="app_storage">التطبيق</string>
     <string name="begin_speaking">اتكلم دلوقتي…</string>
     <string name="cancel">إلغاء</string>
@@ -97,7 +97,7 @@
     <string name="mira_discover_voice">بحث بالصوت</string>
     <string name="mira_intro_start">ابدأ</string>
     <string name="mira_intro_tagline">أفلام ومسلسلات وأنيمي، بالإضافات.</string>
-    <string name="mira_intro_word">MIRA</string>
+    <string name="mira_intro_word">MIVO</string>
     <string name="open_local_video">افتح فيديو من الجهاز</string>
     <string name="select_all">تحديد الكل</string>
     <string name="settings_filter_add">ضيف</string>
@@ -263,7 +263,7 @@
     <string name="credits_back">رجوع</string>
     <string name="credits_tmdb_heading">بيانات الأفلام والمسلسلات</string>
     <string name="credits_app_heading">التطبيق</string>
-    <string name="credits_cloudstream">MIRA مبني على CloudStream 3، ونازل تحت رخصة GNU GPL v3.</string>
+    <string name="credits_cloudstream">MIVO مبني على CloudStream 3، ونازل تحت رخصة GNU GPL v3.</string>
     <string name="keys_tmdb_get">هات مفتاح من themoviedb.org</string>
     <string name="settings_group_keys">المفاتيح</string>
     <string name="settings_group_keys_desc">TMDB ومفاتيح تانية</string>

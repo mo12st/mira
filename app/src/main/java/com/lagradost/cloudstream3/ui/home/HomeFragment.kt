@@ -66,7 +66,7 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainAPI
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import kotlinx.coroutines.CancellationException
@@ -77,10 +77,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
-import com.mira.app.databinding.FragmentHomeBinding
-import com.mira.app.databinding.HomeEpisodesExpandedBinding
-import com.mira.app.databinding.HomeSelectMainpageBinding
-import com.mira.app.databinding.TvtypesChipsBinding
+import com.mivo.app.databinding.FragmentHomeBinding
+import com.mivo.app.databinding.HomeEpisodesExpandedBinding
+import com.mivo.app.databinding.HomeSelectMainpageBinding
+import com.mivo.app.databinding.TvtypesChipsBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.observe

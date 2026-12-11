@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.actions.temp
 
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 
 import android.app.Activity
 import android.content.Context

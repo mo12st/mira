@@ -42,7 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * One downloaded title as the screen needs it. The fragment maps its downloader types into this,

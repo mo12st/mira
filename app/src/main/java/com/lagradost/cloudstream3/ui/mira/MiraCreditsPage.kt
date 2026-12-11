@@ -25,7 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.lagradost.cloudstream3.CloudStreamApp
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * Who the data on the screens comes from.
@@ -100,10 +100,10 @@ fun MiraCreditsPage(onBack: () -> Unit) {
                 color = MiraToken.textSecondary
             )
             MiraText(
-                text = "github.com/mo12st/mira",
+                text = "github.com/mo12st/mivo",
                 style = MiraType.Meta,
                 modifier = Modifier.clickable {
-                    CloudStreamApp.openBrowser("https://github.com/mo12st/mira")
+                    CloudStreamApp.openBrowser("https://github.com/mo12st/mivo")
                 }
             )
         }

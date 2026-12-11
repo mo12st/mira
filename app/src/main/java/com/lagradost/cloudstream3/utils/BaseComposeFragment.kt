@@ -7,14 +7,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.UIHelper.fixSystemBarsPadding
-import com.mira.shared.compose.Screen
-import com.mira.shared.compose.createComposeView
+import com.mivo.shared.compose.Screen
+import com.mivo.shared.compose.createComposeView
 
 abstract class BaseComposeFragment : Fragment(), Screen {
     override fun onCreateView(

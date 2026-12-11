@@ -32,9 +32,9 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.openBrowser
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.SearchResponse
-import com.mira.app.databinding.FragmentLibraryBinding
+import com.mivo.app.databinding.FragmentLibraryBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugAssert
 import com.lagradost.cloudstream3.mvvm.observe

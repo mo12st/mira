@@ -13,7 +13,7 @@ import androidx.core.content.withStyledAttributes
 import androidx.core.view.isVisible
 import androidx.core.widget.ContentLoadingProgressBar
 import com.google.android.material.button.MaterialButton
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.utils.AppContextUtils.animateProgressTo
 
 class TestView @JvmOverloads constructor(

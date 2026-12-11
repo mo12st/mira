@@ -37,7 +37,7 @@ jobs:
         profile: Nexus 6
         script: |
           ./gradlew connectedPrereleaseDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.lagradost.cloudstream3.PosterCardShotTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
-          adb shell run-as com.mira.app ls -l files; adb exec-out run-as com.mira.app cat files/details-no-poster.png > "$GITHUB_WORKSPACE/details-no-poster.png"; ls -l "$GITHUB_WORKSPACE/details-no-poster.png"
+          adb shell run-as com.mivo.app ls -l files; adb exec-out run-as com.mivo.app cat files/details-no-poster.png > "$GITHUB_WORKSPACE/details-no-poster.png"; ls -l "$GITHUB_WORKSPACE/details-no-poster.png"
 
     - name: Upload the frame
       if: always()

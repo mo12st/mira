@@ -6,7 +6,7 @@ import android.util.AttributeSet
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.download.DownloadClickEvent
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
 

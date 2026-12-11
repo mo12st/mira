@@ -1,8 +1,8 @@
 package com.lagradost.cloudstream3
 
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
@@ -90,9 +90,9 @@ import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.CommonActivity.updateLocale
 import com.lagradost.cloudstream3.CommonActivity.updateTheme
 import com.lagradost.cloudstream3.actions.temp.fcast.FcastManager
-import com.mira.app.databinding.ActivityMainBinding
-import com.mira.app.databinding.ActivityMainTvBinding
-import com.mira.app.databinding.BottomResultviewPreviewBinding
+import com.mivo.app.databinding.ActivityMainBinding
+import com.mivo.app.databinding.ActivityMainTvBinding
+import com.mivo.app.databinding.BottomResultviewPreviewBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
@@ -192,8 +192,8 @@ import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.setTextHtml
 import com.lagradost.cloudstream3.utils.txt
-import com.mira.shared.compose.CloudStreamThemeAppSettings
-import com.mira.shared.theme.CloudStreamTheme
+import com.mivo.shared.compose.CloudStreamThemeAppSettings
+import com.mivo.shared.theme.CloudStreamTheme
 import com.lagradost.safefile.SafeFile
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel

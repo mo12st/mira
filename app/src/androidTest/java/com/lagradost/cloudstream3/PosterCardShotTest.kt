@@ -9,7 +9,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsHandlers
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsScreen
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsState
-import com.mira.app.R
+import com.mivo.app.R
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith

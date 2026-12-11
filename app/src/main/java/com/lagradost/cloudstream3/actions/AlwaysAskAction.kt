@@ -1,7 +1,7 @@
 package com.lagradost.cloudstream3.actions
 
 import android.content.Context
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.result.LinkLoadingResult
 import com.lagradost.cloudstream3.ui.result.ResultEpisode
 import com.lagradost.cloudstream3.utils.txt

@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * The sheet's palette, sampled from the source PDF's own pixels:

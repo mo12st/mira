@@ -1,13 +1,13 @@
-# MIRA
+# MIVO
 
-MIRA is a private media app for Android. It is a derived copy of CloudStream, which is licensed under the GNU General Public License v3.
+MIVO is a private media app for Android. It is a derived copy of CloudStream, which is licensed under the GNU General Public License v3.
 
 By default the app ships with no video sources. Extensions are optional and are installed by the user.
 
 ## Origin and license
 
 - Original project: https://github.com/recloudstream/cloudstream (CloudStream, GPL v3)
-- This project: https://github.com/mo12st/mira
+- This project: https://github.com/mo12st/mivo
 
 MIRA is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3, as published by the Free Software Foundation, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](LICENSE) file for the full text.
 
@@ -15,8 +15,8 @@ The original copyright notices in the source files are kept. Changes made for MI
 
 ## Changes from CloudStream
 
-- App name, application id (`com.mira.app`), and visible strings changed to MIRA, including Arabic translations.
-- Resource and build references updated to the `com.mira.app` namespace. The shared module uses the `com.mira.shared` package.
+- App name, application id (`com.mivo.app`), and visible strings changed to MIRA, including Arabic translations.
+- Resource and build references updated to the `com.mivo.app` namespace. The shared module uses the `com.mivo.shared` package.
 - MIRA colour palette applied to the theme and the home screens (Obsidian, Graphite, Crimson, Vivid Red, Ruby, Ivory).
 - Manrope (text) and Bricolage Grotesque (headings) fonts added and used in the styles.
 - New MIRA logo for the launcher icon, round icon, TV icon and splash.
@@ -49,4 +49,4 @@ The app builds and installs on Android phones. The version is 4.9.1 (versionCode
 
 Checks run on GitHub Actions. The Artifact Build workflow runs on every pull request: the Kotlin binary-compatibility check, the debug build, lint and the unit tests. The debug build workflow and the test build release workflow can be started by hand from the Actions tab.
 
-Test builds are published on the [Releases](https://github.com/mo12st/mira/releases) page as pre-releases, each with the version and the sha256 of the APK in its notes. They are test builds, not the final app.
+Test builds are published on the [Releases](https://github.com/mo12st/mivo/releases) page as pre-releases, each with the version and the sha256 of the APK in its notes. They are test builds, not the final app.

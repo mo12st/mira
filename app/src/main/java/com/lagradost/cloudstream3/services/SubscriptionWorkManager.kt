@@ -11,7 +11,7 @@ import androidx.core.net.toUri
 import androidx.work.*
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.APIHolder.getApiFromNameNull
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.utils.txt

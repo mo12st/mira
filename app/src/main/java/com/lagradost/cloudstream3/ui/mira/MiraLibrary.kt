@@ -68,7 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Locale
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.syncproviders.SyncAPI
 
 /** One library list as the screen needs it. */

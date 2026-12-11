@@ -13,7 +13,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.lagradost.api.setContext
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.mvvm.safeAsync
 import com.lagradost.cloudstream3.plugins.PluginManager
@@ -73,7 +73,7 @@ class CloudStreamApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         // Every Compose screen in the app takes its type from here, stock screens included, so
         // this is the one line that stops the app drawing in Product Sans.
-        com.mira.shared.theme.AppFont.typographyProvider = {
+        com.mivo.shared.theme.AppFont.typographyProvider = {
             com.lagradost.cloudstream3.ui.mira.MiraAppType.typography()
         }
         // If we want to initialize Coil as early as possible, maybe when

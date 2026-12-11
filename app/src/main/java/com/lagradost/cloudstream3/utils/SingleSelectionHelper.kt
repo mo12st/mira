@@ -16,11 +16,11 @@ import androidx.core.view.marginLeft
 import androidx.core.view.marginRight
 import androidx.core.view.marginTop
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.mira.app.R
-import com.mira.app.databinding.BottomInputDialogBinding
-import com.mira.app.databinding.BottomSelectionDialogBinding
-import com.mira.app.databinding.BottomTextDialogBinding
-import com.mira.app.databinding.OptionsPopupTvBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.BottomInputDialogBinding
+import com.mivo.app.databinding.BottomSelectionDialogBinding
+import com.mivo.app.databinding.BottomTextDialogBinding
+import com.mivo.app.databinding.OptionsPopupTvBinding
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV

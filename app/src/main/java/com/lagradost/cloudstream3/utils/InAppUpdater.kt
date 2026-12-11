@@ -13,10 +13,10 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainActivity.Companion.deleteFileOnExit
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
@@ -44,7 +44,7 @@ object InAppUpdater {
     private const val GITHUB_USER_NAME = "mo12st"
     private const val GITHUB_REPO = "mira"
     /** MIRA publishes every test build as a release here; the newest published one is the update. */
-    private const val MIRA_RELEASES_URL = "https://api.github.com/repos/mo12st/mira/releases"
+    private const val MIRA_RELEASES_URL = "https://api.github.com/repos/mo12st/mivo/releases"
 
     /** Minutes between compiling an APK and publishing its release, with room to spare. */
     private const val MIRA_RELEASE_GRACE_MS = 20 * 60 * 1000L

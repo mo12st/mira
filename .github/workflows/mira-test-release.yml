@@ -1,4 +1,4 @@
-name: MIRA test build release
+name: MIVO test build release
 
 on:
   workflow_dispatch:
@@ -87,12 +87,12 @@ jobs:
         run: |
           mkdir -p release
           APK=$(ls app/build/outputs/apk/prerelease/debug/*.apk | head -1)
-          cp "$APK" "release/MIRA-${{ inputs.tag }}.apk"
+          cp "$APK" "release/MIVO-${{ inputs.tag }}.apk"
           cd release
-          sha256sum "MIRA-${{ inputs.tag }}.apk" > SHA256SUMS.txt
+          sha256sum "MIVO-${{ inputs.tag }}.apk" > SHA256SUMS.txt
           SHA=$(cut -d' ' -f1 SHA256SUMS.txt)
           VERSION=$(grep -m1 '^versionName' ../gradle/libs.versions.toml | sed 's/.*= *"//; s/"$//')
-          CERT=$(keytool -printcert -jarfile "MIRA-${{ inputs.tag }}.apk" | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
+          CERT=$(keytool -printcert -jarfile "MIVO-${{ inputs.tag }}.apk" | grep -m1 'SHA256:' | sed 's/.*SHA256: //')
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "cert=$CERT" >> "$GITHUB_OUTPUT"
@@ -114,9 +114,9 @@ jobs:
             echo
             echo "- Built from $REF at commit $COMMIT on $(date -u +%Y-%m-%d)."
             echo "- Version: $VERSION (prerelease debug APK)"
-            echo "- APK: MIRA-$TAG.apk"
+            echo "- APK: MIVO-$TAG.apk"
             echo "- sha256: $SHA"
-            echo "- application id: com.mira.app"
+            echo "- application id: com.mivo.app"
             echo "- signing certificate SHA-256: $CERT"
             echo "- Signed with the pinned MIRA key, so every later build installs over this one."
           } > notes.md
@@ -124,8 +124,8 @@ jobs:
           # release list stays a single entry. Re-running with the same tag replaces the APK and
           # the checksum in place.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --clobber
+            gh release upload "$TAG" "release/MIVO-$TAG.apk" "release/SHA256SUMS.txt" --clobber
             gh release edit "$TAG" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
           else
-            gh release create "$TAG" "release/MIRA-$TAG.apk" "release/SHA256SUMS.txt" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
+            gh release create "$TAG" "release/MIVO-$TAG.apk" "release/SHA256SUMS.txt" --title "MIRA test build $TAG" --prerelease --notes-file notes.md
           fi

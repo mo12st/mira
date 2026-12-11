@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.CommonActivity.loadThemes
 import com.lagradost.cloudstream3.MainActivity
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.utils.BiometricAuthenticator
@@ -25,10 +25,10 @@ import com.lagradost.cloudstream3.utils.DataStoreHelper.Account
 import com.lagradost.cloudstream3.utils.UIHelper.enableEdgeToEdgeCompat
 import com.lagradost.cloudstream3.utils.UIHelper.openActivity
 import com.lagradost.cloudstream3.utils.UIHelper.setNavigationBarColorCompat
-import com.mira.shared.AppSettings
-import com.mira.shared.compose.CloudStreamThemeAppSettings
-import com.mira.shared.state.SearchableData
-import com.mira.shared.state.sortByInt
+import com.mivo.shared.AppSettings
+import com.mivo.shared.compose.CloudStreamThemeAppSettings
+import com.mivo.shared.state.SearchableData
+import com.mivo.shared.state.sortByInt
 import kotlinx.collections.immutable.persistentMapOf
 
 class AccountSelectActivity2 : FragmentActivity(), BiometricCallback {

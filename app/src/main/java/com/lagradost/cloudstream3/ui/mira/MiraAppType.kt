@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * The identity's faces, applied to every screen in the app and not only the ones MIRA draws.

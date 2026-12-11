@@ -2,8 +2,8 @@ package com.lagradost.cloudstream3.ui.settings.testing
 
 import android.view.View
 import androidx.fragment.app.activityViewModels
-import com.mira.app.R
-import com.mira.app.databinding.FragmentTestingBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.FragmentTestingBinding
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.mvvm.observeNullable

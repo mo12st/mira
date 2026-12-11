@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import com.mira.app.R
+import com.mivo.app.R
 
 /** One episode row on the details page. */
 data class MiraDetailsEpisode(

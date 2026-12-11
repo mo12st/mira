@@ -21,11 +21,11 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.openBrowser
 import com.lagradost.cloudstream3.CommonActivity.onDialogDismissedEvent
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.ErrorLoadingException
-import com.mira.app.R
-import com.mira.app.databinding.AccountManagmentBinding
-import com.mira.app.databinding.AccountSwitchBinding
-import com.mira.app.databinding.AddAccountInputBinding
-import com.mira.app.databinding.DeviceAuthBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.AccountManagmentBinding
+import com.mivo.app.databinding.AccountSwitchBinding
+import com.mivo.app.databinding.AddAccountInputBinding
+import com.mivo.app.databinding.DeviceAuthBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.syncproviders.AccountManager.Companion.aniListApi
 import com.lagradost.cloudstream3.syncproviders.AccountManager.Companion.animeSkipApi

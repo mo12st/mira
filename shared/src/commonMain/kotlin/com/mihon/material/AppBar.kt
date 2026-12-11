@@ -20,12 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mira.shared.compose.WhiteIconButton
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.action_bar_up_description
-import com.mira.shared.generated.resources.arrow_back
-import com.mira.shared.generated.resources.cancel
-import com.mira.shared.generated.resources.close
+import com.mivo.shared.compose.WhiteIconButton
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.action_bar_up_description
+import com.mivo.shared.generated.resources.arrow_back
+import com.mivo.shared.generated.resources.cancel
+import com.mivo.shared.generated.resources.close
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

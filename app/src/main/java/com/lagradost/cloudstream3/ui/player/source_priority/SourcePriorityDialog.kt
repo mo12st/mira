@@ -5,8 +5,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AlertDialog
-import com.mira.app.R
-import com.mira.app.databinding.PlayerSelectSourcePriorityBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.PlayerSelectSourcePriorityBinding
 import com.lagradost.cloudstream3.utils.txt
 import com.lagradost.cloudstream3.utils.Qualities
 import com.lagradost.cloudstream3.utils.UIHelper.dismissSafe

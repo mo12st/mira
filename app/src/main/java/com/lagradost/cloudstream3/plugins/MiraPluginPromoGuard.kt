@@ -27,7 +27,7 @@ object MiraPluginPromoGuard {
 
     private fun isOurs(className: String): Boolean =
         className.startsWith("com.lagradost.cloudstream3.") ||
-            className.startsWith("com.mira.") ||
+            className.startsWith("com.mivo.") ||
             className.startsWith("android.") ||
             className.startsWith("androidx.")
 

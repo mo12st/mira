@@ -4,8 +4,8 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isGone
 import androidx.fragment.app.activityViewModels
-import com.mira.app.R
-import com.mira.app.databinding.FragmentDownloadQueueBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.FragmentDownloadQueueBinding
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR

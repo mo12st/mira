@@ -7,7 +7,7 @@
  */
 package com.lagradost.cloudstream3.ui.mira
 
-import com.mira.app.R
+import com.mivo.app.R
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View

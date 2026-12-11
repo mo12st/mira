@@ -4,8 +4,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import com.mira.app.R
-import com.mira.app.databinding.AccountSingleBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.AccountSingleBinding
 import com.lagradost.cloudstream3.syncproviders.AuthData
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter

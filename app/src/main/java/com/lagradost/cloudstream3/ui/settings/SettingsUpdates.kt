@@ -10,12 +10,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lagradost.cloudstream3.AutoDownloadMode
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity.showToast
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.app
-import com.mira.app.databinding.LogcatBinding
+import com.mivo.app.databinding.LogcatBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.network.initClient

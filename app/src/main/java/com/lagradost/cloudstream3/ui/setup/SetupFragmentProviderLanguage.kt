@@ -9,9 +9,9 @@ import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.APIHolder
-import com.mira.app.databinding.FragmentSetupProviderLanguagesBinding
+import com.mivo.app.databinding.FragmentSetupProviderLanguagesBinding
 import com.lagradost.cloudstream3.mvvm.safe
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.utils.AppContextUtils.getApiProviderLangSettings
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji

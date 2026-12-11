@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import androidx.preference.PreferenceManager
-import com.mira.app.R
+import com.mivo.app.R
 
 object Globals {
     var beneneCount = 0

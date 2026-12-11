@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.lagradost.cloudstream3.SearchResponse
-import com.mira.app.R
+import com.mivo.app.R
 
 /** A row in the list under the stats. */
 data class MiraProfileRow(

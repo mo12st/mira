@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.utils.videoskip
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.AnimeLoadResponse

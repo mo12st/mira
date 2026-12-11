@@ -3,6 +3,6 @@ app:
   authors: mo12st
   category: entertainment
   description: Android app for streaming and downloading media.
-  icon: https://raw.githubusercontent.com/mo12st/mira/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+  icon: https://raw.githubusercontent.com/mo12st/mivo/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
   releases:
-    url: https://github.com/mo12st/mira/releases
+    url: https://github.com/mo12st/mivo/releases

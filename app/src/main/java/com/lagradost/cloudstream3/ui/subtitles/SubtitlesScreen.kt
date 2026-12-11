@@ -34,7 +34,7 @@ import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
 import coil3.compose.AsyncImage
 import com.lagradost.cloudstream3.CloudStreamApp
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.ui.player.CustomDecoder
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen.launchSafe
@@ -47,7 +47,7 @@ import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment.Companion.subti
 import com.lagradost.cloudstream3.utils.AppUtils.parseJson
 import com.lagradost.cloudstream3.utils.AppUtils.toJsonLiteral
 import com.lagradost.cloudstream3.utils.SubtitleHelper.languages
-import com.mira.shared.compose.ActionDialog
+import com.mivo.shared.compose.ActionDialog
 import com.mihon.common.preference.AndroidPreferenceStore
 import com.mihon.common.preference.DataPreferenceStore
 import com.mihon.common.preference.StatePreferenceStore

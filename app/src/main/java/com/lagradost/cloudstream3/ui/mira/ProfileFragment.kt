@@ -29,7 +29,7 @@ import com.lagradost.cloudstream3.ui.account.AccountSelectActivity2
 import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.MiraSync
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
-import com.mira.app.R
+import com.mivo.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

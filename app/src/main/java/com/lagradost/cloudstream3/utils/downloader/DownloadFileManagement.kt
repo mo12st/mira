@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.getFolderPrefix
 import com.lagradost.cloudstream3.isEpisodeBased

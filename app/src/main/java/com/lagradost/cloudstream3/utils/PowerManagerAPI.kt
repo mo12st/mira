@@ -11,9 +11,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 

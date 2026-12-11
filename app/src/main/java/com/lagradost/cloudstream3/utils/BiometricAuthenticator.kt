@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat.getString
 import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.CommonActivity.showToast
-import com.mira.app.R
+import com.mivo.app.R
 
 object BiometricAuthenticator {
 

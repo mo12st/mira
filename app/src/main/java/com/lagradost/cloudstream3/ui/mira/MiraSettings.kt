@@ -39,7 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mira.app.R
+import com.mivo.app.R
 
 /** One destination behind a settings group. */
 data class MiraSettingGroup(

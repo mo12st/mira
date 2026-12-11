@@ -51,7 +51,7 @@ import com.lagradost.cloudstream3.ui.mira.MiraSpace
 import com.lagradost.cloudstream3.ui.mira.MiraText
 import com.lagradost.cloudstream3.ui.mira.MiraType
 import com.lagradost.cloudstream3.utils.DataStoreHelper.Account
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * The account picker in MIRA's own identity: one page, rows with a hairline between them, the

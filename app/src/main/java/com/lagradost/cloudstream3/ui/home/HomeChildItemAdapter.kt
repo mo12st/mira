@@ -7,12 +7,12 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.preference.PreferenceManager
 import androidx.viewbinding.ViewBinding
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.SearchResponse
-import com.mira.app.databinding.HomeRemoveGridBinding
-import com.mira.app.databinding.HomeRemoveGridExpandedBinding
-import com.mira.app.databinding.HomeResultGridBinding
-import com.mira.app.databinding.HomeResultGridExpandedBinding
+import com.mivo.app.databinding.HomeRemoveGridBinding
+import com.mivo.app.databinding.HomeRemoveGridExpandedBinding
+import com.mivo.app.databinding.HomeResultGridBinding
+import com.mivo.app.databinding.HomeResultGridExpandedBinding
 import com.lagradost.cloudstream3.ui.BaseAdapter
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.ViewHolderState

@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
-import com.mira.shared.compose.ColorCircle
-import com.mira.shared.compose.ColorDialog
+import com.mivo.shared.compose.ColorCircle
+import com.mivo.shared.compose.ColorDialog
 
 @Composable
 fun ColorPreferenceWidget(

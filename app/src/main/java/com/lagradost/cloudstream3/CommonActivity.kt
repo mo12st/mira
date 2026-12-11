@@ -2,7 +2,7 @@ package com.lagradost.cloudstream3
 
 import com.lagradost.cloudstream3.plugins.PluginHostContext
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -40,7 +40,7 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.getKey
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.actions.OpenInAppAction
 import com.lagradost.cloudstream3.actions.VideoClickActionHolder
-import com.mira.app.databinding.ToastBinding
+import com.mivo.app.databinding.ToastBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.syncproviders.AccountManager
 import com.lagradost.cloudstream3.ui.home.HomeChildItemAdapter

@@ -11,7 +11,7 @@ import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
-import com.mira.app.R
+import com.mivo.app.R
 
 /**
  * The XML side of the same rule MiraText applies in Compose: the typeface follows the script of

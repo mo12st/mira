@@ -25,10 +25,10 @@ import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainActivity
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.SearchResponse
-import com.mira.app.databinding.FragmentHomeHeadBinding
-import com.mira.app.databinding.FragmentHomeHeadTvBinding
+import com.mivo.app.databinding.FragmentHomeHeadBinding
+import com.mivo.app.databinding.FragmentHomeHeadTvBinding
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugException
 import com.lagradost.cloudstream3.mvvm.logError

@@ -1,8 +1,8 @@
 package com.lagradost.cloudstream3
 
-import com.mira.app.BuildConfig
+import com.mivo.app.BuildConfig
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.text.format.Formatter.formatFileSize
 import androidx.activity.ComponentActivity
@@ -37,19 +37,19 @@ import com.lagradost.cloudstream3.ui.settings.GithubReleases.APK_REPOSITORY
 import com.lagradost.cloudstream3.ui.settings.GithubReleases.APK_USERNAME
 import com.lagradost.cloudstream3.utils.GitInfo.currentCommitHash
 import com.lagradost.cloudstream3.utils.parseMarkdown
-import com.mira.shared.compose.BlackButton
-import com.mira.shared.compose.Screen
-import com.mira.shared.compose.WhiteButton
-import com.mira.shared.rememberAppSettings
-import com.mira.shared.viewmodels.GithubAction
-import com.mira.shared.viewmodels.GithubAction.AutoSearchForUpdate
-import com.mira.shared.viewmodels.GithubAction.Dismiss
-import com.mira.shared.viewmodels.GithubAction.SearchForUpdate
-import com.mira.shared.viewmodels.GithubAction.SkipUpdate
-import com.mira.shared.viewmodels.GithubAction.Update
-import com.mira.shared.viewmodels.GithubState
-import com.mira.shared.viewmodels.GithubUpdateDialogState
-import com.mira.shared.viewmodels.GithubViewModel
+import com.mivo.shared.compose.BlackButton
+import com.mivo.shared.compose.Screen
+import com.mivo.shared.compose.WhiteButton
+import com.mivo.shared.rememberAppSettings
+import com.mivo.shared.viewmodels.GithubAction
+import com.mivo.shared.viewmodels.GithubAction.AutoSearchForUpdate
+import com.mivo.shared.viewmodels.GithubAction.Dismiss
+import com.mivo.shared.viewmodels.GithubAction.SearchForUpdate
+import com.mivo.shared.viewmodels.GithubAction.SkipUpdate
+import com.mivo.shared.viewmodels.GithubAction.Update
+import com.mivo.shared.viewmodels.GithubState
+import com.mivo.shared.viewmodels.GithubUpdateDialogState
+import com.mivo.shared.viewmodels.GithubViewModel
 import com.mihon.material.padding
 
 object MainActivityScreen : Screen {

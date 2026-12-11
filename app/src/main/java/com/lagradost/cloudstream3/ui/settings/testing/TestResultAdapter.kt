@@ -9,8 +9,8 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.MainAPI
-import com.mira.app.R
-import com.mira.app.databinding.ProviderTestItemBinding
+import com.mivo.app.R
+import com.mivo.app.databinding.ProviderTestItemBinding
 import com.lagradost.cloudstream3.mvvm.getAllMessages
 import com.lagradost.cloudstream3.mvvm.getStackTracePretty
 import com.lagradost.cloudstream3.plugins.PluginManager
@@ -22,7 +22,7 @@ import com.lagradost.cloudstream3.utils.Coroutines.runOnMainThread
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getFlagFromIso
 import com.lagradost.cloudstream3.utils.TestingUtils
 import com.lagradost.cloudstream3.utils.TestingUtils.Logger
-import com.mira.shared.state.LogLevel
+import com.mivo.shared.state.LogLevel
 import java.io.File
 
 class TestResultAdapter() :

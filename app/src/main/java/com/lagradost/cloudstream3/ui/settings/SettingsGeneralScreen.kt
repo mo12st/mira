@@ -20,7 +20,7 @@ import com.lagradost.cloudstream3.AllLanguagesName
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity.activity
 import com.lagradost.cloudstream3.CommonActivity.showToast
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.UnsafeSSL
 import com.lagradost.cloudstream3.app
@@ -33,12 +33,12 @@ import com.lagradost.cloudstream3.utils.BatteryOptimizationChecker.isAppRestrict
 import com.lagradost.cloudstream3.utils.BatteryOptimizationChecker.showRequestIgnoreBatteryOptDialog
 import com.lagradost.cloudstream3.utils.SubtitleHelper.fromTagToLanguageName
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
-import com.mira.shared.AppSettings
-import com.mira.shared.compose.ActionDialog
-import com.mira.shared.compose.PHONE
-import com.mira.shared.compose.isLayout
-import com.mira.shared.rememberAppSettings
-import com.mira.shared.theme.CloudStreamPreviewTheme
+import com.mivo.shared.AppSettings
+import com.mivo.shared.compose.ActionDialog
+import com.mivo.shared.compose.PHONE
+import com.mivo.shared.compose.isLayout
+import com.mivo.shared.rememberAppSettings
+import com.mivo.shared.theme.CloudStreamPreviewTheme
 import com.lagradost.safefile.SafeFile
 import com.mihon.presentation.settings.Preference
 import com.mihon.presentation.settings.SearchableSettings

@@ -5,7 +5,7 @@ import android.text.format.Formatter.formatShortFileSize
 import android.view.View
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.actions.VideoClickActionHolder
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.ui.BasePreferenceFragmentCompat

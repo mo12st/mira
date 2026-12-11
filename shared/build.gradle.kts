@@ -9,7 +9,7 @@ plugins {
 kotlin {
     android {
         // Must be unique
-        namespace = "com.mira.shared"
+        namespace = "com.mivo.shared"
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
 
@@ -61,6 +61,6 @@ dependencies {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.mira.shared.generated.resources"
+    packageOfResClass = "com.mivo.shared.generated.resources"
     generateResClass = auto
 }

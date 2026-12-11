@@ -3,8 +3,8 @@ package com.lagradost.cloudstream3.ui.search
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isGone
-import com.mira.app.databinding.SearchSuggestionFooterBinding
-import com.mira.app.databinding.SearchSuggestionItemBinding
+import com.mivo.app.databinding.SearchSuggestionFooterBinding
+import com.mivo.app.databinding.SearchSuggestionItemBinding
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter
 import com.lagradost.cloudstream3.ui.ViewHolderState

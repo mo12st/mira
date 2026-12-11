@@ -2,8 +2,8 @@ package com.lagradost.cloudstream3.ui.settings
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.app
-import com.mira.shared.viewmodels.GithubFile
-import com.mira.shared.viewmodels.GithubRepository
+import com.mivo.shared.viewmodels.GithubFile
+import com.mivo.shared.viewmodels.GithubRepository
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.io.FileNotFoundException

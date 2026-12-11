@@ -10,11 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.info
-import com.mira.shared.generated.resources.lorem_content
-import com.mira.shared.generated.resources.lorem_title
-import com.mira.shared.theme.CloudStreamPreviewTheme
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.info
+import com.mivo.shared.generated.resources.lorem_content
+import com.mivo.shared.generated.resources.lorem_title
+import com.mivo.shared.theme.CloudStreamPreviewTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.mihon.presentation.secondaryItemAlpha

@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.ui.download
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.annotation.SuppressLint
 import android.text.format.Formatter.formatShortFileSize
@@ -11,8 +11,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.viewbinding.ViewBinding
-import com.mira.app.databinding.DownloadChildEpisodeBinding
-import com.mira.app.databinding.DownloadHeaderEpisodeBinding
+import com.mivo.app.databinding.DownloadChildEpisodeBinding
+import com.mivo.app.databinding.DownloadHeaderEpisodeBinding
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.ui.NoStateAdapter
 import com.lagradost.cloudstream3.ui.ViewHolderState

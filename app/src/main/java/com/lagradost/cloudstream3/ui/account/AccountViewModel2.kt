@@ -5,11 +5,11 @@ import androidx.lifecycle.ViewModel
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKeys
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.utils.DataStoreHelper
-import com.mira.shared.state.ActionHandler
-import com.mira.shared.state.DefaultStateContainer
-import com.mira.shared.state.SearchableData
-import com.mira.shared.state.StateContainer
-import com.mira.shared.state.sortByInt
+import com.mivo.shared.state.ActionHandler
+import com.mivo.shared.state.DefaultStateContainer
+import com.mivo.shared.state.SearchableData
+import com.mivo.shared.state.StateContainer
+import com.mivo.shared.state.sortByInt
 import kotlinx.collections.immutable.persistentMapOf
 import kotlin.random.Random
 import kotlin.random.nextInt

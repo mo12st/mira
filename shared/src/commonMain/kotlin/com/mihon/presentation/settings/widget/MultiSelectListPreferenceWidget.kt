@@ -7,10 +7,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.window.DialogProperties
-import com.mira.shared.compose.MultiSelectDialog
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.cancel
-import com.mira.shared.generated.resources.ok
+import com.mivo.shared.compose.MultiSelectDialog
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.cancel
+import com.mivo.shared.generated.resources.ok
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

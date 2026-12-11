@@ -20,8 +20,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.no_results_found
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.no_results_found
 import com.mihon.presentation.secondaryItemAlpha
 import com.mihon.presentation.settings.widget.TextPreferenceWidget
 import kotlinx.collections.immutable.ImmutableList

@@ -5,8 +5,8 @@ import android.view.ViewGroup
 import androidx.core.view.isGone
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.TvType
-import com.mira.app.databinding.SearchHistoryFooterBinding
-import com.mira.app.databinding.SearchHistoryItemBinding
+import com.mivo.app.databinding.SearchHistoryFooterBinding
+import com.mivo.app.databinding.SearchHistoryItemBinding
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter
 import com.lagradost.cloudstream3.ui.ViewHolderState

@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.syncproviders
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.openBrowser
 import com.lagradost.cloudstream3.CommonActivity.showToast

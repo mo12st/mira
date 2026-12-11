@@ -6,10 +6,10 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import com.lagradost.cloudstream3.AllLanguagesName
-import com.mira.app.BuildConfig
-import com.mira.app.R
+import com.mivo.app.BuildConfig
+import com.mivo.app.R
 import com.lagradost.cloudstream3.TvType
-import com.mira.app.databinding.FragmentPluginsBinding
+import com.mivo.app.databinding.FragmentPluginsBinding
 import com.lagradost.cloudstream3.mvvm.observe
 import com.lagradost.cloudstream3.ui.BaseFragment
 import com.lagradost.cloudstream3.ui.home.HomeFragment.Companion.bindChips

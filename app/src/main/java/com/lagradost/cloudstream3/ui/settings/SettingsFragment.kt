@@ -20,9 +20,9 @@ import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
-import com.mira.app.BuildConfig
-import com.mira.app.R
-import com.mira.app.databinding.MainSettingsBinding
+import com.mivo.app.BuildConfig
+import com.mivo.app.R
+import com.mivo.app.databinding.MainSettingsBinding
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.CommonActivity
 import com.lagradost.cloudstream3.mvvm.logError
@@ -258,7 +258,7 @@ class SettingsFragment : BaseFragment<MainSettingsBinding>(
                 getString(R.string.settings_group_about),
                 getString(R.string.settings_group_about_desc),
                 R.drawable.ic_set_about,
-            ) { CloudStreamApp.openBrowser("https://github.com/mo12st/mira") },
+            ) { CloudStreamApp.openBrowser("https://github.com/mo12st/mivo") },
         )
 
         val compose = ComposeView(ctx).apply {

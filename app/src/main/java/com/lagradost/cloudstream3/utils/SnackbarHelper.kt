@@ -1,6 +1,6 @@
 package com.lagradost.cloudstream3.utils
 
-import com.mira.app.R
+import com.mivo.app.R
 
 import android.app.Activity
 import android.view.View

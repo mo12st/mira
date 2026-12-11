@@ -40,7 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import com.mira.app.R
+import com.mivo.app.R
 import com.lagradost.cloudstream3.plugins.MiraPluginBootstrap
 
 /**

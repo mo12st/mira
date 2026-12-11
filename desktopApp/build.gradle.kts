@@ -31,7 +31,7 @@ tasks.withType<JavaExec> {
 
 compose.desktop {
     application {
-        mainClass = "com.mira.shared.MainKt"
+        mainClass = "com.mivo.shared.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "MIRA"

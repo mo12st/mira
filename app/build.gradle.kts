@@ -115,7 +115,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.mira.app"
+        applicationId = "com.mivo.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = libs.versions.versionCode.get().toInt()
@@ -227,7 +227,7 @@ android {
         }
     }
 
-    namespace = "com.mira.app"
+    namespace = "com.mivo.app"
 }
 
 dependencies {
@@ -378,7 +378,7 @@ dokka {
 
             sourceLink {
                 localDirectory = file("..")
-                remoteUrl("https://github.com/mo12st/mira/tree/main")
+                remoteUrl("https://github.com/mo12st/mivo/tree/main")
                 remoteLineSuffix = "#L"
             }
         }

@@ -3,7 +3,7 @@ package com.mihon.presentation.settings
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import com.mira.shared.compose.Screen
+import com.mivo.shared.compose.Screen
 import com.mihon.presentation.LocalBackPress
 
 interface SearchableSettings : Screen {

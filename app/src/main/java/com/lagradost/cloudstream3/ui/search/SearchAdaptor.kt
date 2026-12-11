@@ -5,8 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.lagradost.cloudstream3.SearchResponse
-import com.mira.app.databinding.SearchResultGridBinding
-import com.mira.app.databinding.SearchResultGridExpandedBinding
+import com.mivo.app.databinding.SearchResultGridBinding
+import com.mivo.app.databinding.SearchResultGridExpandedBinding
 import com.lagradost.cloudstream3.ui.AutofitRecyclerView
 import com.lagradost.cloudstream3.ui.BaseDiffCallback
 import com.lagradost.cloudstream3.ui.NoStateAdapter

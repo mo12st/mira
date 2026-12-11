@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.window.DialogProperties
-import com.mira.shared.generated.resources.Res
-import com.mira.shared.generated.resources.cancel
-import com.mira.shared.generated.resources.error
-import com.mira.shared.generated.resources.ok
+import com.mivo.shared.generated.resources.Res
+import com.mivo.shared.generated.resources.cancel
+import com.mivo.shared.generated.resources.error
+import com.mivo.shared.generated.resources.ok
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
