@@ -155,7 +155,7 @@ fun MiraDetailsScreen(
                         }
                     }
                     items(state.episodes, key = { it.id }) { episode ->
-                        MivoEpisodeRow(episode) { handlers.onEpisode(episode) }
+                        MivoEpisodeRow(episode, onClick = { handlers.onEpisode(episode) })
                     }
                 }
 
