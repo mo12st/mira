@@ -399,10 +399,11 @@ private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
     val expandable = collapsed.length < plot.length
     var expanded by remember(plot) { mutableStateOf(false) }
     val edge = readingEdge()
+    // The body column already carries the 16dp side margin; a second margin here set the plot
+    // 24dp further in than the title and the facts, so the page had two reading edges.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MiraScale.ScreenMargin)
             .padding(top = MiraScale.s2, bottom = MiraScale.s1)
     ) {
         MiraText(
