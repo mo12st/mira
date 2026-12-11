@@ -250,6 +250,42 @@ def main():
                     tap(dialog["cx"], dialog["cy"])
                     time.sleep(3)
                 shot("home-chip")
+                # A series page, reached the way a person reaches it: the مسلسلات chip, then a
+                # title on the filtered page. The search screen never opens its input for the walk,
+                # so this is the road that actually leads to episode rows.
+                series_chip = find(dump(), "مسلسلات", "Series")
+                if series_chip is not None:
+                    tap(series_chip["cx"], series_chip["cy"])
+                    time.sleep(6)
+                    for _ in range(2):
+                        dialog = find(dump(), "Maybe Later", "Maybe later", "Not now",
+                                      "لا شكرا", "لاحقا", "Donate")
+                        if dialog is None:
+                            break
+                        tap(dialog["cx"], dialog["cy"])
+                        time.sleep(3)
+                    shot("home-series-chip")
+                    cards = [n for n in dump()
+                             if n["clickable"] and 8000 < n["area"] < 90000
+                             and n["cy"] > height * 0.70]
+                    if cards:
+                        card = sorted(cards, key=lambda n: n["cy"], reverse=True)[0]
+                        print("opening a series card at", card["cx"], card["cy"])
+                        tap(card["cx"], card["cy"])
+                        time.sleep(10)
+                        if app_in_front():
+                            shot("series-details")
+                            for index in range(2):
+                                adb("shell", "input", "swipe", str(width // 2),
+                                    str(int(height * 0.80)), str(width // 2),
+                                    str(int(height * 0.30)), "400")
+                                time.sleep(3)
+                                shot("series-scrolled-" + str(index + 1))
+                        else:
+                            print("the app is not in front after the series card")
+                    else:
+                        print("no card found on the series-filtered page")
+
                 # A chip that filters leaves Home in place; one that navigates does not. Only go
                 # back when the bar is gone, so a filtering build is not walked out of the app.
                 after = dump()
@@ -511,6 +547,37 @@ def main():
             time.sleep(4)
             shot("keys")
             print("keys page framed")
+            # The page has to react to a save without a restart, and that is provable without a
+            # real key: a dummy value is stored, the state line flips, and it is cleared again.
+            field = find(dump(), "الصق المفتاح هنا", "Paste the key here", "TMDB")
+            if field is not None:
+                tap(field["cx"], field["cy"])
+                time.sleep(2)
+                adb("shell", "input", "text", "not-a-real-key")
+                time.sleep(2)
+                hide_ime()
+                save = find(dump(), "احفظ", "Save", "استبدل", "Replace")
+                if save is not None:
+                    tap(save["cx"], save["cy"])
+                    time.sleep(4)
+                    shot("keys-saved")
+                    print("keys saved frame taken")
+                    # Clear it again: the state line has to go back on its own.
+                    field = find(dump(), "الصق المفتاح هنا", "TMDB")
+                    if field is not None:
+                        tap(field["cx"], field["cy"])
+                        time.sleep(2)
+                        for _ in range(24):
+                            adb("shell", "input", "keyevent", "67")
+                        hide_ime()
+                        clear = find(dump(), "امسح", "Clear", "احفظ", "Save", "استبدل", "Replace")
+                        if clear is not None:
+                            tap(clear["cx"], clear["cy"])
+                            time.sleep(4)
+                            shot("keys-cleared")
+                            print("keys cleared frame taken")
+                else:
+                    print("no save control on the keys page")
         else:
             print("keys row not found on the settings page")
         nodes = dump()
