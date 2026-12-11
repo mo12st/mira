@@ -1547,6 +1547,26 @@ private fun ResultFragmentPhone.synopsisFor(
     return null
 }
 
+/**
+ * A certificate is a short code: R, PG-13, TV-MA, 12+. A provider that sends a tag in the same
+ * field puts junk on the page, and "IMDB" is not a rating: the chip carries a certificate or it is
+ * not drawn at all.
+ */
+private val NOT_A_CERTIFICATE = setOf(
+    "imdb", "tmdb", "hd", "fhd", "uhd", "4k", "8k", "1080p", "720p", "480p", "cam", "hdcam",
+    "webrip", "bluray", "brrip", "dubbed", "subbed", "arabic", "arabic sub", "new", "movie",
+    "film", "series", "tv", "episode", "complete",
+)
+
+private fun String?.asCertificate(): String? {
+    val v = this?.trim() ?: return null
+    if (v.isEmpty() || v.length > 8) return null
+    if (v.lowercase() in NOT_A_CERTIFICATE) return null
+    if (v.none { it.isLetterOrDigit() }) return null
+    if (!v.all { it.isLetterOrDigit() || it == '-' || it == '+' || it == '.' }) return null
+    return v
+}
+
 private fun String?.asRealPlot(): String? {
     // The provider's bracketed award tally is not a plot, so it comes out before the placeholder
     // check: what is left is either a sentence or nothing at all.
@@ -1827,7 +1847,7 @@ private fun String?.asRealPlot(): String? {
             poster = page?.posterImage,
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
             noSynopsisLabel = ctx.getString(R.string.mira_no_synopsis),
-            rating = page?.contentRatingText?.asStringNull(ctx),
+            rating = page?.contentRatingText?.asStringNull(ctx).asCertificate(),
             genres = MiraGenres.arabicAll(page?.tags.orEmpty()),
             genreLabel = ctx.getString(R.string.mira_genre_label),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,

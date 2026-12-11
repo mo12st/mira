@@ -419,11 +419,9 @@ private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
     val edge = readingEdge()
     // The body column already carries the 16dp side margin; a second margin here set the plot
     // 24dp further in than the title and the facts, so the page had two reading edges.
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = MiraScale.s2, bottom = MiraScale.s1)
-    ) {
+    // No padding of its own: the body column already spaces its blocks by one rhythm, so the
+    // action row sits the same distance from the genre line whether a plot is there or not.
+    Column(modifier = Modifier.fillMaxWidth()) {
         MiraText(
             text = if (expanded) plot else collapsed,
             style = MiraTypeTokens.Body.forScriptDirection(plot).copy(textAlign = edge),
