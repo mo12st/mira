@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The front ticket of the mark, scaled to fill the box. The back ticket, the 0.7dp gap
+         between them and the dashed tear line are left out: below about 32dp they fall under a
+         pixel and turn the mark into a red smudge. -->
+    <group
+        android:pivotX="0"
+        android:pivotY="0"
+        android:scaleX="1.74"
+        android:scaleY="1.74"
+        android:translateX="-10.86"
+        android:translateY="-10.87">
+        <path android:fillColor="#F04452" android:fillType="evenOdd"
+            android:pathData="M8.063,10.137 L18.223,10.137 A0.593,0.593 0 0 1 18.816,10.73 L18.816,15.556 A0.593,0.593 0 0 1 18.223,16.149 L8.063,16.149 A0.593,0.593 0 0 1 7.47,15.556 L7.47,10.73 A0.593,0.593 0 0 1 8.063,10.137 Z M6.242,13.143 a1.228,1.228 0 1 0 2.456,0 a1.228,1.228 0 1 0 -2.456,0 Z M17.588,13.143 a1.228,1.228 0 1 0 2.456,0 a1.228,1.228 0 1 0 -2.456,0 Z" />
+    </group>
+</vector>

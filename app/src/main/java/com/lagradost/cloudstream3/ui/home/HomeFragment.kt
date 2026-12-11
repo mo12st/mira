@@ -859,6 +859,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 // is a source name on the surface: the identity allows the title and nothing about
                 // where it came from. The year is the one fact that belongs here.
                 meta = yearMatch?.groupValues?.get(1),
+                // What it is, in one word, next to the year on the hero's meta line.
+                kind = when (categoryOf(src, null)) {
+                    MiraCategory.Movie -> getString(R.string.mira_kind_movie)
+                    MiraCategory.Series -> getString(R.string.mira_kind_series)
+                    MiraCategory.Anime -> getString(R.string.mira_kind_anime)
+                    MiraCategory.Live -> getString(R.string.mira_kind_live)
+                    null -> null
+                },
             )
         }
 

@@ -66,6 +66,8 @@ data class MiraHomeItem(
     val progress: Float? = null,
     val remaining: String? = null,
     val category: MiraCategory? = null,
+    /** What the title is, in one word: فيلم or مسلسل. Drawn on the hero's meta line with the year. */
+    val kind: String? = null,
 )
 
 /**
@@ -308,13 +310,20 @@ private fun Hero(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        // A poster carries its own lettering, and the provider does not always send a wide image:
+        // the hero then falls back to that poster, whose logo lands exactly where our title sits.
+        // The scrim has to be opaque enough at the foot that nothing of the art's own text is
+        // readable behind our words, on every title, not only the ones with a clean backdrop.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.45f to MiraToken.bgCanvas.copy(alpha = 0.30f),
+                        0.30f to MiraToken.bgCanvas.copy(alpha = 0.18f),
+                        0.55f to MiraToken.bgCanvas.copy(alpha = 0.66f),
+                        0.72f to MiraToken.bgCanvas.copy(alpha = 0.92f),
+                        0.85f to MiraToken.bgCanvas,
                         1f to MiraToken.bgCanvas
                     )
                 )
@@ -345,14 +354,42 @@ private fun Hero(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
             )
-            if (item.meta != null) {
-                MiraText(
-                    text = item.meta,
-                    style = MiraTypeTokens.Caption,
-                    color = MiraToken.textSecondary,
-                    maxLines = 1,
-                    textAlign = TextAlign.Start,
-                )
+            // The kind and the year belong to the name, on one line, directly under it and at the
+            // same start edge. Alone and dim, the year read as detached from the title.
+            val kind = item.kind
+            val year = item.meta
+            if (kind != null || year != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s2),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (kind != null) {
+                        MiraText(
+                            text = kind,
+                            style = MiraTypeTokens.List,
+                            color = MiraToken.textPrimary,
+                            maxLines = 1,
+                            textAlign = TextAlign.Start,
+                        )
+                    }
+                    if (kind != null && year != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(3.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(MiraToken.textSecondary)
+                        )
+                    }
+                    if (year != null) {
+                        MiraText(
+                            text = year,
+                            style = MiraTypeTokens.List,
+                            color = MiraToken.textPrimary,
+                            maxLines = 1,
+                            textAlign = TextAlign.Start,
+                        )
+                    }
+                }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
@@ -513,10 +550,14 @@ fun MiraHomeScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MiraScale.s2)
         ) {
+            // The full mark is two tickets, a 0.7dp gap between them and a dashed tear line: at
+            // 24dp those are under a pixel and the whole thing reads as a red smudge. The bar gets
+            // the front ticket on its own, which is the same silhouette with none of the detail
+            // that cannot survive the size.
             Image(
-                painter = painterResource(R.drawable.ic_mira_mark),
+                painter = painterResource(R.drawable.ic_mivo_bar_mark),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(26.dp)
             )
             MiraText(
                 text = state.screenTitle,

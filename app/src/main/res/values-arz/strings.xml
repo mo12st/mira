@@ -353,4 +353,8 @@
     <string name="mira_details_show_less">شوف أقل</string>
     <string name="mira_more_info">المزيد</string>
     <string name="mira_home_title">الرئيسية</string>
+    <string name="mira_kind_movie">فيلم</string>
+    <string name="mira_kind_series">مسلسل</string>
+    <string name="mira_kind_anime">أنمي</string>
+    <string name="mira_kind_live">بث مباشر</string>
 </resources>

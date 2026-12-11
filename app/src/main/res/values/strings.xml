@@ -1118,4 +1118,8 @@
     <string name="mira_details_show_less">Show less</string>
     <string name="mira_more_info">More info</string>
     <string name="mira_home_title">Home</string>
+    <string name="mira_kind_movie">Movie</string>
+    <string name="mira_kind_series">Series</string>
+    <string name="mira_kind_anime">Anime</string>
+    <string name="mira_kind_live">Live</string>
 </resources>
