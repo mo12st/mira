@@ -773,7 +773,26 @@ fun MiraHomeScreen(
                                         horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
                                     ) {
                                         itemsIndexed(state.trending) { index, item ->
-                                            RankedCard(index + 1, item) { actions.onOpen(item) }
+                                            // Every card in the ranking carries its name under the
+                                            // poster, the same two lines the grid uses. A rank
+                                            // number on its own leaves the row unreadable, and the
+                                            // row looked different only because it had more than
+                                            // one card.
+                                            Column(
+                                                modifier = Modifier
+                                                    .width(128.dp)
+                                                    .clickable { actions.onOpen(item) }
+                                            ) {
+                                                RankedCard(index + 1, item) { actions.onOpen(item) }
+                                                Spacer(Modifier.height(MiraScale.s2))
+                                                MiraText(
+                                                    text = item.title,
+                                                    style = MiraTypeTokens.List,
+                                                    color = MiraToken.textPrimary,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                         }
                                     }
                                 }
