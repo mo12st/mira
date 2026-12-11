@@ -259,6 +259,13 @@ def main():
             ensure_app()
             opened = None
             cast_seen = False
+            # The top of Home is the hero and the film shelves; a series lives further down. Two
+            # swipes put the series shelf on screen, so the card the loop picks can be a series and
+            # the episode rows can be framed at all.
+            for _ in range(2):
+                adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.75)),
+                    str(width // 2), str(int(height * 0.30)), "300")
+                time.sleep(2)
             nodes = dump()
             # The biggest clickable thing on the page that is not the tab bar is a poster card.
             # A shelf card, not the hero: the hero is one huge clickable area and its page came
