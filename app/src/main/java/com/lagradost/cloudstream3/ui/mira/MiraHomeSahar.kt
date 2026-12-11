@@ -293,10 +293,23 @@ private fun SaharHero(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
+                // The art is texture, not the subject: a blurred field this light left the white
+                // type fighting a pale wash. 62 percent black flattens it, and the gradient on top
+                // takes it to the identity's own ground at both ends of the hero.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0x66000000))
+                        .background(Color(0x9E000000))
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color(0xCC0E0E12),
+                                1f to Color(0xF00E0E12)
+                            )
+                        )
                 )
             }
         }
