@@ -34,6 +34,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
+import com.lagradost.cloudstream3.ui.mira.hasVisibleTitle
 import com.lagradost.cloudstream3.plugins.MiraFirstRun
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.getActivity
@@ -882,13 +883,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val seen = HashSet<String>()
         fun keep(list: List<SearchResponse>, sectionName: String?): List<SearchResponse> =
             list.filter { src ->
-                val cat = categoryOf(src, sectionName)
-                (wanted == null || cat == wanted) && seen.add(keyOf(src))
+                // An entry with no readable name is junk: it would open a page with an empty hero.
+                src.name.hasVisibleTitle() &&
+                    categoryOf(src, sectionName).let { wanted == null || it == wanted } &&
+                    seen.add(keyOf(src))
             }
 
         val heroSrc = sections.firstNotNullOfOrNull { section ->
             section.items.firstOrNull { src ->
-                (wanted == null || categoryOf(src, section.name) == wanted) && seen.add(keyOf(src))
+                src.name.hasVisibleTitle() &&
+                    (wanted == null || categoryOf(src, section.name) == wanted) &&
+                    seen.add(keyOf(src))
             }
         }
         val firstSection = sections.firstOrNull()
@@ -911,7 +916,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             if (wanted != null && wanted != category) return@mapNotNull null
             val items = ranked
                 .flatMap { section ->
-                    section.items.filter { categoryOf(it, section.name) == category }
+                    section.items
+                        .filter { it.name.hasVisibleTitle() }
+                        .filter { categoryOf(it, section.name) == category }
                 }
                 .filter { seen.add(keyOf(it)) }
                 .take(24)
