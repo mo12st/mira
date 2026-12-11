@@ -32,6 +32,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,8 +75,49 @@ private val TopScrim = 300.dp
 /** The room a rank numeral takes before its poster. */
 private val RankColumn = 76.dp
 
+/**
+ * The home's own tabs, from his screen: a fixed five that are always all drawn, whatever the
+ * source sent. They change which rows the page builds, they are not a list of the categories that
+ * happen to be in the payload.
+ */
+private enum class SaharTab(val label: String) {
+    Home("الرئيسية"),
+    Series("مسلسلات"),
+    Films("أفلام"),
+    New("جديد ورائج"),
+    Mine("قائمتي"),
+}
+
+/** Which rows a tab keeps. Nothing here depends on what a source returned. */
+private fun SaharTab.keepsRow(rail: String?): Boolean = when (this) {
+    SaharTab.Home -> true
+    // A category tab keeps the category's rows and the ranked row, so the page still opens with
+    // something to look at rather than a single shelf.
+    SaharTab.Series, SaharTab.Films -> true
+    // New and Popular is the ranked row and the discovery rows, nothing else.
+    SaharTab.New -> rail == "trending" || rail == "discovery"
+    // My List is what he saved; until the library is published into this screen it has no rows.
+    SaharTab.Mine -> false
+}
+
+/** Whether one title belongs to the tab that is showing. */
+private fun SaharTab.keepsItem(item: MiraHomeItem): Boolean = when (this) {
+    SaharTab.Home, SaharTab.New -> true
+    SaharTab.Series -> item.category == MiraCategory.Series || item.category == MiraCategory.Anime
+    SaharTab.Films -> item.category == MiraCategory.Movie
+    SaharTab.Mine -> false
+}
+
 @Composable
 fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
+    var tab by remember { mutableStateOf(SaharTab.Home) }
+    val keep: (MiraHomeItem) -> Boolean = { tab.keepsItem(it) }
+    val continueRows = if (tab.keepsRow("continue")) state.continueWatching.filter(keep) else emptyList()
+    val trendingRows = if (tab.keepsRow("trending")) state.trending.filter(keep) else emptyList()
+    val railRows = if (tab.keepsRow("rails")) {
+        state.rails.map { it.copy(items = it.items.filter(keep)) }.filter { it.items.isNotEmpty() }
+    } else emptyList()
+    val discoveryRows = if (tab.keepsRow("discovery")) state.discovery.filter(keep) else emptyList()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -84,11 +129,10 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
                 SaharHero(
                     hero = hero,
                     label = state.heroLabel,
-                    chips = state.chips,
-                    selected = state.selectedChip,
+                    tab = tab,
+                    onTab = { tab = it },
                     playLabel = state.playLabel,
                     moreLabel = state.moreLabel,
-                    onChip = actions.onChip,
                     onPlay = { actions.onPlay(hero) },
                     onOpen = { actions.onOpen(hero) },
                 )
@@ -97,9 +141,11 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
 
         // A page with nothing behind the hero says so where the shelves would be, rather than
         // ending in a black field with no word about why.
-        val noRows = state.continueWatching.isEmpty() && state.trending.isEmpty() &&
+        // A tab that keeps nothing shows an empty rows area, not a message: the message belongs to
+        // the source having no rows at all, which is a different fact.
+        val sourceEmpty = state.continueWatching.isEmpty() && state.trending.isEmpty() &&
             state.rails.isEmpty() && state.discovery.isEmpty()
-        if (noRows) {
+        if (sourceEmpty) {
             item {
                 Text(
                     text = state.emptyTitle ?: "",
@@ -111,37 +157,37 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
             }
         }
 
-        if (state.continueWatching.isNotEmpty()) {
+        if (continueRows.isNotEmpty()) {
             item {
                 SaharRow(
                     title = state.continueLabel,
-                    items = state.continueWatching,
+                    items = continueRows,
                     actions = actions,
                 )
             }
         }
 
-        if (state.trending.isNotEmpty()) {
+        if (trendingRows.isNotEmpty()) {
             item {
                 SaharRankedRow(
                     title = state.trendingLabel,
-                    items = state.trending,
+                    items = trendingRows,
                     actions = actions,
                 )
             }
         }
 
-        state.rails.filter { it.items.isNotEmpty() }.forEach { rail ->
+        railRows.forEach { rail ->
             item(key = "rail-" + rail.title) {
                 SaharRow(title = rail.title, items = rail.items, actions = actions)
             }
         }
 
-        if (state.discovery.isNotEmpty()) {
+        if (discoveryRows.isNotEmpty()) {
             item {
                 SaharRow(
                     title = state.discoverLabel,
-                    items = state.discovery,
+                    items = discoveryRows,
                     actions = actions,
                 )
             }
@@ -168,11 +214,10 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
 private fun SaharHero(
     hero: MiraHomeItem,
     label: String?,
-    chips: List<MiraChip>,
-    selected: MiraCategory?,
+    tab: SaharTab,
+    onTab: (SaharTab) -> Unit,
     playLabel: String,
     moreLabel: String,
-    onChip: (MiraCategory?) -> Unit,
     onPlay: () -> Unit,
     onOpen: () -> Unit,
 ) {
@@ -240,7 +285,7 @@ private fun SaharHero(
                     fontFamily = MiraFonts.DisplayArabic,
                 )
             }
-            SaharTabs(chips = chips, selected = selected, onChip = onChip)
+            SaharTabs(tab = tab, onTab = onTab)
             Spacer(Modifier.weight(1f))
             Column(
                 modifier = Modifier
@@ -286,25 +331,24 @@ private fun SaharHero(
     }
 }
 
-/** His category tabs: text only, 15sp, selected white SemiBold, 20dp apart, inside the hero. */
+/** His category tabs: five of them, always, text only, 15sp, selected white SemiBold. */
 @Composable
-private fun SaharTabs(chips: List<MiraChip>, selected: MiraCategory?, onChip: (MiraCategory?) -> Unit) {
-    if (chips.isEmpty()) return
+private fun SaharTabs(tab: SaharTab, onTab: (SaharTab) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        items(chips) { chip ->
-            val active = chip.category == selected
+        items(SaharTab.entries.toList()) { entry ->
+            val active = entry == tab
             Text(
-                text = chip.label,
+                text = entry.label,
                 color = if (active) Color.White else MiraToken.textSecondary,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                 fontSize = 15.sp,
                 fontFamily = MiraFonts.TextArabic,
                 maxLines = 1,
                 modifier = Modifier
-                    .clickable { onChip(chip.category) }
+                    .clickable { onTab(entry) }
                     .padding(vertical = 10.dp),
             )
         }
