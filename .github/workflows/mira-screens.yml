@@ -69,14 +69,7 @@ jobs:
             # A 320x640 frame is the stress case, not a phone. The same build is walked at a
             # realistic portrait size too, so a defect can be told apart from a small-screen
             # artifact instead of being guessed at.
-            if [ -n "$SIZE" ]; then
-              W=$(echo "$SIZE" | cut -dx -f1)
-              H=$(echo "$SIZE" | cut -dx -f2)
-              D=$(echo "$SIZE" | cut -dx -f3)
-              adb shell wm size "${W}x${H}"
-              adb shell wm density "$D"
-              sleep 5
-            fi
+            if [ -n "$SIZE" ]; then W=$(echo "$SIZE" | cut -dx -f1); H=$(echo "$SIZE" | cut -dx -f2); D=$(echo "$SIZE" | cut -dx -f3); adb shell wm size "${W}x${H}"; adb shell wm density "$D"; sleep 5; fi
             ./scripts/emulator-walk.sh shots ${{ inputs.network }}
 
       - name: Keep the screenshots
