@@ -1796,11 +1796,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 val floor = (24 * view.resources.displayMetrics.density).toInt()
                 val inset = maxOf(reported, systemNav, floor)
                 view.updatePadding(bottom = inset)
-                // The height is fixed from the density, so the inset is added to it here rather
-                // than eating into the bar's own 72dp.
-                view.layoutParams = view.layoutParams.apply {
-                    height = (72 * windowDensity).toInt() + inset
-                }
+
                 androidx.core.view.WindowInsetsCompat.CONSUMED
             }
             val barMenu = b.navView.menu
@@ -1823,12 +1819,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // minimum came out 66px tall instead of 168, so the icon and the label were clipped
             // into a white block and a line. Pin the density to the window's, so the bar draws at
             // the size it was designed at on every screen.
-            // The view measured 66px, a quarter of the 168px its own content asks for, so the bar
-            // clipped into a block. Its height is set from the window density instead of being
-            // left to wrap_content, and the inset listener adds the system bar under it.
-            b.navBarCompose.layoutParams = b.navBarCompose.layoutParams.apply {
-                height = (72 * windowDensity).toInt()
-            }
+            // The height is a plain 72dp in the layout, so a dp is measured with the window's own
+            // density. Setting it here as pixels is what produced a 63px bar: this view's
+            // resources report a density of 0.875 while the screen is 2.625.
             b.navBarCompose.setContent {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalDensity provides
