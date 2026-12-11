@@ -66,7 +66,7 @@ private val HeroHeight = 560.dp
 private val HeroFade = 300.dp
 
 /** The top scrim: dark at the top edge, gone by 240dp. */
-private val TopScrim = 240.dp
+private val TopScrim = 300.dp
 
 /** The room a rank numeral takes before its poster. */
 private val RankColumn = 76.dp
@@ -131,7 +131,7 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
             }
         }
 
-        state.rails.forEach { rail ->
+        state.rails.filter { it.items.isNotEmpty() }.forEach { rail ->
             item(key = "rail-" + rail.title) {
                 SaharRow(title = rail.title, items = rail.items, actions = actions)
             }
@@ -200,8 +200,13 @@ private fun SaharHero(
                 .height(TopScrim)
                 .align(Alignment.TopCenter)
                 .background(
+                    // Four stops, not a two-stop fade: the wordmark and the tab row sit on at
+                    // least 70 percent black whatever the artwork is underneath, and the band has
+                    // dissolved by the hero's midpoint.
                     Brush.verticalGradient(
-                        0f to Color(0xD90E0E12),
+                        0f to Color(0xE60E0E12),
+                        0.40f to Color(0xB30E0E12),
+                        0.70f to Color(0x400E0E12),
                         1f to Color(0x000E0E12)
                     )
                 )
@@ -382,6 +387,9 @@ private fun SaharMore(label: String, onClick: () -> Unit) {
 /** His shelf: an 18sp heading, then his 200x113 cards, 8dp apart, 16dp from the edges. */
 @Composable
 private fun SaharRow(title: String, items: List<MiraHomeItem>, actions: MiraHomeActions) {
+    // A heading with nothing under it is a broken screen, not a loading state: a shelf with no
+    // titles draws nothing at all.
+    if (items.isEmpty()) return
     Column(Modifier.padding(top = 4.dp, bottom = 10.dp)) {
         Text(
             text = title,
@@ -405,6 +413,7 @@ private fun SaharRow(title: String, items: List<MiraHomeItem>, actions: MiraHome
 /** The ranked shelf: the numeral outside the poster, bottom-aligned to it, as his row draws it. */
 @Composable
 private fun SaharRankedRow(title: String, items: List<MiraHomeItem>, actions: MiraHomeActions) {
+    if (items.isEmpty()) return
     Column(Modifier.padding(top = 4.dp, bottom = 10.dp)) {
         Text(
             text = title,
