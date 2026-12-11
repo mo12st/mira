@@ -365,12 +365,26 @@ def main():
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(3)
         if tab == "search":
-            # A query, so the walk photographs results and not only the empty screen.
+            # A query, so the walk photographs results and not only the empty screen. The field is
+            # found by what it does, not by being the first thing near the top: the search screen
+            # carries a header row too, and tapping that walked the whole run into the profile page
+            # and then the library, which is why three runs framed no series at all.
             nodes = dump()
-            field = next((x for x in nodes if x["cy"] < height * 0.35), None)
-            if field is not None:
-                tap(field["cx"], field["cy"])
+            hints = ("دوّر", "ابحث", "بحث", "Search")
+            cand = [x for x in nodes if any(w in x["text"] for w in hints)]
+            if not cand:
+                cand = [x for x in nodes if int(height * 0.08) <= x["cy"] <= int(height * 0.32)]
+            field = None
+            for c in cand:
+                tap(c["cx"], c["cy"])
                 time.sleep(2)
+                if ime_shown():
+                    field = c
+                    break
+                # Not the field: it opened something. Go back before trying the next candidate.
+                adb("shell", "input", "keyevent", "4")
+                time.sleep(2)
+            if field is not None:
                 adb("shell", "input", "text", "avatar")
                 time.sleep(2)
                 adb("shell", "input", "keyevent", "66")
