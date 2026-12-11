@@ -69,6 +69,16 @@ TAB_Y=$(( H - 60 ))
 for p in POST_NOTIFICATIONS READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_VIDEO READ_MEDIA_IMAGES; do adb shell pm grant com.mivo.app android.permission.$p; done
 adb shell pm grant com.mivo.app android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell pm list packages | grep mira > "$OUT/packages.txt" || true
+# The launcher proof: the app's own icon, in the drawer, in place next to its neighbours. Taken
+# before the app is opened, so nothing of ours is in front of the launcher.
+adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1 || true
+sleep 3
+adb shell input swipe $(( W / 2 )) $(( H * 85 / 100 )) $(( W / 2 )) $(( H / 3 )) 300 > /dev/null 2>&1 || true
+sleep 5
+adb exec-out screencap -p > "$OUT/00-drawer.png" 2>/dev/null || true
+adb exec-out uiautomator dump /sdcard/drawer.xml > /dev/null 2>&1; adb pull /sdcard/drawer.xml "$OUT/00-drawer-ui.xml" > /dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME > /dev/null 2>&1 || true
+sleep 2
 adb shell am start -W -n com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2 > "$OUT/launch.txt" 2>&1
 sleep 12
 adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/launch.txt" || true
