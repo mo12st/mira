@@ -841,10 +841,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             // the title instead of sitting inside it. Only a trailing bracketed year is taken, so
             // a title that legitimately contains a year keeps it.
             val yearMatch = Regex("\\(\\s*(\\d{4})\\s*\\)\\s*$").find(src.name)
-            val shownName = if (yearMatch != null) {
+            // A Latin title the provider wrote entirely in lower case is a casing choice, not a
+            // name: "avatar" on a card next to "Avatar: Fire and Ash" on the hero is one screen
+            // disagreeing with itself about the same film. A title that has any capital is left
+            // exactly as the provider wrote it, and Arabic titles are never touched.
+            val casing = if (yearMatch != null) {
                 src.name.substring(0, yearMatch.range.first).trim()
             } else {
                 src.name
+            }
+            val shownName = if (casing.any { it.isUpperCase() } || casing.any { it in '\u0600'..'\u06FF' }) {
+                casing
+            } else {
+                casing.split(' ').joinToString(" ") { word ->
+                    word.replaceFirstChar { it.uppercaseChar() }
+                }
             }
             return MiraHomeItem(
                 id = key,

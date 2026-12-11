@@ -496,10 +496,15 @@ private fun CollectionBand(band: MiraHomeBand, onOpen: () -> Unit) {
  * so it stays legible on a bright poster without a box drawn around it.
  */
 @Composable
-private fun RankedCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
+private fun RankedCard(
+    rank: Int,
+    item: MiraHomeItem,
+    width: Dp = 128.dp,
+    onClick: () -> Unit,
+) {
     Box(
         modifier = Modifier
-            .width(128.dp)
+            .width(width)
             .aspectRatio(2f / 3f)
             .clip(RoundedCornerShape(MiraRadius.Poster))
             .background(MiraToken.bgSurface2)
@@ -707,39 +712,38 @@ fun MiraHomeScreen(
                                     seeAll = state.seeAllLabel,
                                     onSeeAll = { actions.onSeeAll(state.trendingLabel) }
                                 )
-                                // A ranking of one is not a row. Rather than leave a single card at
-                                // one edge with the rest of the width empty, the one entry is drawn
-                                // as a feature: the same numbered card, with its name beside it, so
-                                // the width is used and the section does not read as a broken rail.
+                                // A ranking of one is not a row, and a card with its name beside it
+                                // is a different layout from every other card on the page: the name
+                                // has to sit under the poster, on the poster's own edge, the way it
+                                // does everywhere else. So the one entry is drawn as a wider card
+                                // with its name under it, which fills the row instead of leaving
+                                // half the width empty.
                                 if (state.trending.size == 1) {
                                     val only = state.trending.first()
-                                    Row(
+                                    Column(
                                         modifier = Modifier
-                                            .fillMaxWidth()
                                             .padding(horizontal = MiraScale.ScreenMargin)
                                             .clickable { actions.onOpen(only) },
-                                        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
-                                        verticalAlignment = Alignment.CenterVertically
+                                        horizontalAlignment = Alignment.Start
                                     ) {
-                                        RankedCard(1, only) { actions.onOpen(only) }
-                                        Column(modifier = Modifier.weight(1f)) {
+                                        RankedCard(1, only, width = 196.dp) { actions.onOpen(only) }
+                                        Spacer(Modifier.height(MiraScale.s2))
+                                        MiraText(
+                                            text = only.title,
+                                            style = MiraTypeTokens.List,
+                                            color = MiraToken.textPrimary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        only.meta?.let { meta ->
+                                            Spacer(Modifier.height(MiraScale.s1))
                                             MiraText(
-                                                text = only.title,
-                                                style = MiraTypeTokens.Section,
-                                                color = MiraToken.textPrimary,
-                                                maxLines = 2,
+                                                text = meta,
+                                                style = MiraTypeTokens.Caption,
+                                                color = MiraToken.textSecondary,
+                                                maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
-                                            only.meta?.let { meta ->
-                                                Spacer(Modifier.height(MiraScale.s1))
-                                                MiraText(
-                                                    text = meta,
-                                                    style = MiraTypeTokens.Caption,
-                                                    color = MiraToken.textSecondary,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
                                         }
                                     }
                                 } else {
