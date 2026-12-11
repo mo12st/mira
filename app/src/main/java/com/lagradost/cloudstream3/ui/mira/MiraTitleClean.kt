@@ -21,8 +21,11 @@ object MiraTitleClean {
     /** A bracketed year, anywhere: it is metadata, never part of the name. */
     private val bracketedYear = Regex("""\(\s*((?:19|20)\d{2})\s*\)""")
 
-    /** A year sitting on its own at the end of the name. */
-    private val trailingYear = Regex("""(?:^|\s)((?:19|20)\d{2})\s*$""")
+    /**
+     * A year behind a separator at the end of the name ("Dune | 2021"). A bare number at the end is
+     * not taken: "Blade Runner 2049" is a title, not a release year.
+     */
+    private val separatorYear = Regex("""\s*[-|–—]\s*((?:19|20)\d{2})\s*$""")
 
     /**
      * An episode marker at the end, in either language: "الحلقة 10", "حلقة 10", "EP10", "E10",
@@ -30,7 +33,7 @@ object MiraTitleClean {
      * separator stands in front of it ("- 10", "| 10"), so "Blade Runner 2049" keeps its number.
      */
     private val episodeMarker = Regex(
-        """(?i)\s*(?:[-|–—:]\s*)?(?:(?:الحلقة|حلقة|episode|ep|e)\s*\.?\s*\d+(?:\s*[-–—]\s*\d+)?|[-|–—]\s*\d{1,3})\s*$"""
+        """(?i)\s*(?:[-|–—:]\s*)?(?:(?:الحلقة|حلقة|episode|ep|e)\s*\.?\s*\d+(?:\s*[-–—]\s*\d+)?|s\d{1,2}\s*e\d{1,3}|[-|–—]\s*\d{1,3})\s*$"""
     )
 
     /** Release tags a listing carries after the episode number. */
@@ -58,16 +61,26 @@ object MiraTitleClean {
             name = name.removeRange(match.range)
         }
         if (year == null) {
-            trailingYear.find(name)?.let { match ->
+            separatorYear.find(name)?.let { match ->
                 year = match.groupValues[1].toIntOrNull()
                 name = name.removeRange(match.range)
             }
         }
 
-        // A series' episode is not the thing being offered: the marker goes and the series name
-        // stays. The tag that follows it ("TV") is not part of the name either.
-        name = episodeMarker.replace(name, "")
+        // The tag comes off before the episode marker, because it sits after it ("… الحلقة 10 TV"),
+        // and the pair repeats: a listing can carry a tag, an episode and another tag.
+        repeat(2) {
+            name = releaseTag.replace(name, "")
+            name = episodeMarker.replace(name, "")
+        }
         name = releaseTag.replace(name, "")
+        // "Dune | 2021 | HD" only shows its year once the tag behind it is gone.
+        if (year == null) {
+            separatorYear.find(name)?.let { match ->
+                year = match.groupValues[1].toIntOrNull()
+                name = name.removeRange(match.range)
+            }
+        }
 
         name = doubleSeparator.replace(name, " $1 ")
         name = spacedSeparator.replace(name, " $1 ")
