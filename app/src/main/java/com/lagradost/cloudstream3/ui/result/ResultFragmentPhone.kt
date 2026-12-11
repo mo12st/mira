@@ -61,6 +61,8 @@ import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DOWNLOAD
 import com.lagradost.cloudstream3.ui.mira.MiraCastMember
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsAction
+import com.lagradost.cloudstream3.ui.mira.MiraGenres
+import com.lagradost.cloudstream3.ui.mira.asCleanPlot
 import com.lagradost.cloudstream3.ui.mira.hasArabicScript
 import com.lagradost.cloudstream3.ui.mira.hasVisibleTitle
 import com.lagradost.cloudstream3.ui.mira.MiraDetailsEpisode
@@ -1511,7 +1513,9 @@ private val PLACEHOLDER_PLOTS = setOf(
 )
 
 private fun String?.asRealPlot(): String? {
-    val s = this?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    // The provider's bracketed award tally is not a plot, so it comes out before the placeholder
+    // check: what is left is either a sentence or nothing at all.
+    val s = this.asCleanPlot()?.takeIf { it.isNotEmpty() } ?: return null
     return s.takeIf { it.trim('.', ' ', ':', '…').lowercase() !in PLACEHOLDER_PLOTS }
 }
 
@@ -1664,7 +1668,8 @@ private fun String?.asRealPlot(): String? {
                 // The episode mark stays left to right inside an Arabic label, or bidi moves it
                 // to the wrong end of the sentence.
                 val seasonNo = episodes.firstOrNull { it.id == resumeEpisode.id }?.season ?: 1
-                val mark = "\u2066S" + seasonNo + " · E" + resumeEpisode.number + "\u2069"
+                // The mark is Arabic too, and it needs no isolate: the whole label runs one way.
+                val mark = "م" + seasonNo + " · ح" + resumeEpisode.number
                 ctx.getString(R.string.mira_continue_ep, mark)
             }
             episodesMarked.isNotEmpty() -> ctx.getString(R.string.mira_play)
@@ -1773,7 +1778,7 @@ private fun String?.asRealPlot(): String? {
             noPosterLabel = ctx.getString(R.string.mira_no_poster),
             noSynopsisLabel = ctx.getString(R.string.mira_no_synopsis),
             rating = page?.contentRatingText?.asStringNull(ctx),
-            genres = page?.tags.orEmpty(),
+            genres = MiraGenres.arabicAll(page?.tags.orEmpty()),
             genreLabel = ctx.getString(R.string.mira_genre_label),
             backdrop = page?.backgroundPosterUrl ?: page?.posterBackgroundImage ?: page?.posterImage,
             kind = kind.takeIf { it.isNotEmpty() }?.joinToString(" · "),

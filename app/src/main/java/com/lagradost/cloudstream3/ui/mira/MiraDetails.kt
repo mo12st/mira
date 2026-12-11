@@ -234,6 +234,23 @@ private fun TextStyle.forScriptDirection(text: String): TextStyle =
     }
 
 /**
+ * The edge the page reads from: the layout's own start edge, in from the screen margin. A Latin
+ * title or plot still sets its lines at that edge, or the page ends up with two reading edges.
+ */
+@Composable
+private fun readingEdge(): TextAlign =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
+
+/** Cuts on a word boundary and ends with one ellipsis; a half word is never shown. */
+private fun String.clipWords(limit: Int): String {
+    if (length <= limit) return this
+    val head = take(limit)
+    val space = head.lastIndexOf(' ')
+    val cut = if (space > limit / 2) space else limit
+    return head.take(cut).trimEnd(' ', ',', ';', ':', '.', '،', '·', '-') + "…"
+}
+
+/**
  * The hero and the title block as one piece, the way the concept page has it: backdrop at the
  * top, the poster overlapping its lower edge, and the words beside the poster starting at the
  * poster's own top edge. The poster is the anchor, so the block cannot float away from the art.
@@ -376,9 +393,12 @@ private fun DetailsHero(state: MiraDetailsState, onBack: () -> Unit) {
  */
 @Composable
 private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
-    // Four lines of this body style is roughly this many characters; below it nothing is hidden.
-    val expandable = plot.length > 180
+    // The collapsed plot ends on a whole word with one ellipsis; the line clamp used to cut a
+    // word in half ("Her li..."), which reads as a broken page rather than a shorter one.
+    val collapsed = remember(plot) { plot.clipWords(150) }
+    val expandable = collapsed.length < plot.length
     var expanded by remember(plot) { mutableStateOf(false) }
+    val edge = readingEdge()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -386,10 +406,10 @@ private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
             .padding(top = MiraScale.s2, bottom = MiraScale.s1)
     ) {
         MiraText(
-            text = plot,
-            style = MiraTypeTokens.Body.forScriptDirection(plot).copy(textAlign = TextAlign.Start),
+            text = if (expanded) plot else collapsed,
+            style = MiraTypeTokens.Body.forScriptDirection(plot).copy(textAlign = edge),
             color = MiraToken.textSecondary,
-            maxLines = if (!expandable || expanded) Int.MAX_VALUE else 4,
+            maxLines = Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -710,7 +730,7 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
                     fontSize = 34.sp,
                     lineHeight = 36.sp,
                     fontWeight = FontWeight.Bold,
-                ).forScriptDirection(state.title).copy(textAlign = TextAlign.Start),
+                ).forScriptDirection(state.title).copy(textAlign = readingEdge()),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -751,7 +771,8 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
                 if (facts.isNotBlank()) {
                     MiraText(
                         text = facts,
-                        style = MiraTypeTokens.Caption.forScriptDirection(facts),
+                        style = MiraTypeTokens.Caption.forScriptDirection(facts)
+                            .copy(textAlign = readingEdge()),
                         color = MiraToken.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -822,7 +843,8 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
             val line = state.genres.joinToString(" · ")
             MiraText(
                 text = if (state.genreLabel.isBlank()) line else "${state.genreLabel} $line",
-                style = MiraTypeTokens.Caption.forScriptDirection(line).copy(textAlign = TextAlign.Start),
+                style = MiraTypeTokens.Caption.forScriptDirection(line)
+                    .copy(textAlign = readingEdge()),
                 color = MiraToken.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
