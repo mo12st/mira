@@ -70,8 +70,25 @@ private val urlLikeTitle = Regex("^\\s*(https?://|www\\.)", RegexOption.IGNORE_C
  * A name has letters in it. A bare URL is the provider's address, not a name: on a hero it reads as
  * junk exactly as an empty title does, so it is treated the same way.
  */
+private val fileOrEpisodeName = Regex(
+    "(?i)(" +
+        "\\bS\\d{1,2}\\s*E\\d{1,3}\\b" + "|" +          // S01E01
+        "\\.(mkv|mp4|avi|webm|m3u8|ts|srt)\\b" + "|" +         // a file extension
+        "\\b(2160p|1080p|720p|480p|WEB[- ]?DL|WEBRip|BluRay|x264|x265|HEVC)\\b" + // a release tag
+        ")"
+)
+
+/**
+ * A name is also not a file name. One provider hands home an entry called "Breaking Bad S01E01",
+ * which is an episode marker sitting where a title belongs, and the same shape turns up with a
+ * video extension or a resolution tag. Those read as junk on a shelf exactly as a bare URL does.
+ * The pattern stays narrow on purpose: a real title that happens to contain a number is still a
+ * title, and a provider's own words are never rewritten.
+ */
 fun String.hasVisibleTitle(): Boolean =
-    any { it.isLetterOrDigit() } && !urlLikeTitle.containsMatchIn(this)
+    any { it.isLetterOrDigit() } &&
+        !urlLikeTitle.containsMatchIn(this) &&
+        !fileOrEpisodeName.containsMatchIn(this)
 
 /**
  * Page 10 of the identity: the Latin faces are for Latin names, numbers and letters only, and

@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -126,6 +129,9 @@ fun MiraPosterCard(
     width: Int? = 132,
     onClick: () -> Unit = {},
 ) {
+    // A card with no art is not drawn. A grey rectangle with a name under it is a placeholder,
+    // and a missing asset never shows as a placeholder on this screen.
+    if (item.poster.isNullOrBlank()) return
     Column(
         modifier = modifier
             .let { if (width != null) it.width(width.dp) else it.fillMaxWidth() }
@@ -166,7 +172,8 @@ fun MiraPosterCard(
             text = item.title,
             style = MiraTypeTokens.List,
             color = MiraToken.textPrimary,
-            maxLines = 1,
+            // Two lines, so a name that nearly fits is not cut mid-word at the first line.
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (item.meta != null) {
@@ -512,7 +519,16 @@ fun MiraHomeScreen(
     state: MiraHomeState,
     actions: MiraHomeActions = MiraHomeActions(),
 ) {
-    Column(modifier = Modifier.fillMaxSize().background(MiraToken.bgCanvas)) {
+    // The app draws under the status bar, and a heading that scrolls to that height sits on the
+    // clock. The page keeps the status row to itself instead, so nothing on it is ever drawn
+    // behind the time and the icons.
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MiraToken.bgCanvas)
+            .padding(top = statusTop)
+    ) {
         when {
             state.error != null -> Message(
                 title = state.error,
@@ -622,12 +638,49 @@ fun MiraHomeScreen(
                                 seeAll = state.seeAllLabel,
                                 onSeeAll = { actions.onSeeAll(state.trendingLabel) }
                             )
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                            ) {
-                                itemsIndexed(state.trending) { index, item ->
-                                    RankedCard(index + 1, item) { actions.onOpen(item) }
+                            // A ranking of one is not a row. Rather than leave a single card at
+                            // one edge with the rest of the width empty, the one entry is drawn
+                            // as a feature: the same numbered card, with its name beside it, so
+                            // the width is used and the section does not read as a broken rail.
+                            if (state.trending.size == 1) {
+                                val only = state.trending.first()
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = MiraScale.ScreenMargin)
+                                        .clickable { actions.onOpen(only) },
+                                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RankedCard(1, only) { actions.onOpen(only) }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        MiraText(
+                                            text = only.title,
+                                            style = MiraTypeTokens.Section,
+                                            color = MiraToken.textPrimary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        only.meta?.let { meta ->
+                                            Spacer(Modifier.height(MiraScale.s1))
+                                            MiraText(
+                                                text = meta,
+                                                style = MiraTypeTokens.Caption,
+                                                color = MiraToken.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+                                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                ) {
+                                    itemsIndexed(state.trending) { index, item ->
+                                        RankedCard(index + 1, item) { actions.onOpen(item) }
+                                    }
                                 }
                             }
                         }

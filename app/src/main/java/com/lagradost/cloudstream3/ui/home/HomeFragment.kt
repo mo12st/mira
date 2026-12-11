@@ -885,6 +885,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             list.filter { src ->
                 // An entry with no readable name is junk: it would open a page with an empty hero.
                 src.name.hasVisibleTitle() &&
+                    // A title with no art draws as a grey rectangle, and a missing asset never
+                    // shows as a placeholder on this screen: it is left out instead.
+                    !src.posterUrl.isNullOrBlank() &&
                     categoryOf(src, sectionName).let { wanted == null || it == wanted } &&
                     seen.add(keyOf(src))
             }
@@ -892,6 +895,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val heroSrc = sections.firstNotNullOfOrNull { section ->
             section.items.firstOrNull { src ->
                 src.name.hasVisibleTitle() &&
+                    !src.posterUrl.isNullOrBlank() &&
                     (wanted == null || categoryOf(src, section.name) == wanted) &&
                     seen.add(keyOf(src))
             }
@@ -917,7 +921,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
             val items = ranked
                 .flatMap { section ->
                     section.items
-                        .filter { it.name.hasVisibleTitle() }
+                        .filter { it.name.hasVisibleTitle() && !it.posterUrl.isNullOrBlank() }
                         .filter { categoryOf(it, section.name) == category }
                 }
                 .filter { seen.add(keyOf(it)) }
