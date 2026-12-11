@@ -1762,6 +1762,7 @@ private fun String?.asRealPlot(): String? {
             // fragment_result_swipe.xml, which carries no result_share view, so the old listener
             // never existed on this screen and the action could never appear on any title.
             val shareUrl = page?.url
+            val shareName = page?.name?.asStringNull(ctx).orEmpty()
             add(
                 MiraDetailsAction(
                     label = ctx.getString(R.string.mira_share_action),
@@ -1770,10 +1771,10 @@ private fun String?.asRealPlot(): String? {
                     try {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, title)
+                            putExtra(Intent.EXTRA_SUBJECT, shareName)
                             putExtra(Intent.EXTRA_TEXT, shareUrl.orEmpty())
                         }
-                        ctx.startActivity(Intent.createChooser(send, title))
+                        ctx.startActivity(Intent.createChooser(send, shareName))
                     } catch (e: Exception) {
                         logError(e)
                     }
