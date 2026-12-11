@@ -127,12 +127,19 @@ def ensure_app():
         return True
     print("the app is not in front, bringing it back")
     for attempt in range(3):
-        adb("shell", "am", "start", "-W", "-n",
-            "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
-        for _ in range(6):
-            time.sleep(2)
-            if app_in_front():
-                return True
+        # The account-select activity is the app's cold-start door, but a process that is already
+        # alive does not always come back through it, and the logcat shows the process still
+        # running while the launcher stayed in front for the rest of a run. MainActivity is the
+        # activity that is actually on screen, so try that as well.
+        for component in (
+            "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2",
+            "com.mivo.app/com.lagradost.cloudstream3.MainActivity",
+        ):
+            adb("shell", "am", "start", "-W", "-n", component)
+            for _ in range(5):
+                time.sleep(2)
+                if app_in_front():
+                    return True
         adb("shell", "monkey", "-p", "com.mivo.app", "-c",
             "android.intent.category.LAUNCHER", "1")
         for _ in range(6):
