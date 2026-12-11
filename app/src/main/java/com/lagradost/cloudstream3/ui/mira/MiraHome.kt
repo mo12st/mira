@@ -572,219 +572,239 @@ fun MiraHomeScreen(
                 maxLines = 1
             )
         }
-        when {
-            state.error != null -> Message(
-                title = state.error,
-                body = null,
-                actionLabel = state.retryLabel,
-                onAction = actions.onRetry
-            )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when {
+                state.error != null -> Message(
+                    title = state.error,
+                    body = null,
+                    actionLabel = state.retryLabel,
+                    onAction = actions.onRetry
+                )
 
-            state.loading -> Skeleton()
+                state.loading -> Skeleton()
 
-            state.hero == null && state.rails.isEmpty() && state.discovery.isEmpty() -> Message(
-                title = state.emptyTitle ?: "",
-                body = state.emptyBody,
-                actionLabel = state.emptyActionLabel,
-                onAction = actions.onEmptyAction
-            )
+                state.hero == null && state.rails.isEmpty() && state.discovery.isEmpty() -> Message(
+                    title = state.emptyTitle ?: "",
+                    body = state.emptyBody,
+                    actionLabel = state.emptyActionLabel,
+                    onAction = actions.onEmptyAction
+                )
 
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = MiraScale.s6),
-                verticalArrangement = Arrangement.spacedBy(MiraScale.s5)
-            ) {
-                state.hero?.let { hero ->
-                    item {
-                        Hero(
-                            item = hero,
-                            label = state.heroLabel,
-                            playLabel = state.playLabel,
-                            moreLabel = state.moreLabel,
-                            onPlay = { actions.onPlay(hero) },
-                            onOpen = { actions.onOpen(hero) }
-                        )
-                    }
-                }
-
-                // The chip row is the page's filter, so it belongs to the page and not inside the
-                // discovery block: a source whose first section is only the hero left discovery
-                // empty, and the whole filter disappeared with it.
-                if (state.chips.isNotEmpty()) {
-                    item {
-                        Chips(state.chips, state.selectedChip, actions.onChip)
-                    }
-                }
-
-                if (state.continueWatching.isNotEmpty()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
-                            SectionHeading(
-                                title = state.continueLabel,
-                                seeAll = state.seeAllLabel,
-                                onSeeAll = { actions.onSeeAll(state.continueLabel) }
-                            )
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                            ) {
-                                items(state.continueWatching) { item ->
-                                    LandscapeCard(item) { actions.onOpen(item) }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (state.discovery.isNotEmpty()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
-                            SectionHeading(
-                                title = state.discoverLabel,
-                                seeAll = state.seeAllLabel,
-                                onSeeAll = { actions.onSeeAll(state.discoverLabel) }
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = MiraScale.s6),
+                    verticalArrangement = Arrangement.spacedBy(MiraScale.s5)
+                ) {
+                    state.hero?.let { hero ->
+                        item {
+                            Hero(
+                                item = hero,
+                                label = state.heroLabel,
+                                playLabel = state.playLabel,
+                                moreLabel = state.moreLabel,
+                                onPlay = { actions.onPlay(hero) },
+                                onOpen = { actions.onOpen(hero) }
                             )
                         }
                     }
-                    // The concept's discovery is a grid led by the chips, not a rail. Each row is
-                    // its own list item: a source can hand Home a hundred titles, and composing
-                    // every poster at once is what made the screen stall on a phone.
-                    items(state.discovery.take(DISCOVERY_LIMIT).chunked(3)) { row ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = MiraScale.ScreenMargin),
-                            horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                        ) {
-                            row.forEach { item ->
-                                Box(Modifier.weight(1f)) {
-                                    MiraPosterCard(
-                                        item,
-                                        width = null,
-                                        onClick = { actions.onOpen(item) }
-                                    )
-                                }
-                            }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+
+                    // The chip row is the page's filter, so it belongs to the page and not inside the
+                    // discovery block: a source whose first section is only the hero left discovery
+                    // empty, and the whole filter disappeared with it.
+                    if (state.chips.isNotEmpty()) {
+                        item {
+                            Chips(state.chips, state.selectedChip, actions.onChip)
                         }
                     }
-                }
 
-                state.band?.let { band ->
-                    item { CollectionBand(band) { actions.onSeeAll(band.title) } }
-                }
-
-                if (state.trending.isNotEmpty()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
-                            SectionHeading(
-                                title = state.trendingLabel,
-                                seeAll = state.seeAllLabel,
-                                onSeeAll = { actions.onSeeAll(state.trendingLabel) }
-                            )
-                            // A ranking of one is not a row. Rather than leave a single card at
-                            // one edge with the rest of the width empty, the one entry is drawn
-                            // as a feature: the same numbered card, with its name beside it, so
-                            // the width is used and the section does not read as a broken rail.
-                            if (state.trending.size == 1) {
-                                val only = state.trending.first()
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = MiraScale.ScreenMargin)
-                                        .clickable { actions.onOpen(only) },
-                                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    RankedCard(1, only) { actions.onOpen(only) }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        MiraText(
-                                            text = only.title,
-                                            style = MiraTypeTokens.Section,
-                                            color = MiraToken.textPrimary,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        only.meta?.let { meta ->
-                                            Spacer(Modifier.height(MiraScale.s1))
-                                            MiraText(
-                                                text = meta,
-                                                style = MiraTypeTokens.Caption,
-                                                color = MiraToken.textSecondary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-                            } else {
+                    if (state.continueWatching.isNotEmpty()) {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                                SectionHeading(
+                                    title = state.continueLabel,
+                                    seeAll = state.seeAllLabel,
+                                    onSeeAll = { actions.onSeeAll(state.continueLabel) }
+                                )
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
                                     horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
                                 ) {
-                                    itemsIndexed(state.trending) { index, item ->
-                                        RankedCard(index + 1, item) { actions.onOpen(item) }
+                                    items(state.continueWatching) { item ->
+                                        LandscapeCard(item) { actions.onOpen(item) }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                itemsIndexed(state.rails) { _, rail ->
-                    Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
-                        SectionHeading(
-                            title = rail.title,
-                            seeAll = rail.seeAll,
-                            onSeeAll = { actions.onSeeAll(rail.title) }
-                        )
-                        when (rail.layout) {
-                            // One or two titles split the row instead of leaving two thirds of it
-                            // empty.
-                            MiraShelfLayout.Feature -> Row(
+                    if (state.discovery.isNotEmpty()) {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                                SectionHeading(
+                                    title = state.discoverLabel,
+                                    seeAll = state.seeAllLabel,
+                                    onSeeAll = { actions.onSeeAll(state.discoverLabel) }
+                                )
+                            }
+                        }
+                        // The concept's discovery is a grid led by the chips, not a rail. Each row is
+                        // its own list item: a source can hand Home a hundred titles, and composing
+                        // every poster at once is what made the screen stall on a phone.
+                        items(state.discovery.take(DISCOVERY_LIMIT).chunked(3)) { row ->
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = MiraScale.ScreenMargin),
                                 horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
                             ) {
-                                rail.items.forEach { item ->
+                                row.forEach { item ->
                                     Box(Modifier.weight(1f)) {
-                                        MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                                        MiraPosterCard(
+                                            item,
+                                            width = null,
+                                            onClick = { actions.onOpen(item) }
+                                        )
                                     }
                                 }
-                                repeat(2 - rail.items.size) { Spacer(Modifier.weight(1f)) }
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                             }
+                        }
+                    }
 
-                            // A handful fills rows of three, so the shelf ends where its content
-                            // ends instead of trailing off the side of the screen.
-                            MiraShelfLayout.Grid -> Column(
-                                modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin),
-                                verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                            ) {
-                                rail.items.chunked(3).forEach { row ->
-                                    Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
-                                        row.forEach { item ->
-                                            Box(Modifier.weight(1f)) {
-                                                MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                    state.band?.let { band ->
+                        item { CollectionBand(band) { actions.onSeeAll(band.title) } }
+                    }
+
+                    if (state.trending.isNotEmpty()) {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                                SectionHeading(
+                                    title = state.trendingLabel,
+                                    seeAll = state.seeAllLabel,
+                                    onSeeAll = { actions.onSeeAll(state.trendingLabel) }
+                                )
+                                // A ranking of one is not a row. Rather than leave a single card at
+                                // one edge with the rest of the width empty, the one entry is drawn
+                                // as a feature: the same numbered card, with its name beside it, so
+                                // the width is used and the section does not read as a broken rail.
+                                if (state.trending.size == 1) {
+                                    val only = state.trending.first()
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = MiraScale.ScreenMargin)
+                                            .clickable { actions.onOpen(only) },
+                                        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RankedCard(1, only) { actions.onOpen(only) }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            MiraText(
+                                                text = only.title,
+                                                style = MiraTypeTokens.Section,
+                                                color = MiraToken.textPrimary,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            only.meta?.let { meta ->
+                                                Spacer(Modifier.height(MiraScale.s1))
+                                                MiraText(
+                                                    text = meta,
+                                                    style = MiraTypeTokens.Caption,
+                                                    color = MiraToken.textSecondary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
                                             }
                                         }
-                                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                } else {
+                                    LazyRow(
+                                        contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+                                        horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                    ) {
+                                        itemsIndexed(state.trending) { index, item ->
+                                            RankedCard(index + 1, item) { actions.onOpen(item) }
+                                        }
                                     }
                                 }
                             }
+                        }
+                    }
 
-                            MiraShelfLayout.Rail -> LazyRow(
-                                contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
-                                horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
-                            ) {
-                                items(rail.items) { item ->
-                                    MiraPosterCard(item, onClick = { actions.onOpen(item) })
+                    itemsIndexed(state.rails) { _, rail ->
+                        Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                            SectionHeading(
+                                title = rail.title,
+                                seeAll = rail.seeAll,
+                                onSeeAll = { actions.onSeeAll(rail.title) }
+                            )
+                            when (rail.layout) {
+                                // One or two titles split the row instead of leaving two thirds of it
+                                // empty.
+                                MiraShelfLayout.Feature -> Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = MiraScale.ScreenMargin),
+                                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                ) {
+                                    rail.items.forEach { item ->
+                                        Box(Modifier.weight(1f)) {
+                                            MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                                        }
+                                    }
+                                    repeat(2 - rail.items.size) { Spacer(Modifier.weight(1f)) }
+                                }
+
+                                // A handful fills rows of three, so the shelf ends where its content
+                                // ends instead of trailing off the side of the screen.
+                                MiraShelfLayout.Grid -> Column(
+                                    modifier = Modifier.padding(horizontal = MiraScale.ScreenMargin),
+                                    verticalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                ) {
+                                    rail.items.chunked(3).forEach { row ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
+                                            row.forEach { item ->
+                                                Box(Modifier.weight(1f)) {
+                                                    MiraPosterCard(item, width = null, onClick = { actions.onOpen(item) })
+                                                }
+                                            }
+                                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                        }
+                                    }
+                                }
+
+                                MiraShelfLayout.Rail -> LazyRow(
+                                    contentPadding = PaddingValues(horizontal = MiraScale.ScreenMargin),
+                                    horizontalArrangement = Arrangement.spacedBy(MiraScale.s3)
+                                ) {
+                                    items(rail.items) { item ->
+                                        MiraPosterCard(item, onClick = { actions.onOpen(item) })
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            // The rail passes under the tab bar. Without this the bar cuts each card with a
+            // straight edge, which reads as a broken card rather than as a row that continues,
+            // so the last stretch of the page goes dark into the bar instead.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(MiraScale.s6)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, MiraToken.bgCanvas)
+                        )
+                    )
+            )
         }
     }
 }
