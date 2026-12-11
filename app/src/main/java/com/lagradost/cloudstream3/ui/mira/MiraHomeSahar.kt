@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,7 +63,13 @@ import com.mivo.app.R
 private val HeroHeight = 560.dp
 
 /** The gradient that lets the title block sit on the art. */
-private val HeroFade = 220.dp
+private val HeroFade = 300.dp
+
+/** The top scrim: dark at the top edge, gone by 240dp. */
+private val TopScrim = 240.dp
+
+/** The room a rank numeral takes before its poster. */
+private val RankColumn = 76.dp
 
 @Composable
 fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
@@ -183,12 +190,34 @@ private fun SaharHero(
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        // His design puts the brand and the tabs on his own dark gradient; ours sit on real
+        // artwork, which is often a bright photograph, so the top of the hero needs its own scrim
+        // or the clock, the wordmark and the tabs disappear into the picture. It runs from the
+        // very top edge, under the status bar, so the status icons sit on it too.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(TopScrim)
+                .align(Alignment.TopCenter)
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color(0xD90E0E12),
+                        1f to Color(0x000E0E12)
+                    )
+                )
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .height(HeroFade)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, MiraToken.bgCanvas)))
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.45f to Color(0xB30E0E12),
+                        1f to Color(0xFF0E0E12)
+                    )
+                )
         )
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             // The brand sits in the hero's own top corner, at his 16dp and 12dp, and the mark is
@@ -197,14 +226,6 @@ private fun SaharHero(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(R.drawable.ic_mivo_icon),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                )
-                Spacer(Modifier.width(10.dp))
                 Text(
                     text = "MIVO",
                     color = MiraToken.signal,
@@ -422,14 +443,18 @@ private fun SaharWideCard(item: MiraHomeItem, onClick: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        // The name is white on the art, and the art often carries the title's own logo at the
+        // bottom, so the card carries its own scrim: transparent over the top half, near-black at
+        // the bottom edge.
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .fillMaxHeight(0.55f)
+                .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.55f to MiraToken.bgCanvas.copy(alpha = 0.55f),
-                        1f to MiraToken.bgCanvas.copy(alpha = 0.9f)
+                        1f to Color(0xE6000000)
                     )
                 )
         )
@@ -467,17 +492,26 @@ private fun SaharWideCard(item: MiraHomeItem, onClick: () -> Unit) {
 @Composable
 private fun SaharTopCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(
-            text = rank.toString(),
-            style = TextStyle(
-                fontSize = 120.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF8A8A9C),
-                letterSpacing = (-8).sp,
-                drawStyle = Stroke(width = 6f),
-            ),
-            modifier = Modifier.padding(end = 2.dp),
-        )
+        // The numeral gets its own width: sharing the row with the poster let the row squeeze it
+        // and cut the glyph at the shelf edge.
+        Box(
+            modifier = Modifier.width(RankColumn),
+            contentAlignment = Alignment.BottomEnd,
+        ) {
+            Text(
+                text = rank.toString(),
+                style = TextStyle(
+                    fontSize = 120.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF8A8A9C),
+                    letterSpacing = (-8).sp,
+                    drawStyle = Stroke(width = 6f),
+                ),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(end = 2.dp),
+            )
+        }
         Box(
             modifier = Modifier
                 .size(width = 112.dp, height = 158.dp)
@@ -493,6 +527,19 @@ private fun SaharTopCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            // The scrim the art needs, under the name and over the poster's own lettering.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.55f)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            1f to Color(0xE6000000)
+                        )
+                    )
+            )
             Text(
                 text = item.title,
                 color = Color.White,
