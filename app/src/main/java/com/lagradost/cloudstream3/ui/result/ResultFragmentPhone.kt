@@ -1838,9 +1838,16 @@ private fun String?.asRealPlot(): String? {
         // A name with no letter or digit in it is not a name: an entry whose title is empty or only
         // bidi marks reads as a blank hero, so it falls through to the provider's own text and
         // then to nothing at all. Nothing is invented to fill the gap.
+        // The name the card carried into this page, used only while the page's own title is not
+        // there yet. A bare URL is not a name and stays off the screen.
+        val navigatedName = getStoredData()?.name
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() && !it.isUrlLike() }
         val title = when {
             chosenTitle.hasVisibleTitle() -> chosenTitle.withoutTrailingColon()
             providerTitle?.hasVisibleTitle() == true -> providerTitle.trim().withoutTrailingColon()
+            navigatedName != null && navigatedName.hasVisibleTitle() ->
+                navigatedName.withoutTrailingColon()
             else -> ""
         }
 
@@ -1880,7 +1887,11 @@ private fun String?.asRealPlot(): String? {
             castLabel = ctx.getString(R.string.mira_cast_title),
             showMoreLabel = ctx.getString(R.string.mira_details_show_more),
             showLessLabel = ctx.getString(R.string.mira_details_show_less),
-            loading = page == null && episodesRes == null && movie == null,
+            // A page that has not arrived yet is not an empty title. This used to ask whether the
+            // episode list was null, and it is never null while a load is in flight, so a slow
+            // source published a titleless shell that read as a broken page. No page and no
+            // failure means still loading, and the screen draws its own skeleton for that.
+            loading = page == null && pageRes !is Resource.Failure,
             error = if (pageRes is Resource.Failure) ctx.getString(R.string.mira_details_error) else null,
             retryLabel = ctx.getString(R.string.action_reload),
         )
