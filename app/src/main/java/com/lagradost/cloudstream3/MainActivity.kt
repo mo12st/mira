@@ -1772,18 +1772,35 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 b.navView.visibility = android.view.View.VISIBLE
                 return@let
             }
-            // The inset comes from the window at the view level: the stock bar proves it arrives
-            // here, while Compose's own navigationBars inset resolves to zero in this view.
+            // The bar's own view reaches the bottom of the window, so the system navigation bar is
+            // drawn over the bottom of it: at 1080x2400 the triangles and circles landed between
+            // our tabs. The view gets the inset as padding, and grows by the same amount so its
+            // 72dp of content still sits above the system bar instead of being squeezed into what
+            // is left. The stock navigation view is never drawn either, or its active indicator
+            // shows through as a white block on the selected tab.
+            b.navView.visibility = android.view.View.INVISIBLE
+            val barDm = resources.displayMetrics
+            val navDimen = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+            val systemNav = if (navDimen > 0) {
+                resources.getDimensionPixelSize(navDimen)
+            } else {
+                (48 * barDm.density).toInt()
+            }
+            fun sizeBar(view: android.view.View, inset: Int) {
+                view.updatePadding(bottom = inset)
+                view.layoutParams = view.layoutParams.apply {
+                    height = (72 * barDm.density).toInt() + inset
+                }
+            }
+            sizeBar(b.navBarCompose, systemNav)
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
                 val reported = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    androidx.core.view.WindowInsetsCompat.Type.navigationBars()
                 ).bottom
-                // Never inside the system navigation area, even when the window reports zero:
-                // 24dp is the smallest safe floor on a gesture phone.
-                val floor = (24 * view.resources.displayMetrics.density).toInt()
-                view.updatePadding(bottom = maxOf(reported, floor))
+                sizeBar(view, maxOf(reported, systemNav))
                 androidx.core.view.WindowInsetsCompat.CONSUMED
             }
+            b.navBarCompose.requestApplyInsets()
             val barMenu = b.navView.menu
             val barItems = (0 until barMenu.size()).map { index ->
                 val item = barMenu.getItem(index)
