@@ -1783,45 +1783,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // active tab. INVISIBLE rather than GONE, so it still measures and still holds the
             // menu the tabs are built from.
             b.navView.visibility = android.view.View.INVISIBLE
-            // The listener alone was never enough: if the window had already dispatched its
-            // insets before this ran, the callback never fired and the bar stayed under the system
-            // navigation bar with the icons drawn over our labels. Apply what the view already
-            // knows, then ask for a fresh dispatch.
-            fun applyBarInsets(view: android.view.View, insets: androidx.core.view.WindowInsetsCompat) {
-                val reported = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.navigationBars()
-                ).bottom
-                val navRes = view.resources.getIdentifier(
-                    "navigation_bar_height", "dimen", "android"
-                )
-                val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
-                val floor = (24 * view.resources.displayMetrics.density).toInt()
-                val inset = maxOf(reported, systemNav, floor)
-                // The view reaches the bottom of the window, so the inset is padding, and the view
-                // grows by the same amount: its 72dp of content then sits above the system bar
-                // instead of being squeezed into what the system bar leaves.
-                view.updatePadding(bottom = inset)
-                view.layoutParams = view.layoutParams.apply {
-                    height = (72 * resources.displayMetrics.density).toInt() + inset
-                }
-                android.util.Log.i(
-                    "MIVO_BAR",
-                    "applied inset=" + inset + " reported=" + reported +
-                        " systemNav=" + systemNav + " h=" + view.height +
-                        " density=" + view.resources.displayMetrics.density
-                )
-            }
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
-                applyBarInsets(view, insets)
-                androidx.core.view.WindowInsetsCompat.CONSUMED
-            }
-            b.navBarCompose.rootWindowInsets?.let {
-                applyBarInsets(
-                    b.navBarCompose,
-                    androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(it, b.navBarCompose)
-                )
-            }
-            b.navBarCompose.requestApplyInsets()
+            // The bar keeps its own room above the system navigation bar: MiraBottomBar reads the
+            // navigation inset itself and pads its content. Doing it here as well would pad it
+            // twice, and this block never managed to hold on a phone, so the inset lives in the
+            // bar and nowhere else.
             val barMenu = b.navView.menu
             val barItems = (0 until barMenu.size()).map { index ->
                 val item = barMenu.getItem(index)

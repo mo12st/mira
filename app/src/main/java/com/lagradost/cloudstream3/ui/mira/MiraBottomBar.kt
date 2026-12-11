@@ -11,6 +11,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateBottomPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -23,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -34,6 +39,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -45,9 +52,9 @@ import androidx.compose.ui.unit.sp
  * no fill, no red beyond the signal rule.
  *
  * 64dp is the resting height, not a cap: the bar grows with a larger system font scale instead of
- * clipping a label's descenders against its edge. The system navigation inset is applied as
- * padding on the host view, not here, because Compose's navigationBars inset resolves to zero
- * inside this view on an edge-to-edge window.
+ * clipping a label's descenders against its edge. The system navigation inset is part of the bar:
+ * the host view is wrap_content, so the bar is exactly its content plus that inset and nothing
+ * draws under the system buttons.
  */
 private fun barPath(data: String): Path = PathParser().parsePathString(data).toPath()
 
@@ -121,14 +128,14 @@ private fun BarTab(
                 letterSpacing = 0.sp,
             )
             Spacer(Modifier.height(MiraScale.s1))
-            // The underline: the label's own width, never the tab's. It marks which tab you are
-            // on, which is a normal state, so it takes the app's accent rather than the signal
-            // red, the same call the library's tab underline got.
+            // The underline: the label's own width, never the tab's. Signal, per the concept,
+            // so the selected tab reads as the one red mark in the bar and never as a white
+            // block of type.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .background(if (active) MiraToken.interactivePrimary else Color.Transparent)
+                    .background(if (active) MiraToken.signal else Color.Transparent)
             )
         }
     }
@@ -143,8 +150,20 @@ fun MiraBottomBar(
     items: List<Pair<Int, String>>,
     selected: Int,
     onSelect: (Int) -> Unit,
-    bottomInset: Dp = 0.dp,
+    bottomInset: Dp? = null,
 ) {
+    // The system navigation bar sits over this view on an edge-to-edge window, so the bar has to
+    // keep its own room above it. Ask Compose first; when this view reports nothing, which it
+    // does on some phones, fall back to the platform's own navigation bar height rather than
+    // letting the labels run under the system buttons.
+    val context = LocalContext.current
+    val composeInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val density = LocalDensity.current
+    val systemInset = remember(context) {
+        val id = context.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        if (id > 0) with(density) { context.resources.getDimensionPixelSize(id).toDp() } else 0.dp
+    }
+    val inset = bottomInset ?: if (composeInset > 0.dp) composeInset else systemInset
     Column(modifier = Modifier.fillMaxWidth().background(MiraToken.bgSurface)) {
         // the bar's top edge, one hairline
         Box(
@@ -170,6 +189,6 @@ fun MiraBottomBar(
             }
         }
         Spacer(Modifier.height(MiraScale.s2))
-        Spacer(Modifier.height(bottomInset.coerceAtLeast(0.dp)))
+        Spacer(Modifier.height(inset.coerceAtLeast(0.dp)))
     }
 }
