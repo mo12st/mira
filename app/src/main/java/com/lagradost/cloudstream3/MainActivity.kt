@@ -1795,6 +1795,18 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
                 val floor = (24 * view.resources.displayMetrics.density).toInt()
                 val inset = maxOf(reported, systemNav, floor)
+                android.util.Log.i(
+                    "MIVO_BAR",
+                    "h=" + view.height +
+                        " lp=" + view.layoutParams.height +
+                        " lpClass=" + view.layoutParams.javaClass.simpleName +
+                        " parent=" + (view.parent?.javaClass?.simpleName ?: "none") +
+                        " density=" + view.resources.displayMetrics.density +
+                        " screenDensity=" + resources.displayMetrics.density +
+                        " inset=" + inset +
+                        " reported=" + reported + " systemNav=" + systemNav +
+                        " screenH=" + resources.displayMetrics.heightPixels
+                )
                 view.updatePadding(bottom = inset)
 
                 androidx.core.view.WindowInsetsCompat.CONSUMED
