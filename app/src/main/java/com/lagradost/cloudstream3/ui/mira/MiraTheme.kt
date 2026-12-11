@@ -64,7 +64,14 @@ fun String.hasArabicScript(): Boolean = any { char -> ArabicRanges.any { char.co
  * nothing but an isolate pair in it. That is not a title, and it is not something a list or a page
  * should present, so every place that shows a name asks this first.
  */
-fun String.hasVisibleTitle(): Boolean = any { it.isLetterOrDigit() }
+private val urlLikeTitle = Regex("^\\s*(https?://|www\\.)", RegexOption.IGNORE_CASE)
+
+/**
+ * A name has letters in it. A bare URL is the provider's address, not a name: on a hero it reads as
+ * junk exactly as an empty title does, so it is treated the same way.
+ */
+fun String.hasVisibleTitle(): Boolean =
+    any { it.isLetterOrDigit() } && !urlLikeTitle.containsMatchIn(this)
 
 /**
  * Page 10 of the identity: the Latin faces are for Latin names, numbers and letters only, and
