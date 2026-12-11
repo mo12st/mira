@@ -1795,16 +1795,28 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
                 val floor = (24 * view.resources.displayMetrics.density).toInt()
                 val inset = maxOf(reported, systemNav, floor)
+                // What actually sizes the bar, and what it is sitting inside: the chain, not a
+                // guess. A view that fills a 24dp container measures 63px no matter what height
+                // it asks for, so the parent is the thing to look at.
+                val chain = StringBuilder()
+                var node: android.view.View? = view
+                var depth = 0
+                while (node != null && depth < 6) {
+                    chain.append(node.javaClass.simpleName)
+                        .append("[h=").append(node.height)
+                        .append(",lp=").append(node.layoutParams?.height)
+                        .append(",y=").append(node.top)
+                        .append("] <- ")
+                    node = node.parent as? android.view.View
+                    depth++
+                }
                 android.util.Log.i(
                     "MIVO_BAR",
-                    "h=" + view.height +
-                        " lp=" + view.layoutParams.height +
-                        " lpClass=" + view.layoutParams.javaClass.simpleName +
-                        " parent=" + (view.parent?.javaClass?.simpleName ?: "none") +
+                    "chain=" + chain +
                         " density=" + view.resources.displayMetrics.density +
                         " screenDensity=" + resources.displayMetrics.density +
-                        " inset=" + inset +
-                        " reported=" + reported + " systemNav=" + systemNav +
+                        " inset=" + inset + " reported=" + reported +
+                        " systemNav=" + systemNav +
                         " screenH=" + resources.displayMetrics.heightPixels
                 )
                 view.updatePadding(bottom = inset)
