@@ -1774,7 +1774,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             // The inset comes from the window at the view level: the stock bar proves it arrives
             // here, while Compose's own navigationBars inset resolves to zero in this view.
-            val windowDensity = b.navBarCompose.resources.displayMetrics.density
+            // The bar's own view reports a density of 0.875 on a 2.625 screen, which is why its
+            // 64dp minimum came out 63px tall and clipped. Take the density from the activity's
+            // own resources, which are the ones the rest of the screen is drawn with.
+            val windowDensity = resources.displayMetrics.density
             // The stock bar keeps the wiring but must never be seen: at phone size its selected
             // item's pill showed through around the Compose bar and put a white block on the
             // active tab. INVISIBLE rather than GONE, so it still measures and still holds the
