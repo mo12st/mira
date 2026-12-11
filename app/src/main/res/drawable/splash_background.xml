@@ -3,6 +3,8 @@
     <item>
         <color android:color="?attr/primaryBlackBackground"/>
     </item>
-    <item android:width="150dp" android:height="150dp" android:gravity="center" android:drawable="@drawable/ic_splash_mark">
-    </item>
+    <!-- The wordmark, rendered from his own mivo-wordmark.svg at each density. 960x254 is the
+         xxxhdpi render, so a 200dp box keeps its aspect without stretching. -->
+    <item android:width="200dp" android:height="53dp" android:gravity="center"
+        android:drawable="@drawable/ic_splash_wordmark" />
 </layer-list>

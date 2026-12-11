@@ -387,7 +387,7 @@ private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
     ) {
         MiraText(
             text = plot,
-            style = MiraTypeTokens.Body.forScriptDirection(plot),
+            style = MiraTypeTokens.Body.forScriptDirection(plot).copy(textAlign = TextAlign.Start),
             color = MiraToken.textSecondary,
             maxLines = if (!expandable || expanded) Int.MAX_VALUE else 4,
             overflow = TextOverflow.Ellipsis,
@@ -624,6 +624,9 @@ private fun DetailsMessage(message: String, retryLabel: String, onRetry: () -> U
     }
 }
 
+/** His page background, from Data.kt in his own source: Bg = 0xFF0B0B10. */
+private val RefBg = Color(0xFF0B0B10)
+
 /**
  * The reference page's hero: the art at 300dp with the title set on it, the way the picture has it,
  * rather than a poster card beside a headline. The back control is a circle over the art so the art
@@ -669,13 +672,17 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        // His scrim: full width, 160dp, pinned to the bottom of the 300dp header, transparent at
+        // the top of the band and the page's own background at the bottom.
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .height(160.dp)
+                .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        0.45f to MiraToken.bgCanvas.copy(alpha = 0f),
-                        1f to MiraToken.bgCanvas
+                        0f to Color.Transparent,
+                        1f to RefBg
                     )
                 )
         )
@@ -685,7 +692,7 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
                 .padding(8.dp)
                 .size(42.dp)
                 .clip(RoundedCornerShape(50))
-                .background(MiraToken.bgCanvas.copy(alpha = 0.8f))
+                .background(Color(0xCC0B0B10))
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
@@ -703,7 +710,7 @@ private fun DetailsHeroRef(state: MiraDetailsState, onBack: () -> Unit) {
                     fontSize = 34.sp,
                     lineHeight = 36.sp,
                     fontWeight = FontWeight.Bold,
-                ).forScriptDirection(state.title),
+                ).forScriptDirection(state.title).copy(textAlign = TextAlign.Start),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -815,7 +822,7 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
             val line = state.genres.joinToString(" · ")
             MiraText(
                 text = if (state.genreLabel.isBlank()) line else "${state.genreLabel} $line",
-                style = MiraTypeTokens.Caption.forScriptDirection(line),
+                style = MiraTypeTokens.Caption.forScriptDirection(line).copy(textAlign = TextAlign.Start),
                 color = MiraToken.textSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -825,7 +832,7 @@ private fun DetailsBodyRef(state: MiraDetailsState, handlers: MiraDetailsHandler
 
         // Two actions, the pair the reference has. A third that opened nothing would be the dead
         // control this app has already been told not to ship.
-        val actions = state.secondary.take(2)
+        val actions = state.secondary.take(3)
         if (actions.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
