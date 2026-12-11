@@ -48,7 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.lagradost.cloudstream3.R
+import com.mivo.app.R
 
 /** What kind of title this is, as far as the Home page needs to know. */
 enum class MiraCategory { Movie, Series, Anime, Live }
