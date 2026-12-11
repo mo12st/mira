@@ -1727,14 +1727,27 @@ private fun String?.asRealPlot(): String? {
                     ) { loadTrailer() }
                 )
             }
-            view?.findViewById<View?>(R.id.result_share)?.let { share ->
-                add(
-                    MiraDetailsAction(
-                        label = ctx.getString(R.string.mira_share_action),
-                        icon = R.drawable.ic_outline_share_24,
-                    ) { share.performClick() }
-                )
-            }
+            // Share is built here, not borrowed from the old layout: this fragment inflates
+            // fragment_result_swipe.xml, which carries no result_share view, so the old listener
+            // never existed on this screen and the action could never appear on any title.
+            val shareUrl = page?.url
+            add(
+                MiraDetailsAction(
+                    label = ctx.getString(R.string.mira_share_action),
+                    icon = R.drawable.ic_outline_share_24,
+                ) {
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, title)
+                            putExtra(Intent.EXTRA_TEXT, shareUrl.orEmpty())
+                        }
+                        ctx.startActivity(Intent.createChooser(send, title))
+                    } catch (e: Exception) {
+                        logError(e)
+                    }
+                }
+            )
         }
 
         // The source name is not part of the page: it never appears on the surface, so the kind

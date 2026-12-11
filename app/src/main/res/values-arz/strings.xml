@@ -269,6 +269,7 @@
     <string name="settings_group_keys_desc">TMDB ومفاتيح تانية</string>
     <string name="mira_play">شغّل</string>
     <string name="mira_continue_ep">كمّل %1$s</string>
+    <string name="mira_share_action">مشاركة</string>
     <string name="mira_no_poster">مفيش صورة</string>
 
     <string name="mira_no_synopsis">مفيش وصف</string>
