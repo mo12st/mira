@@ -25,6 +25,10 @@ on:
         description: screen size and density, WxHxDENSITY; empty keeps the emulator default (320x640)
         required: false
         default: ""
+      profile:
+        description: emulator device profile, e.g. pixel_6; empty keeps the default 320x640 device
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -61,6 +65,7 @@ jobs:
           api-level: 30
           target: google_apis
           arch: x86_64
+          profile: ${{ inputs.profile != '' && inputs.profile || 'pixel' }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
