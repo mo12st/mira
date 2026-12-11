@@ -175,7 +175,27 @@ def open_search_field(height):
     return None
 
 
+def dismiss_system_dialog():
+    """A system dialog in front of the app makes every frame the dialog. Chrome came up in safe
+    mode on a probe and put "All extensions were turned off due to a crash" over the whole walk,
+    which then reported that the app had no tabs. Clear the ones we know, by their own button."""
+    nodes = dump()
+    for text in ("Ok", "OK", "Close app", "Wait", "حسناً"):
+        node = find(nodes, text)
+        if node is not None and any(
+            marker in n["text"]
+            for n in nodes
+            for marker in ("Safe mode", "not responding", "keeps stopping", "crash")
+        ):
+            print("dismissing a system dialog with", text)
+            tap(node["cx"], node["cy"])
+            time.sleep(3)
+            return True
+    return False
+
+
 def main():
+    dismiss_system_dialog()
     adb("shell", "am", "start", "-W", "-n",
         "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
     time.sleep(8)
@@ -501,6 +521,7 @@ def main():
 
     # Last, so a navigation that ends deep in a page cannot cost the tabs their frames: the
     # Credits row and the extensions list are photographed after Home, not before it.
+    dismiss_system_dialog()
     nodes = dump()
     for _ in range(4):
         if any(find_tab(nodes, l, height) or find_tab(nodes, a, height)
