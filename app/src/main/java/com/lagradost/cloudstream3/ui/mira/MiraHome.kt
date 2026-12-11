@@ -353,7 +353,14 @@ private fun Hero(
                 // The same break the details hero sets, so a title splits in the same place on
                 // both screens and never leaves one word alone under a long first line.
                 text = balancedTwoLines(item.title),
-                style = MiraTypeTokens.Heading,
+                // A short screen gives the hero less height, and the title is what has to give
+                // way with it: at 36sp the block pushed the two controls out of the box entirely
+                // and the hero came back with no way to play the title.
+                style = if (height < 240.dp) {
+                    MiraTypeTokens.Heading.copy(fontSize = 26.sp, lineHeight = 30.sp)
+                } else {
+                    MiraTypeTokens.Heading
+                },
                 color = MiraToken.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -544,7 +551,7 @@ fun MiraHomeScreen(
     // screen a square hero left the posters cut before their bottom edge, so the row read as two
     // unnamed images.
     val screenH = LocalConfiguration.current.screenHeightDp.dp
-    val heroH = (screenH - 470.dp).coerceIn(150.dp, 360.dp)
+    val heroH = (screenH - 470.dp).coerceIn(190.dp, 360.dp)
     Column(
         modifier = Modifier
             .fillMaxSize()
