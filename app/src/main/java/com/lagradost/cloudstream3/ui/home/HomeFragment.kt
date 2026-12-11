@@ -870,6 +870,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                 // is a source name on the surface: the identity allows the title and nothing about
                 // where it came from. The year is the one fact that belongs here.
                 meta = yearMatch?.groupValues?.get(1),
+                // The year the name carried, as a number, so the page can sort newest first.
+                year = yearMatch?.groupValues?.get(1)?.toIntOrNull(),
                 // What it is, in one word, next to the year on the hero's meta line.
                 kind = when (categoryOf(src, null)) {
                     MiraCategory.Movie -> getString(R.string.mira_kind_movie)
@@ -920,14 +922,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                     seen.add(keyOf(src))
             }
 
-        val heroSrc = sections.firstNotNullOfOrNull { section ->
-            section.items.firstOrNull { src ->
+        // The hero is the newest title the source has, not whatever it listed first: a page whose
+        // hero is a year old on a December screen reads as stale. Ties and titles with no year fall
+        // back to the source's own order.
+        fun yearOf(src: SearchResponse): Int? =
+            Regex("""\((\d{4})\)""").find(src.name)?.groupValues?.get(1)?.toIntOrNull()
+
+        val heroSrc = sections.asSequence()
+            .flatMap { it.items.asSequence() }
+            .filter { src ->
                 src.name.hasVisibleTitle() &&
                     !src.posterUrl.isNullOrBlank() &&
-                    (wanted == null || categoryOf(src, section.name) == wanted) &&
-                    seen.add(keyOf(src))
+                    (wanted == null || categoryOf(src, null) == wanted)
             }
-        }
+            .sortedByDescending { yearOf(it) ?: 0 }
+            .firstOrNull { seen.add(keyOf(it)) }
         val firstSection = sections.firstOrNull()
         val discoveryItems = keep(firstSection?.items.orEmpty(), firstSection?.name)
         val secondSection = sections.getOrNull(1)

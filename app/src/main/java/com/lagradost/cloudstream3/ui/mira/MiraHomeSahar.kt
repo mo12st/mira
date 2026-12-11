@@ -139,12 +139,25 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
         }
     }
     val keep: (MiraHomeItem) -> Boolean = { tab.keepsItem(it) }
-    val continueRows = if (tab.keepsRow("continue")) state.continueWatching.filter(keep) else emptyList()
-    val trendingRows = if (tab.keepsRow("trending")) state.trending.filter(keep) else emptyList()
+    // Newest first, everywhere: the source lists what it likes, and a page whose top row is older
+    // than its bottom row reads as stale. A title with no year in its name sorts last, never first.
+    val newestFirst = compareByDescending<MiraHomeItem> { it.year ?: Int.MIN_VALUE }
+    val continueRows = if (tab.keepsRow("continue")) state.continueWatching.filter(keep).sortedWith(newestFirst) else emptyList()
+    val trendingRows = if (tab.keepsRow("trending")) state.trending.filter(keep).sortedWith(newestFirst) else emptyList()
     val railRows = if (tab.keepsRow("rails")) {
-        state.rails.map { it.copy(items = it.items.filter(keep)) }.filter { it.items.isNotEmpty() }
+        state.rails.map { it.copy(items = it.items.filter(keep).sortedWith(newestFirst)) }
+            .filter { it.items.isNotEmpty() }
     } else emptyList()
-    val discoveryRows = if (tab.keepsRow("discovery")) state.discovery.filter(keep) else emptyList()
+    val discoveryRows = if (tab.keepsRow("discovery")) state.discovery.filter(keep).sortedWith(newestFirst) else emptyList()
+    // New and Popular is the most recent titles the page holds, not a fixed shelf: everything the
+    // source sent, newest first.
+    val newestRows = if (tab == SaharTab.New) {
+        (state.trending + state.continueWatching + state.rails.flatMap { it.items } + state.discovery)
+            .filter(keep)
+            .distinctBy { it.id }
+            .sortedWith(newestFirst)
+            .take(20)
+    } else emptyList()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -190,7 +203,13 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
             }
         }
 
-        if (continueRows.isNotEmpty()) {
+        if (tab == SaharTab.New) {
+            item {
+                SaharRow(title = "جديد ورائج", items = newestRows, actions = actions)
+            }
+        }
+
+        if (tab != SaharTab.New && continueRows.isNotEmpty()) {
             item {
                 SaharRow(
                     title = state.continueLabel,
@@ -293,23 +312,13 @@ private fun SaharHero(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
-                // The art is texture, not the subject: a blurred field this light left the white
-                // type fighting a pale wash. 62 percent black flattens it, and the gradient on top
-                // takes it to the identity's own ground at both ends of the hero.
+                // The art stays readable as a field with some life in it: dark enough that white
+                // type holds, light enough that the image is still an image rather than a black
+                // block. 45 percent is the balance the ten-point sample settled on.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0x9E000000))
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color(0xCC0E0E12),
-                                1f to Color(0xF00E0E12)
-                            )
-                        )
+                        .background(Color(0x73000000))
                 )
             }
         }
@@ -638,7 +647,7 @@ private fun SaharWideCard(item: MiraHomeItem, onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.55f)
+                .fillMaxHeight(0.65f)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
@@ -720,7 +729,7 @@ private fun SaharTopCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.55f)
+                    .fillMaxHeight(0.65f)
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(

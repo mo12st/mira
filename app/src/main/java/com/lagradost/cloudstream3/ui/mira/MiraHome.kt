@@ -70,6 +70,11 @@ data class MiraHomeItem(
     val category: MiraCategory? = null,
     /** What the title is, in one word: فيلم or مسلسل. Drawn on the hero's meta line with the year. */
     val kind: String? = null,
+    /**
+     * The release year, when the title string carried one. The source has no release date field, so
+     * this is what "newest first" can honestly sort on; a title without it sorts last.
+     */
+    val year: Int? = null,
 )
 
 /**
