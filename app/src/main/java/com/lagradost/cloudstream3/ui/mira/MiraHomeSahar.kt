@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mivo.app.R
+import com.lagradost.cloudstream3.utils.DataStoreHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The Home screen, built to the person's own Compose app: his structure, his spacing, his card
@@ -111,6 +115,29 @@ private fun SaharTab.keepsItem(item: MiraHomeItem): Boolean = when (this) {
 @Composable
 fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
     var tab by remember { mutableStateOf(SaharTab.Home) }
+    // My List is what he actually saved. The library is read here rather than published through the
+    // fragment, so the tab shows the same bookmarks the library screen shows.
+    var saved by remember { mutableStateOf<List<MiraHomeItem>>(emptyList()) }
+    LaunchedEffect(tab) {
+        if (tab == SaharTab.Mine) {
+            saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    DataStoreHelper.getAllBookmarkedData()
+                        .sortedByDescending { it.latestUpdatedTime }
+                        .mapNotNull { entry ->
+                            val id = entry.id ?: return@mapNotNull null
+                            val name = entry.name?.takeIf { it.isNotBlank() }
+                                ?: return@mapNotNull null
+                            MiraHomeItem(
+                                id = "saved-" + id,
+                                title = name,
+                                poster = entry.posterUrl,
+                            )
+                        }
+                }.getOrDefault(emptyList())
+            }
+        }
+    }
     val keep: (MiraHomeItem) -> Boolean = { tab.keepsItem(it) }
     val continueRows = if (tab.keepsRow("continue")) state.continueWatching.filter(keep) else emptyList()
     val trendingRows = if (tab.keepsRow("trending")) state.trending.filter(keep) else emptyList()
@@ -154,6 +181,12 @@ fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
                     fontFamily = MiraFonts.TextArabic,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
                 )
+            }
+        }
+
+        if (tab == SaharTab.Mine) {
+            item {
+                SaharPosterRow(title = "قائمتي", items = saved, actions = actions)
             }
         }
 
@@ -449,6 +482,60 @@ private fun SaharRow(title: String, items: List<MiraHomeItem>, actions: MiraHome
         ) {
             items(items, key = { it.id }) { item ->
                 SaharWideCard(item) { actions.onOpen(item) }
+            }
+        }
+    }
+}
+
+/** A shelf of the app's own 112x158 poster tiles, with the name under the art on two lines. */
+@Composable
+private fun SaharPosterRow(title: String, items: List<MiraHomeItem>, actions: MiraHomeActions) {
+    if (items.isEmpty()) return
+    Column(Modifier.padding(top = 4.dp, bottom = 10.dp)) {
+        Text(
+            text = title,
+            color = Color(0xFFF1F1F7),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = MiraFonts.TextArabic,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(items, key = { it.id }) { item ->
+                Column(
+                    modifier = Modifier
+                        .width(112.dp)
+                        .clickable { actions.onOpen(item) }
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 112.dp, height = 158.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MiraToken.bgSurface2)
+                    ) {
+                        if (!item.poster.isNullOrBlank()) {
+                            AsyncImage(
+                                model = item.poster,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = item.title,
+                        color = Color(0xFFF1F1F7),
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
+                        fontFamily = MiraFonts.TextArabic,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
