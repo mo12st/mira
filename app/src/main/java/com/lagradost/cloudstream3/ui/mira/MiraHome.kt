@@ -549,6 +549,17 @@ fun MiraHomeScreen(
     state: MiraHomeState,
     actions: MiraHomeActions = MiraHomeActions(),
 ) {
+    // The page is drawn to the person's own Compose home: his hero, his tabs, his two card shapes.
+    // The layout that grew here from the identity document is kept below, unused, until the new
+    // screen has been seen.
+    SaharHome(state, actions)
+}
+
+@Composable
+private fun MiraHomeScreenOld(
+    state: MiraHomeState,
+    actions: MiraHomeActions = MiraHomeActions(),
+) {
     // The app draws under the status bar, and a heading that scrolls to that height sits on the
     // clock. The page keeps the status row to itself instead, so nothing on it is ever drawn
     // behind the time and the icons.

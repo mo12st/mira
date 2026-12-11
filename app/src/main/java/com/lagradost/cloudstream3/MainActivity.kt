@@ -1788,9 +1788,17 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             // twice, and this block never managed to hold on a phone, so the inset lives in the
             // bar and nowhere else.
             val barMenu = b.navView.menu
+            // The bar is drawn to the person's own Compose home: his four slots, in his order,
+            // with his labels. The menu keeps the wiring and the selected state.
+            val miraBarLabels = listOf(
+                R.string.mira_tab_home,
+                R.string.mira_tab_search,
+                R.string.mira_tab_library,
+                R.string.mira_tab_account,
+            )
             val barItems = (0 until barMenu.size()).map { index ->
                 val item = barMenu.getItem(index)
-                item.itemId to item.title.toString()
+                item.itemId to getString(miraBarLabels.getOrElse(index) { R.string.title_home })
             }
             // The bar has to agree with the screen: a page inside a tab (Settings, a plugin page)
             // is not a tab, and following the destination alone left the previous tab underlined.

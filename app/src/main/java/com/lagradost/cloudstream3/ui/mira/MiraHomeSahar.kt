@@ -1,0 +1,511 @@
+/*
+ * MIRA: a derived copy of CloudStream, licensed under the GNU General Public License v3.
+ * MIRA is free software: you can redistribute it and/or modify it under the terms of the
+ * GNU General Public License version 3, or (at your option) any later version.
+ * It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY.
+ * See the LICENSE file for the full text.
+ */
+package com.lagradost.cloudstream3.ui.mira
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.lagradost.cloudstream3.R
+
+/**
+ * The Home screen, built to the person's own Compose app: his structure, his spacing, his card
+ * shapes and his type sizes, with MIVO's colours and MIVO's data behind them.
+ *
+ * His screen is one column over a dark ground. The whole top of it is a single hero that carries
+ * the brand, the category tabs and the title's own block, so the page has no separate top bar and
+ * no second navigation row above the shelves. Everything below the hero is a shelf of landscape
+ * cards with the name printed on the art, and the one ranked shelf puts its numeral outside the
+ * poster rather than inside it.
+ */
+
+/** His hero height. It is the screen's own number, not a share of the viewport. */
+private val HeroHeight = 560.dp
+
+/** The gradient that lets the title block sit on the art. */
+private val HeroFade = 220.dp
+
+@Composable
+fun SaharHome(state: MiraHomeState, actions: MiraHomeActions) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MiraToken.bgCanvas),
+        contentPadding = PaddingValues(bottom = 24.dp),
+    ) {
+        state.hero?.let { hero ->
+            item {
+                SaharHero(
+                    hero = hero,
+                    label = state.heroLabel,
+                    chips = state.chips,
+                    selected = state.selectedChip,
+                    playLabel = state.playLabel,
+                    moreLabel = state.moreLabel,
+                    onChip = actions.onChip,
+                    onPlay = { actions.onPlay(hero) },
+                    onOpen = { actions.onOpen(hero) },
+                )
+            }
+        }
+
+        // A page with nothing behind the hero says so where the shelves would be, rather than
+        // ending in a black field with no word about why.
+        val noRows = state.continueWatching.isEmpty() && state.trending.isEmpty() &&
+            state.rails.isEmpty() && state.discovery.isEmpty()
+        if (noRows) {
+            item {
+                Text(
+                    text = state.emptyTitle ?: "",
+                    color = MiraToken.textSecondary,
+                    fontSize = 15.sp,
+                    fontFamily = MiraFonts.TextArabic,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            }
+        }
+
+        if (state.continueWatching.isNotEmpty()) {
+            item {
+                SaharRow(
+                    title = state.continueLabel,
+                    items = state.continueWatching,
+                    actions = actions,
+                )
+            }
+        }
+
+        if (state.trending.isNotEmpty()) {
+            item {
+                SaharRankedRow(
+                    title = state.trendingLabel,
+                    items = state.trending,
+                    actions = actions,
+                )
+            }
+        }
+
+        state.rails.forEach { rail ->
+            item(key = "rail-" + rail.title) {
+                SaharRow(title = rail.title, items = rail.items, actions = actions)
+            }
+        }
+
+        if (state.discovery.isNotEmpty()) {
+            item {
+                SaharRow(
+                    title = state.discoverLabel,
+                    items = state.discovery,
+                    actions = actions,
+                )
+            }
+        }
+
+        // The page's own last line. It is a fact about the app, not a claim about the titles.
+        item {
+            Text(
+                text = "MIVO نسخة معدّلة من CloudStream، برخصة GPL v3",
+                color = Color(0xFF8E8E9E),
+                fontSize = 12.sp,
+                fontFamily = MiraFonts.TextArabic,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The hero: the title's art to the full width at his 560dp, the brand and the category tabs at the
+ * top inside it, and the title's block at the foot over the gradient.
+ */
+@Composable
+private fun SaharHero(
+    hero: MiraHomeItem,
+    label: String?,
+    chips: List<MiraChip>,
+    selected: MiraCategory?,
+    playLabel: String,
+    moreLabel: String,
+    onChip: (MiraCategory?) -> Unit,
+    onPlay: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    val art = hero.backdrop ?: hero.poster
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(HeroHeight)
+    ) {
+        if (!art.isNullOrBlank()) {
+            AsyncImage(
+                model = art,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .height(HeroFade)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, MiraToken.bgCanvas)))
+        )
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+            // The brand sits in the hero's own top corner, at his 16dp and 12dp, and the mark is
+            // the O on its tile from the brand set rather than a wordmark we do not have.
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.ic_mivo_icon),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = "MIVO",
+                    color = MiraToken.signal,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 4.sp,
+                    fontFamily = MiraFonts.DisplayArabic,
+                )
+            }
+            SaharTabs(chips = chips, selected = selected, onChip = onChip)
+            Spacer(Modifier.weight(1f))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (label != null) {
+                    Text(
+                        text = label,
+                        color = Color(0xFFC9C9D6),
+                        fontSize = 12.sp,
+                        letterSpacing = 2.sp,
+                        fontFamily = MiraFonts.TextArabic,
+                    )
+                }
+                Text(
+                    text = hero.title,
+                    color = Color.White,
+                    fontSize = 42.sp,
+                    lineHeight = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = MiraFonts.DisplayArabic,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                SaharMeta(hero)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SaharPlay(playLabel, onPlay)
+                    SaharMore(moreLabel, onOpen)
+                }
+            }
+        }
+        // The art is the control that opens the title, except where a button already does.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(HeroHeight - 160.dp)
+                .align(Alignment.TopCenter)
+                .clickable(onClick = onOpen)
+        )
+    }
+}
+
+/** His category tabs: text only, 15sp, selected white SemiBold, 20dp apart, inside the hero. */
+@Composable
+private fun SaharTabs(chips: List<MiraChip>, selected: MiraCategory?, onChip: (MiraCategory?) -> Unit) {
+    if (chips.isEmpty()) return
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        items(chips) { chip ->
+            val active = chip.category == selected
+            Text(
+                text = chip.label,
+                color = if (active) Color.White else MiraToken.textSecondary,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 15.sp,
+                fontFamily = MiraFonts.TextArabic,
+                maxLines = 1,
+                modifier = Modifier
+                    .clickable { onChip(chip.category) }
+                    .padding(vertical = 10.dp),
+            )
+        }
+    }
+}
+
+/** His meta row: what the title is, then the year, both at 14sp. Nothing is invented. */
+@Composable
+private fun SaharMeta(item: MiraHomeItem) {
+    val kind = item.kind
+    val meta = item.meta
+    if (kind == null && meta == null) return
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (kind != null) {
+            Text(
+                text = kind,
+                color = Color(0xFFD6D6E0),
+                fontSize = 14.sp,
+                fontFamily = MiraFonts.TextArabic,
+            )
+        }
+        if (meta != null) {
+            Text(
+                text = meta,
+                color = Color(0xFFD6D6E0),
+                fontSize = 14.sp,
+                fontFamily = MiraFonts.TextArabic,
+            )
+        }
+    }
+}
+
+/** Play: his white filled 46dp button with a 6dp corner. */
+@Composable
+private fun SaharPlay(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .height(46.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.White)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = MiraToken.bgCanvas,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = MiraFonts.TextArabic,
+        )
+    }
+}
+
+/** More info: his translucent grey-white button, same height and corner. */
+@Composable
+private fun SaharMore(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .height(46.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0x8C6D6D80))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = MiraFonts.TextArabic,
+        )
+    }
+}
+
+/** His shelf: an 18sp heading, then his 200x113 cards, 8dp apart, 16dp from the edges. */
+@Composable
+private fun SaharRow(title: String, items: List<MiraHomeItem>, actions: MiraHomeActions) {
+    Column(Modifier.padding(top = 4.dp, bottom = 10.dp)) {
+        Text(
+            text = title,
+            color = Color(0xFFF1F1F7),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = MiraFonts.TextArabic,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(items, key = { it.id }) { item ->
+                SaharWideCard(item) { actions.onOpen(item) }
+            }
+        }
+    }
+}
+
+/** The ranked shelf: the numeral outside the poster, bottom-aligned to it, as his row draws it. */
+@Composable
+private fun SaharRankedRow(title: String, items: List<MiraHomeItem>, actions: MiraHomeActions) {
+    Column(Modifier.padding(top = 4.dp, bottom = 10.dp)) {
+        Text(
+            text = title,
+            color = Color(0xFFF1F1F7),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = MiraFonts.TextArabic,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                SaharTopCard(index + 1, item) { actions.onOpen(item) }
+            }
+        }
+    }
+}
+
+/** His landscape card: 200x113, the name on the art over two lines, then what the title is. */
+@Composable
+private fun SaharWideCard(item: MiraHomeItem, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 200.dp, height = 113.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(MiraToken.bgSurface2)
+            .clickable(onClick = onClick)
+    ) {
+        if (!item.poster.isNullOrBlank()) {
+            AsyncImage(
+                model = item.poster,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.55f to MiraToken.bgCanvas.copy(alpha = 0.55f),
+                        1f to MiraToken.bgCanvas.copy(alpha = 0.9f)
+                    )
+                )
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(10.dp)
+        ) {
+            Text(
+                text = item.title,
+                color = Color.White,
+                fontSize = 16.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = MiraFonts.TextArabic,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val line = listOfNotNull(item.kind, item.meta).joinToString(" · ")
+            if (line.isNotEmpty()) {
+                Text(
+                    text = line,
+                    color = Color(0xFFE6E6F0),
+                    fontSize = 11.sp,
+                    fontFamily = MiraFonts.TextArabic,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** His ranked card: a 120sp outlined numeral outside a 112x158 poster that carries its name. */
+@Composable
+private fun SaharTopCard(rank: Int, item: MiraHomeItem, onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = rank.toString(),
+            style = TextStyle(
+                fontSize = 120.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF8A8A9C),
+                letterSpacing = (-8).sp,
+                drawStyle = Stroke(width = 6f),
+            ),
+            modifier = Modifier.padding(end = 2.dp),
+        )
+        Box(
+            modifier = Modifier
+                .size(width = 112.dp, height = 158.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(MiraToken.bgSurface2)
+                .clickable(onClick = onClick)
+        ) {
+            if (!item.poster.isNullOrBlank()) {
+                AsyncImage(
+                    model = item.poster,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Text(
+                text = item.title,
+                color = Color.White,
+                fontSize = 14.sp,
+                lineHeight = 15.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = MiraFonts.TextArabic,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp),
+            )
+        }
+    }
+}

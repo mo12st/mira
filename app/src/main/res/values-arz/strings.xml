@@ -359,4 +359,8 @@
     <string name="mira_kind_live">بث مباشر</string>
     <string name="mira_episodes_count">الحلقات · %1$d</string>
     <string name="mira_season_n">الموسم %1$d</string>
+    <string name="mira_tab_home">الرئيسية</string>
+    <string name="mira_tab_search">بحث</string>
+    <string name="mira_tab_library">مكتبتي</string>
+    <string name="mira_tab_account">حسابي</string>
 </resources>

@@ -90,60 +90,7 @@ private fun DrawScope.barMark(index: Int, tint: Color) {
     }
 }
 
-@Composable
-private fun BarTab(
-    modifier: Modifier,
-    index: Int,
-    label: String,
-    active: Boolean,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .heightIn(min = 64.dp)
-            .clickable(onClick = onClick)
-            .padding(vertical = MiraScale.s1),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Canvas(modifier = Modifier.size(24.dp)) {
-            val s = size.minDimension / 24f
-            scale(s, s, pivot = Offset.Zero) {
-                barMark(index, if (active) MiraToken.textPrimary else MiraToken.textSecondary)
-            }
-        }
-        Spacer(Modifier.height(MiraScale.s1))
-        Column(
-            modifier = Modifier.width(IntrinsicSize.Max),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            MiraText(
-                text = label,
-                style = MiraTypeTokens.Tab,
-                color = if (active) MiraToken.textPrimary else MiraToken.textSecondary,
-                maxLines = 1,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                fontSize = 12.sp,
-                letterSpacing = 0.sp,
-            )
-            Spacer(Modifier.height(MiraScale.s1))
-            // The underline: the label's own width, never the tab's. Signal, per the concept,
-            // so the selected tab reads as the one red mark in the bar and never as a white
-            // block of type.
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(if (active) MiraToken.signal else Color.Transparent)
-            )
-        }
-    }
-}
-
-/**
- * @param items menu id to label, in menu order
- * @param selected the menu id that is showing
- */
+/** His bar: the Material3 navigation bar, an icon over its label, over the near-black ground. */
 @Composable
 fun MiraBottomBar(
     items: List<Pair<Int, String>>,
@@ -151,10 +98,9 @@ fun MiraBottomBar(
     onSelect: (Int) -> Unit,
     bottomInset: Dp? = null,
 ) {
-    // The system navigation bar sits over this view on an edge-to-edge window, so the bar has to
-    // keep its own room above it. Ask Compose first; when this view reports nothing, which it
-    // does on some phones, fall back to the platform's own navigation bar height rather than
-    // letting the labels run under the system buttons.
+    // The system navigation bar sits over this view on an edge-to-edge window, so the bar keeps
+    // its own room above it. Compose first; when this view reports nothing, the platform's own
+    // navigation bar height, so the labels never run under the system buttons.
     val context = LocalContext.current
     val composeInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val density = LocalDensity.current
@@ -163,31 +109,43 @@ fun MiraBottomBar(
         if (id > 0) with(density) { context.resources.getDimensionPixelSize(id).toDp() } else 0.dp
     }
     val inset = bottomInset ?: if (composeInset > 0.dp) composeInset else systemInset
-    Column(modifier = Modifier.fillMaxWidth().background(MiraToken.bgSurface)) {
-        // the bar's top edge, one hairline
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(MiraToken.borderSubtle)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MiraScale.s2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items.forEachIndexed { index, item ->
-                BarTab(
-                    modifier = Modifier.weight(1f),
-                    index = index,
-                    label = item.second,
-                    active = item.first == selected,
-                    onClick = { onSelect(item.first) },
-                )
-            }
+
+    androidx.compose.material3.NavigationBar(
+        containerColor = Color(0xFF101018),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        modifier = Modifier.padding(bottom = inset.coerceAtLeast(0.dp)),
+    ) {
+        items.forEachIndexed { index, item ->
+            val active = item.first == selected
+            androidx.compose.material3.NavigationBarItem(
+                selected = active,
+                onClick = { onSelect(item.first) },
+                icon = {
+                    Canvas(modifier = Modifier.size(24.dp)) {
+                        val s = size.minDimension / 24f
+                        scale(s, s, pivot = Offset.Zero) {
+                            barMark(index, if (active) Color.White else MiraToken.textSecondary)
+                        }
+                    }
+                },
+                label = {
+                    MiraText(
+                        text = item.second,
+                        color = if (active) Color.White else MiraToken.textSecondary,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        letterSpacing = 0.sp,
+                    )
+                },
+                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                    selectedIconColor = Color.White,
+                    selectedTextColor = Color.White,
+                    indicatorColor = MiraToken.signal.copy(alpha = 0.35f),
+                    unselectedIconColor = MiraToken.textSecondary,
+                    unselectedTextColor = MiraToken.textSecondary,
+                ),
+            )
         }
-        Spacer(Modifier.height(MiraScale.s2))
-        Spacer(Modifier.height(inset.coerceAtLeast(0.dp)))
     }
 }
