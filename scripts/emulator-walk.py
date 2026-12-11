@@ -287,6 +287,12 @@ def main():
                     tap(dialog["cx"], dialog["cy"])
                     time.sleep(3)
                 shot("home-chip")
+                # The real view tree, with sizes: the bottom bar's height could not be settled
+                # from the accessibility dump, which reports clipped bounds and no parents.
+                (OUT / "viewtree.txt").write_text(
+                    adb("shell", "dumpsys", "activity", "top").stdout or ""
+                )
+
                 # A series page, reached the way a person reaches it: the مسلسلات chip, then a
                 # title on the filtered page. The search screen never opens its input for the walk,
                 # so this is the road that actually leads to episode rows.
