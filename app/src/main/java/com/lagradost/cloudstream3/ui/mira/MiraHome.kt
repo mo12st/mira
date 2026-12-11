@@ -535,8 +535,10 @@ private fun RankedCard(
             fontSize = 44.sp,
             maxLines = 1,
             modifier = Modifier
+                // The number has to sit inside the art. At the card's bottom edge the card's own
+                // clip cut through the glyphs, which read as a sliced number rather than a rank.
                 .align(Alignment.BottomStart)
-                .padding(start = MiraScale.s2, bottom = MiraScale.s1)
+                .padding(start = MiraScale.s2, bottom = MiraScale.s3)
         )
     }
 }

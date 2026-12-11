@@ -1774,14 +1774,23 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             }
             // The inset comes from the window at the view level: the stock bar proves it arrives
             // here, while Compose's own navigationBars inset resolves to zero in this view.
+            // The stock bar keeps the wiring but must never be seen: at phone size its selected
+            // item's pill showed through around the Compose bar and put a white block on the
+            // active tab. INVISIBLE rather than GONE, so it still measures and still holds the
+            // menu the tabs are built from.
+            b.navView.visibility = android.view.View.INVISIBLE
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(b.navBarCompose) { view, insets ->
                 val reported = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    androidx.core.view.WindowInsetsCompat.Type.navigationBars()
                 ).bottom
-                // Never inside the system navigation area, even when the window reports zero:
-                // 24dp is the smallest safe floor on a gesture phone.
+                // Never inside the system navigation area, even when the window reports zero: a
+                // three-button bar is about 48dp and a floor of 24dp put our labels under it.
+                val navRes = view.resources.getIdentifier(
+                    "navigation_bar_height", "dimen", "android"
+                )
+                val systemNav = if (navRes > 0) view.resources.getDimensionPixelSize(navRes) else 0
                 val floor = (24 * view.resources.displayMetrics.density).toInt()
-                view.updatePadding(bottom = maxOf(reported, floor))
+                view.updatePadding(bottom = maxOf(reported, systemNav, floor))
                 androidx.core.view.WindowInsetsCompat.CONSUMED
             }
             val barMenu = b.navView.menu
