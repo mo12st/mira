@@ -28,10 +28,10 @@ echo "screen $W x $H" >> "$OUT/screen.txt"
 BTN_X=$(( W / 2 )); BTN_Y=$(( H * 78 / 100 ))
 TAB_Y=$(( H - 60 ))
 # Pre-grant what the app asks for at first run, so the walk does not stop on a system dialog.
-for p in POST_NOTIFICATIONS READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_VIDEO READ_MEDIA_IMAGES; do adb shell pm grant com.mira.app android.permission.$p; done
-adb shell pm grant com.mira.app android.permission.POST_NOTIFICATIONS 2>/dev/null
+for p in POST_NOTIFICATIONS READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_MEDIA_VIDEO READ_MEDIA_IMAGES; do adb shell pm grant com.mivo.app android.permission.$p; done
+adb shell pm grant com.mivo.app android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell pm list packages | grep mira > "$OUT/packages.txt" || true
-adb shell am start -W -n com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2 > "$OUT/launch.txt" 2>&1
+adb shell am start -W -n com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2 > "$OUT/launch.txt" 2>&1
 sleep 12
 adb shell dumpsys window | grep -E 'mCurrentFocus' >> "$OUT/launch.txt" || true
 adb logcat -d -t 400 > "$OUT/logcat-launch.txt" || true
@@ -40,7 +40,7 @@ adb exec-out screencap -p > "$OUT/01-launch.png"
 adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/01-focus.txt"
 adb exec-out uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/01-ui.xml" || true
 # If the app is not in front, ask the launcher for it instead of tapping a home screen.
-if ! adb shell dumpsys window | grep -q 'com.mira.app'; then adb shell monkey -p com.mira.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
+if ! adb shell dumpsys window | grep -q 'com.mivo.app'; then adb shell monkey -p com.mivo.app -c android.intent.category.LAUNCHER 1 > "$OUT/monkey.txt" 2>&1; sleep 10; fi
 adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # One frame per run when MIRA_FRAME is set: cold start, straight to the screen that is owed, one
 # photograph, stop. No Back, no drawer, no recovery: three runs in a row lost the app to a Back or

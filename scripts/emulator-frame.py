@@ -14,7 +14,7 @@ OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 MODE = (sys.argv[2] if len(sys.argv) > 2 else "cast").strip().lower()
 OUT.mkdir(parents=True, exist_ok=True)
 STEP = [0]
-APP = "com.mira.app"
+APP = "com.mivo.app"
 LAUNCH = APP + "/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"
 CAST_LABEL = "طاقم العمل"
 

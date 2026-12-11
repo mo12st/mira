@@ -118,14 +118,14 @@ def ensure_app():
         return True
     print("the app is not in front, bringing it back")
     subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
-                    "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
+                    "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
                    capture_output=True)
     time.sleep(8)
     return app_in_front()
 
 def main():
     subprocess.run(["adb", "shell", "am", "start", "-W", "-n",
-                    "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
+                    "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"],
                    capture_output=True)
     time.sleep(8)
     shot("launch")
@@ -304,7 +304,7 @@ def main():
                 adb("shell", "svc", "data", "disable")
                 time.sleep(2)
                 adb("shell", "am", "start", "-W", "-n",
-                    "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
+                    "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
                 time.sleep(8)
                 offline = dump()
                 target = None
@@ -418,9 +418,9 @@ def diagnostics():
 
     # Cold start, three times: the first is the one a person feels when they open the app.
     for index in range(3):
-        adb("shell", "am", "force-stop", "com.mira.app")
+        adb("shell", "am", "force-stop", "com.mivo.app")
         time.sleep(2)
-        text = run(["shell", "am", "start", "-W", "-n", "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
+        text = run(["shell", "am", "start", "-W", "-n", "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
         total = re.search(r"TotalTime:\s*(\d+)", text)
         report.append("cold start %d: %s ms" % (index + 1, total.group(1) if total else "not reported"))
         report.append("")
@@ -433,7 +433,7 @@ def diagnostics():
     # The trace has to cover the launch itself: the heaviest work happens while the page is still
     # filling, and a window that starts after the page settles measures the wrong phase. Launch,
     # let the page fill, then scroll inside the same window.
-    adb("shell", "am", "force-stop", "com.mira.app")
+    adb("shell", "am", "force-stop", "com.mivo.app")
     time.sleep(2)
     config = """
 buffers { size_kb: 65536 fill_policy: RING_BUFFER }
@@ -447,7 +447,7 @@ data_sources { config { name: "linux.ftrace" ftrace_config {
   atrace_categories: "gfx"
   atrace_categories: "dalvik"
   atrace_categories: "input"
-  atrace_apps: "com.mira.app"
+  atrace_apps: "com.mivo.app"
 } } }
 data_sources { config { name: "linux.process_stats" } }
 duration_ms: 34000
@@ -459,7 +459,7 @@ duration_ms: 34000
     tracer.stdin.close()
     time.sleep(2)
     run(["shell", "am", "start", "-W", "-n",
-         "com.mira.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
+         "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2"])
     time.sleep(15)
     # A plugin's own interstitial can appear while the page fills. Clear it before the scroll so the
     # scroll measures the app and not a vendor's donation pitch.
@@ -470,11 +470,11 @@ duration_ms: 34000
             break
         tap(later["cx"], later["cy"])
         time.sleep(2)
-    adb("shell", "dumpsys", "gfxinfo", "com.mira.app", "reset")
+    adb("shell", "dumpsys", "gfxinfo", "com.mivo.app", "reset")
     for _ in range(8):
         adb("shell", "input", "swipe", "160", "560", "160", "180", "250")
         time.sleep(1.2)
-    run(["shell", "dumpsys", "gfxinfo", "com.mira.app"])
+    run(["shell", "dumpsys", "gfxinfo", "com.mivo.app"])
     try:
         out, _ = tracer.communicate(timeout=45)
         report.append("perfetto: " + (out or "").strip())
@@ -494,7 +494,7 @@ duration_ms: 34000
         run(["root"])
         time.sleep(4)
         run(["wait-for-device"])
-    heap_pid = (adb("shell", "pidof", "com.mira.app").stdout or "").strip().split() if heap_wanted else []
+    heap_pid = (adb("shell", "pidof", "com.mivo.app").stdout or "").strip().split() if heap_wanted else []
     heap_pid = heap_pid[-1] if heap_pid else ""
     report.append("pid for the heap dump: " + (heap_pid or "(none)"))
     if heap_pid:
@@ -519,14 +519,14 @@ duration_ms: 34000
     # Back at the root: the app must go to the background with its process alive, not finish.
     adb("shell", "input", "keyevent", "4")
     time.sleep(3)
-    run(["shell", "pidof", "com.mira.app"])
+    run(["shell", "pidof", "com.mivo.app"])
     run(["shell", "dumpsys", "activity", "activities"])
     report.append("(above: process id after Back, and the activity stack; a pid means it survived)")
 
     # The heap, and the plugins on disk with the ones the filter refused.
-    run(["shell", "dumpsys", "meminfo", "com.mira.app"])
-    run(["shell", "run-as", "com.mira.app", "ls", "-l", "files/plugins"])
-    run(["shell", "run-as", "com.mira.app", "cat", "files/refused-plugins.txt"])
+    run(["shell", "dumpsys", "meminfo", "com.mivo.app"])
+    run(["shell", "run-as", "com.mivo.app", "ls", "-l", "files/plugins"])
+    run(["shell", "run-as", "com.mivo.app", "cat", "files/refused-plugins.txt"])
 
     (OUT / "diagnostics.txt").write_text("\n".join(report), encoding="utf-8")
     print("diagnostics written to", OUT / "diagnostics.txt")
