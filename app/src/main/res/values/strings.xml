@@ -1123,4 +1123,8 @@
     <string name="mira_kind_anime">Anime</string>
     <string name="mira_kind_live">Live</string>
     <string name="mira_episodes_count">Episodes · %1$d</string>
+    <string name="mira_tab_home">Home</string>
+    <string name="mira_tab_search">Search</string>
+    <string name="mira_tab_library">Library</string>
+    <string name="mira_tab_account">Account</string>
 </resources>

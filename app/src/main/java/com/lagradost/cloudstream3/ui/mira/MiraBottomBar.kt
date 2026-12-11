@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +92,7 @@ private fun DrawScope.barMark(index: Int, tint: Color) {
     }
 }
 
-/** His bar: the Material3 navigation bar, an icon over its label, over the near-black ground. */
+/** His bar: an icon over its label, the selected one white on an accent pill, over #101018. */
 @Composable
 fun MiraBottomBar(
     items: List<Pair<Int, String>>,
@@ -98,9 +100,8 @@ fun MiraBottomBar(
     onSelect: (Int) -> Unit,
     bottomInset: Dp? = null,
 ) {
-    // The system navigation bar sits over this view on an edge-to-edge window, so the bar keeps
-    // its own room above it. Compose first; when this view reports nothing, the platform's own
-    // navigation bar height, so the labels never run under the system buttons.
+    // The system navigation bar sits over this view on an edge-to-edge window, so the bar keeps its
+    // own room above it: Compose's inset first, then the platform's navigation bar height.
     val context = LocalContext.current
     val composeInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val density = LocalDensity.current
@@ -110,42 +111,50 @@ fun MiraBottomBar(
     }
     val inset = bottomInset ?: if (composeInset > 0.dp) composeInset else systemInset
 
-    androidx.compose.material3.NavigationBar(
-        containerColor = Color(0xFF101018),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        modifier = Modifier.padding(bottom = inset.coerceAtLeast(0.dp)),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF101018))
+            .padding(bottom = inset.coerceAtLeast(0.dp))
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
             val active = item.first == selected
-            androidx.compose.material3.NavigationBarItem(
-                selected = active,
-                onClick = { onSelect(item.first) },
-                icon = {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onSelect(item.first) }
+                    .padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 64.dp, height = 32.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (active) MiraToken.signal.copy(alpha = 0.35f) else Color.Transparent
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Canvas(modifier = Modifier.size(24.dp)) {
                         val s = size.minDimension / 24f
                         scale(s, s, pivot = Offset.Zero) {
                             barMark(index, if (active) Color.White else MiraToken.textSecondary)
                         }
                     }
-                },
-                label = {
-                    MiraText(
-                        text = item.second,
-                        color = if (active) Color.White else MiraToken.textSecondary,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                        letterSpacing = 0.sp,
-                    )
-                },
-                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
-                    selectedTextColor = Color.White,
-                    indicatorColor = MiraToken.signal.copy(alpha = 0.35f),
-                    unselectedIconColor = MiraToken.textSecondary,
-                    unselectedTextColor = MiraToken.textSecondary,
-                ),
-            )
+                }
+                Spacer(Modifier.height(4.dp))
+                MiraText(
+                    text = item.second,
+                    color = if (active) Color.White else MiraToken.textSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    letterSpacing = 0.sp,
+                )
+            }
         }
     }
 }
