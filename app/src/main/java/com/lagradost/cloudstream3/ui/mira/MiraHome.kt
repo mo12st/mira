@@ -648,6 +648,26 @@ fun MiraHomeScreen(
                         }
                     }
 
+                    // A chip that filters to a category the page has no sections for left the page
+                    // as a hero, a chip row and then nothing: a black field with no word about why.
+                    // If the filter is on and every row is empty, say so on the page itself.
+                    val filteredEmpty = state.selectedChip != null &&
+                        state.trending.isEmpty() &&
+                        state.rails.isEmpty() &&
+                        state.discovery.isEmpty() &&
+                        state.continueWatching.isEmpty() &&
+                        state.band == null
+                    if (filteredEmpty) {
+                        item {
+                            Message(
+                                title = state.emptyTitle ?: "",
+                                body = state.emptyBody,
+                                actionLabel = state.emptyActionLabel,
+                                onAction = actions.onEmptyAction
+                            )
+                        }
+                    }
+
                     if (state.continueWatching.isNotEmpty()) {
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(MiraScale.s3)) {
