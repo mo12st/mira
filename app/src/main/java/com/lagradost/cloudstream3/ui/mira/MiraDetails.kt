@@ -437,10 +437,12 @@ private fun Synopsis(plot: String, moreLabel: String, lessLabel: String) {
                 text = if (expanded) lessLabel else moreLabel,
                 style = MiraTypeTokens.Caption,
                 color = MiraToken.textPrimary,
+                // Its own block, not the paragraph's last line: 12dp of air above it, and the tap
+                // area kept with 8dp below.
                 modifier = Modifier
-                    .padding(top = MiraScale.s2)
+                    .padding(top = MiraScale.s3)
                     .clickable { expanded = !expanded }
-                    .padding(vertical = MiraScale.s1),
+                    .padding(vertical = MiraScale.s2),
             )
         }
     }
