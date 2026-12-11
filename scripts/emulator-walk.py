@@ -130,6 +130,32 @@ def ensure_app():
     time.sleep(8)
     return app_in_front()
 
+
+def open_search_field(height):
+    """The app's own search field, opened, or None. A tap that leaves the app has found the
+    launcher's search bar rather than ours: two runs typed their query into the Google app and
+    framed Google's results as if they were the app's. Every candidate is checked for the app still
+    being in front and the keyboard actually coming up before anything is typed."""
+    ensure_app()
+    nodes = dump()
+    hints = ("دوّر", "ابحث", "بحث", "Search")
+    cand = [x for x in nodes if any(w in x["text"] for w in hints)]
+    if not cand:
+        cand = [x for x in nodes if int(height * 0.08) <= x["cy"] <= int(height * 0.32)]
+    for c in cand:
+        tap(c["cx"], c["cy"])
+        time.sleep(2)
+        if not app_in_front():
+            print("that tap left the app: not the search field")
+            ensure_app()
+            continue
+        if ime_shown():
+            return c
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    return None
+
+
 def main():
     adb("shell", "am", "start", "-W", "-n",
         "com.mivo.app/com.lagradost.cloudstream3.ui.account.AccountSelectActivity2")
@@ -365,40 +391,20 @@ def main():
                 adb("shell", "input", "keyevent", "4")
                 time.sleep(3)
         if tab == "search":
-            # A query, so the walk photographs results and not only the empty screen. The field is
-            # found by what it does, not by being the first thing near the top: the search screen
-            # carries a header row too, and tapping that walked the whole run into the profile page
-            # and then the library, which is why three runs framed no series at all.
-            nodes = dump()
-            hints = ("دوّر", "ابحث", "بحث", "Search")
-            cand = [x for x in nodes if any(w in x["text"] for w in hints)]
-            if not cand:
-                cand = [x for x in nodes if int(height * 0.08) <= x["cy"] <= int(height * 0.32)]
-            field = None
-            for c in cand:
-                tap(c["cx"], c["cy"])
-                time.sleep(2)
-                if ime_shown():
-                    field = c
-                    break
-                # Not the field: it opened something. Go back before trying the next candidate.
-                adb("shell", "input", "keyevent", "4")
-                time.sleep(2)
+            # A query, so the walk photographs results and not only the empty screen.
+            field = open_search_field(height)
             if field is not None:
                 adb("shell", "input", "text", "avatar")
                 time.sleep(2)
                 adb("shell", "input", "keyevent", "66")
                 time.sleep(12)
                 shot("search-results")
-                # A series page is what proves the episode rows, and the shelves the walk taps hand
-                # it films most of the time. A search for a series is the surest way to reach one:
-                # clear the field, ask for a series the provider actually carries, and open the
-                # first result.
-                field = next((x for x in dump() if x["cy"] < height * 0.35), None)
+                # A series page is what proves the episode rows, and the shelves hand it films most
+                # of the time. A search for a series is the surest way to reach one: clear the
+                # field, ask for a series the provider carries, and open the largest card.
+                field = open_search_field(height)
                 if field is not None:
-                    tap(field["cx"], field["cy"])
-                    time.sleep(2)
-                    for _ in range(12):
+                    for _ in range(14):
                         adb("shell", "input", "keyevent", "67")
                     adb("shell", "input", "text", "breaking bad")
                     time.sleep(2)
@@ -407,7 +413,7 @@ def main():
                     shot("search-series")
                     results = [n for n in dump()
                                if n.get("clickable") and n.get("area", 0) > 8000
-                               and n["cy"] > height * 0.25 and n["cy"] < height * 0.85]
+                               and height * 0.25 < n["cy"] < height * 0.85]
                     if results:
                         first = sorted(results, key=lambda n: n["area"], reverse=True)[0]
                         print("opening a series result at", first["cx"], first["cy"])
@@ -415,8 +421,20 @@ def main():
                         time.sleep(10)
                         if app_in_front():
                             shot("series-details")
+                            for index in range(2):
+                                adb("shell", "input", "swipe", str(width // 2),
+                                    str(int(height * 0.80)), str(width // 2),
+                                    str(int(height * 0.30)), "400")
+                                time.sleep(3)
+                                shot("series-scrolled-" + str(index + 1))
                         else:
                             print("the app is not in front, so no series page is framed")
+                    else:
+                        print("no clickable result on the series search page")
+                else:
+                    print("could not open the search field for the series query")
+            else:
+                print("could not open the search field")
         # The screen's own title, so the file name says what was actually on screen.
         for node in dump():
             if node["cy"] < height * 0.2 and len(node["text"]) > 2:
