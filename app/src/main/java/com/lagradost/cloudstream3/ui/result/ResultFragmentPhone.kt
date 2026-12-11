@@ -1512,6 +1512,10 @@ private val PLACEHOLDER_PLOTS = setOf(
     "no synopsis", "no summary", "plot unknown", "n/a", "na", "none", "null", "-",
 )
 
+/** A provider that hangs a colon off its name is not part of the name; the title ends at the word. */
+private fun String.withoutTrailingColon(): String =
+    trimEnd(' ', '\u00a0', ':', '：', '\u061b', '\u060c')
+
 private fun String?.asRealPlot(): String? {
     // The provider's bracketed award tally is not a plot, so it comes out before the placeholder
     // check: what is left is either a sentence or nothing at all.
@@ -1767,8 +1771,8 @@ private fun String?.asRealPlot(): String? {
         // bidi marks reads as a blank hero, so it falls through to the provider's own text and
         // then to nothing at all. Nothing is invented to fill the gap.
         val title = when {
-            chosenTitle.hasVisibleTitle() -> chosenTitle
-            providerTitle?.hasVisibleTitle() == true -> providerTitle.trim()
+            chosenTitle.hasVisibleTitle() -> chosenTitle.withoutTrailingColon()
+            providerTitle?.hasVisibleTitle() == true -> providerTitle.trim().withoutTrailingColon()
             else -> ""
         }
 
