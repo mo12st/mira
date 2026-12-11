@@ -98,11 +98,19 @@ def screen_size():
 
 def find_tab(nodes, label, height):
     """A tab label is the exact word, sitting in the bar at the bottom. Anything else that
-    contains the word (the search hint, a section title) is not the tab."""
+    contains the word (the search hint, a section title) is not the tab.
+
+    On a 1080x2400 device the bar's nodes come back with bounds [0,0][0,0], so a position test
+    finds nothing and the whole phone-size walk reported that the app had no tabs. When no node
+    has usable bounds the exact label is taken wherever it is."""
     want = label.strip().lower()
     for n in nodes:
         if n["text"].strip().lower() == want and n["cy"] >= height * 0.8:
             return n
+    if not any(n["cy"] > 0 for n in nodes):
+        for n in nodes:
+            if n["text"].strip().lower() == want:
+                return n
     return None
 
 
@@ -522,6 +530,9 @@ def main():
     # Last, so a navigation that ends deep in a page cannot cost the tabs their frames: the
     # Credits row and the extensions list are photographed after Home, not before it.
     dismiss_system_dialog()
+    if not ensure_app():
+        print("settings: the app is not in front, skipping the settings and keys steps")
+        return
     nodes = dump()
     for _ in range(4):
         if any(find_tab(nodes, l, height) or find_tab(nodes, a, height)
