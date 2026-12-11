@@ -478,6 +478,26 @@ def main():
             shot("credits")
             adb("shell", "input", "keyevent", "4")
             time.sleep(3)
+
+        # The Keys page, opened in place from its own row in Settings. The row is the only way in,
+        # so the frame has to be the page that row opens, with the field and the saved state, not
+        # the settings list.
+        nodes = dump()
+        keys = find(nodes, "المفاتيح", "Keys")
+        for _ in range(3):
+            if keys is not None:
+                break
+            adb("shell", "input", "swipe", str(width // 2), str(int(height * 0.8)),
+                str(width // 2), str(int(height * 0.3)), "400")
+            time.sleep(2)
+            keys = find(dump(), "المفاتيح", "Keys")
+        if keys is not None:
+            tap(keys["cx"], keys["cy"])
+            time.sleep(4)
+            shot("keys")
+            print("keys page framed")
+        else:
+            print("keys row not found on the settings page")
         nodes = dump()
         ext = find(nodes, "Extensions", "الإضافات")
         if ext is not None:
