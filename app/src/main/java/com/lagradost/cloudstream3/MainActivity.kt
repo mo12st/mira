@@ -1809,7 +1809,16 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 tabSelection.onDestinationChanged(destination.id)
                 barSelected.value = tabSelection.selectedTabId
             }
+            // The bar's own ComposeView was measuring at 1x density on a 2.6x phone: its 64dp
+            // minimum came out 66px tall instead of 168, so the icon and the label were clipped
+            // into a white block and a line. Pin the density to the window's, so the bar draws at
+            // the size it was designed at on every screen.
+            val windowDensity = b.navBarCompose.resources.displayMetrics.density
             b.navBarCompose.setContent {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit.Density(windowDensity)
+                ) {
                 com.lagradost.cloudstream3.ui.mira.MiraBottomBar(
                     items = barItems,
                     selected = barSelected.value,
@@ -1819,6 +1828,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                         b.navView.selectedItemId = id
                     },
                 )
+                }
             }
         }
 

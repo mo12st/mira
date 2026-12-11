@@ -714,12 +714,10 @@ fun MiraHomeScreen(
                                     seeAll = state.seeAllLabel,
                                     onSeeAll = { actions.onSeeAll(state.trendingLabel) }
                                 )
-                                // A ranking of one is not a row, and a card with its name beside it
-                                // is a different layout from every other card on the page: the name
-                                // has to sit under the poster, on the poster's own edge, the way it
-                                // does everywhere else. So the one entry is drawn as a wider card
-                                // with its name under it, which fills the row instead of leaving
-                                // half the width empty.
+                                // A ranking of one is a short row, not a different kind of card: it
+                                // is the same poster every rail uses, at the same width, with the
+                                // name under it in the same place. A bigger, differently shaped
+                                // card for the same content is what made the label look detached.
                                 if (state.trending.size == 1) {
                                     val only = state.trending.first()
                                     Column(
@@ -728,7 +726,7 @@ fun MiraHomeScreen(
                                             .clickable { actions.onOpen(only) },
                                         horizontalAlignment = Alignment.Start
                                     ) {
-                                        RankedCard(1, only, width = 196.dp) { actions.onOpen(only) }
+                                        RankedCard(1, only) { actions.onOpen(only) }
                                         Spacer(Modifier.height(MiraScale.s2))
                                         MiraText(
                                             text = only.title,
