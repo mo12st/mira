@@ -62,6 +62,7 @@ import com.lagradost.cloudstream3.MainAPI
 import com.mira.app.R
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.mira.app.databinding.FragmentHomeBinding
 import com.mira.app.databinding.HomeEpisodesExpandedBinding
@@ -1092,24 +1093,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         // and been told there is none. When it finishes, ask again instead of leaving "no source"
         // on the screen until the person navigates away and comes back.
         viewLifecycleOwner.lifecycleScope.launch {
-            var asked = false
             MiraFirstRun.finished.collect { done ->
-                if (done && !asked) {
-                    asked = true
-                    // Asking again with the name the screen already holds asks for "None" again:
-                    // when the page was built there was no source at all, so that is what it
-                    // stored. Pick a real one now that the install has put some in place.
+                if (!done) return@collect
+                // Asking again with the name the screen already holds asks for "None" again:
+                // when the page was built there was no source at all, so that is what it
+                // stored. Pick a real one now that the install has put some in place.
+                // The install rebuilds the activity, and this screen can be recreated before
+                // the freshly installed sources have registered themselves, so one ask can
+                // still find none. Keep asking for a while instead of settling for "None":
+                // settling also saved "None" as the home page, which kept Home empty on
+                // every later launch.
+                repeat(30) {
                     val current = homeViewModel.apiName.value
-                    val pick = if (current == null || current == noneApi.name) {
-                        context?.filterProviderByPreferredMedia()?.firstOrNull()?.name ?: current
-                    } else {
-                        current
+                    if (current != null && current != noneApi.name) return@collect
+                    val pick = context?.filterProviderByPreferredMedia()?.firstOrNull()?.name
+                    if (pick != null) {
+                        homeViewModel.loadAndCancel(pick, forceReload = true, fromUI = true)
+                        return@collect
                     }
-                    homeViewModel.loadAndCancel(
-                        pick ?: noneApi.name,
-                        forceReload = true,
-                        fromUI = true
-                    )
+                    delay(2_000)
                 }
             }
         }
