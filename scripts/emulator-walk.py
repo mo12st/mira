@@ -165,6 +165,7 @@ def playback_probe():
     # Fresh install: starter sources may still be downloading. Bounded, generous wait.
     # A plugin can also post its own promo dialog over Home while installing; dismiss it
     # and keep waiting instead of mistaking its buttons for title cards.
+    last_home_tap = [0.0]
     def content_or_dismiss(ns):
         later = find(ns, "Maybe Later", "لاحقًا", "لاحقا")
         if later is not None:
@@ -172,7 +173,19 @@ def playback_probe():
             log("promo-dismiss", "tapped Maybe Later")
             time.sleep(2)
             return None
-        return content_candidates(ns) or None
+        found = content_candidates(ns)
+        if found:
+            return found
+        # The bootstrap recreates the activity when the install finishes, which can drop
+        # the probe on another tab mid-wait. Keep returning to Home while waiting.
+        if time.time() - last_home_tap[0] > 30:
+            home = find(ns, "الرئيسية", "Home")
+            if home is not None:
+                tap(home["cx"], home["cy"])
+                last_home_tap[0] = time.time()
+                log("probe-home-tap", "returning to Home while waiting for content")
+                time.sleep(3)
+        return None
     candidates, nodes = wait_for(content_or_dismiss, timeout=300)
     if not candidates:
         shot("probe-no-content")
