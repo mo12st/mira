@@ -32,4 +32,6 @@ adb exec-out screencap -p > "$OUT/02-after-launch.png"
 # although the Arabic strings exist). emulator-walk.py drives setup, tabs and the playback
 # probe by on-screen text instead.
 python3 scripts/emulator-walk.py "$OUT" || true
-adb logcat -d -t 800 > "$OUT/logcat.txt" || true
+adb logcat -d -t 6000 > "$OUT/logcat.txt" || true
+# The bootstrap's own log, kept whole: the rolling buffer above loses it on a long first run.
+adb logcat -d -s MiraBootstrap:I > "$OUT/logcat-bootstrap.txt" || true

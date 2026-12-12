@@ -163,7 +163,17 @@ def playback_probe():
         time.sleep(4)
 
     # Fresh install: starter sources may still be downloading. Bounded, generous wait.
-    candidates, nodes = wait_for(lambda ns: content_candidates(ns) or None, timeout=300)
+    # A plugin can also post its own promo dialog over Home while installing; dismiss it
+    # and keep waiting instead of mistaking its buttons for title cards.
+    def content_or_dismiss(ns):
+        later = find(ns, "Maybe Later", "لاحقًا", "لاحقا")
+        if later is not None:
+            tap(later["cx"], later["cy"])
+            log("promo-dismiss", "tapped Maybe Later")
+            time.sleep(2)
+            return None
+        return content_candidates(ns) or None
+    candidates, nodes = wait_for(content_or_dismiss, timeout=300)
     if not candidates:
         shot("probe-no-content")
         log("FAIL no-content", "no title cards on Home after 300s (sources installed?)")
