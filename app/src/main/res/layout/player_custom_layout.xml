@@ -963,6 +963,14 @@
             </LinearLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <!-- Mivo player surface (Compose). Lives inside piphide so PiP hides
+             it with the rest of the chrome, and inside player_holder so
+             touches it does not consume still reach the gesture listener. -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/mira_player_compose"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"

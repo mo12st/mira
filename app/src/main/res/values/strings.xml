@@ -1015,4 +1015,12 @@
     <string name="mira_season_n">Season %1$d</string>
     <string name="mira_episode_n">Episode %1$d</string>
     <string name="mira_details_error">Couldn\'t load this title</string>
+    <string name="mira_player_audio_subtitles">Audio &amp; Subtitles</string>
+    <string name="mira_player_speed_format" formatted="true">Speed (%1$s)</string>
+    <string name="mira_player_episodes">Episodes</string>
+    <string name="mira_player_next_episode">Next episode</string>
+    <string name="mira_player_resize">Resize</string>
+    <string name="mira_player_sources">Sources</string>
+    <string name="mira_player_lock">Lock</string>
+    <string name="mira_player_unlock">Unlock</string>
 </resources>
