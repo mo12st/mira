@@ -106,6 +106,9 @@ def content_candidates(nodes):
             continue
         if n["text"] in CHROME_TEXTS or n["desc"] in CHROME_TEXTS:
             continue
+        # A repository row on the setup extensions page is not a title card.
+        if "://" in n["text"] or "://" in n["desc"]:
+            continue
         if n["w"] < 0.18 * w or n["h"] < 0.10 * h:
             continue
         if n["cy"] < 0.12 * h or n["cy"] > 0.86 * h:
@@ -139,6 +142,20 @@ def wait_for(predicate, timeout, interval=5):
         nodes = dump()
 
 def playback_probe():
+    # The bootstrap recreates the activity when the first install finishes, which can land
+    # back on the setup extensions page. Finish setup first: tap Done/تم until the bottom
+    # nav exists, so the probe never mistakes the setup page for Home.
+    for _ in range(6):
+        nodes = dump()
+        if find(nodes, "Home", "الرئيسية") is not None:
+            break
+        done = find(nodes, "تم", "Done", "متابعة", "Continue", "ابدأ")
+        if done is None:
+            break
+        tap(done["cx"], done["cy"])
+        log("setup-finish", "tapped %s" % (done["text"] or done["desc"]))
+        time.sleep(3)
+
     # Back to Home first: the tab walk ends on "You".
     home = find(dump(), "Home", "الرئيسية")
     if home is not None:

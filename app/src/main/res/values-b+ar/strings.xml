@@ -888,7 +888,7 @@
     <string name="home_error_body">لم يستجب المصدر. تحقّق من الاتصال وحاول مرة أخرى.</string>
     <string name="home_error_retry">إعادة المحاولة</string>
     <string name="home_empty_no_source_title">لا يوجد مصدر بعد</string>
-    <string name="home_empty_no_source_body">ميرا تعرض ما تنشره مصادرك. أضف مصدرًا للبدء.</string>
+    <string name="home_empty_no_source_body">ميفو تعرض ما تنشره مصادرك. أضف مصدرًا للبدء.</string>
     <string name="home_empty_add_source">إضافة مصدر</string>
     <string name="home_empty_source_title">لا شيء من %1$s</string>
     <string name="home_empty_source_body">هذا المصدر لا يعرض أي صفوف الآن.</string>
