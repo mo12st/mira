@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -212,6 +213,56 @@ fun MivoSecondaryButton(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
+    }
+}
+
+/** The home top bar from the approved design: the new Mivo mark with
+ *  the "Mivo" wordmark on the left, a search icon on the right that
+ *  opens the existing search tab. No notification bell: the app has
+ *  no notifications feature, so there is no dead button here. */
+@Composable
+fun MivoTopBar(
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MiraToken.bgCanvas)
+            .padding(
+                start = MiraScale.ScreenMargin,
+                end = MiraScale.ScreenMargin,
+                top = MiraScale.s2,
+                bottom = MiraScale.s2
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        // The wordmark drawable is the whole logo now (lowercase "mivo"
+        // with the red play triangle as the dot of the "i"), so the bar
+        // shows it alone instead of mark + separate text.
+        Icon(
+            painter = painterResource(R.drawable.ic_mira_mark_24),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier
+                .width(64.dp)
+                .height(28.dp),
+        )
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(50))
+                .clickable(onClick = onSearch),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.search_icon),
+                contentDescription = stringResource(R.string.search),
+                tint = MiraToken.textPrimary,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 

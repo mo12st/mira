@@ -98,6 +98,8 @@ class MiraHomeActions(
     val onChip: (String) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onEmptyAction: () -> Unit = {},
+    /** Top-bar search icon: opens the existing search tab. */
+    val onSearch: () -> Unit = {},
 )
 
 /** The one poster shape: 2:3, radius 6, and the 3px Signal progress on its bottom edge. */
@@ -275,8 +277,12 @@ fun MiraHomeScreen(
     actions: MiraHomeActions = MiraHomeActions(),
 ) {
     Column(modifier = Modifier.fillMaxSize().background(MiraToken.bgCanvas)) {
-        when {
-            state.error != null -> Message(
+        // Pinned top bar from the approved design: the Mivo mark +
+        // wordmark, and a search icon that opens the search tab.
+        MivoTopBar(onSearch = actions.onSearch)
+        Box(modifier = Modifier.weight(1f)) {
+            when {
+                state.error != null -> Message(
                 title = state.error,
                 body = null,
                 actionLabel = state.retryLabel,
@@ -405,6 +411,7 @@ fun MiraHomeScreen(
                     )
                 }
             }
+        }
         }
     }
 }

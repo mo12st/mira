@@ -956,6 +956,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
                         },
                         onRetry = { actions.onReload() },
                         onEmptyAction = { actions.onSwitchSource() },
+                        onSearch = { activity?.navigate(R.id.navigation_search, Bundle()) },
                     )
                 )
             }
