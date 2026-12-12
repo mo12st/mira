@@ -4,7 +4,7 @@ Mivo is a private media app for Android. It is a derived copy of CloudStream, wh
 
 Previously branded MIRA; renamed Mivo in December 2026. Application ID remains `com.mira.app`.
 
-By default the app ships with no video sources. Extensions are optional and are installed by the user.
+On first run the app adds the MegaRepo extension repository and installs a starter set of extensions in the background, capped at 20 MB, Arabic providers first. Extensions remain optional after that: they can be removed, and more can be installed by the user.
 
 ## Origin and license
 
